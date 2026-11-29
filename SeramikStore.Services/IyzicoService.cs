@@ -4,8 +4,6 @@ using Iyzipay;
 using Iyzipay.Model;
 using Iyzipay.Request;
 
-// NuGet: Iyzipay (test projesinde çalışan sürümle aynı)
-// Dosyayı Services/Payment klasörüne koy; namespace'i projene göre ayarla.
 namespace SeramikStore.Services
 {
     public class IyzicoBasketLine
@@ -42,6 +40,10 @@ namespace SeramikStore.Services
         public decimal Price { get; set; }
         public string? ErrorCode { get; set; }
         public string? ErrorMessage { get; set; }
+
+        // iyzico'ya giden gerçek istek ve dönen ham cevap (hata ayıklama / destek için)
+        public string? RequestJson { get; set; }
+        public string? ResponseJson { get; set; }
     }
 
     public class IyzicoPaymentResult
@@ -66,13 +68,6 @@ namespace SeramikStore.Services
 
         public IyzicoService(IConfiguration config)
         {
-            //_options = new Iyzipay.Options
-            //{
-            //    ApiKey = config["Iyzico:ApiKey"] ?? throw new InvalidOperationException("Iyzico:ApiKey eksik"),
-            //    SecretKey = config["Iyzico:SecretKey"] ?? throw new InvalidOperationException("Iyzico:SecretKey eksik"),
-            //    BaseUrl = config["Iyzico:BaseUrl"] ?? "https://sandbox-api.iyzipay.com"
-            //};
-
             var apiKey = config["Iyzico:ApiKey"]?.Trim();
             var secretKey = config["Iyzico:SecretKey"]?.Trim();
             if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(secretKey))
@@ -84,12 +79,6 @@ namespace SeramikStore.Services
                 SecretKey = secretKey,
                 BaseUrl = config["Iyzico:BaseUrl"]?.Trim() is { Length: > 0 } u ? u : "https://sandbox-api.iyzipay.com"
             };
-
-            System.Diagnostics.Debug.WriteLine(
-    $"IYZICO CFG -> apiKey len={_options.ApiKey.Length}, starts='{_options.ApiKey[..Math.Min(8, _options.ApiKey.Length)]}', " +
-    $"secret len={_options.SecretKey.Length}, secret starts='{_options.SecretKey[..Math.Min(8, _options.SecretKey.Length)]}', " +
-    $"baseUrl={_options.BaseUrl}");
-
         }
 
         public async Task<IyzicoInitResult> StartAsync(IyzicoCheckoutRequest r)
@@ -150,8 +139,22 @@ namespace SeramikStore.Services
 
                 var init = await CheckoutFormInitialize.Create(req, _options);
 
+                // req = iyzico'ya giden gerçek istek, init = iyzico'nun ham cevabı.
+                // API anahtarları istekte yok (Options içinde), bu yüzden loga sızmaz.
+                var reqJson = Newtonsoft.Json.JsonConvert.SerializeObject(req);
+                var resJson = Newtonsoft.Json.JsonConvert.SerializeObject(init);
+
                 if (init.Status != "success")
-                    return new IyzicoInitResult { Success = false, ErrorCode = init.ErrorCode, ErrorMessage = init.ErrorMessage };
+                {
+                    return new IyzicoInitResult
+                    {
+                        Success = false,
+                        ErrorCode = init.ErrorCode,
+                        ErrorMessage = init.ErrorMessage,
+                        RequestJson = reqJson,
+                        ResponseJson = resJson
+                    };
+                }
 
                 return new IyzicoInitResult
                 {

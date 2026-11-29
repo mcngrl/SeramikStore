@@ -46,6 +46,17 @@ namespace SeramikStore.Services
             return (userId, userName, ip);
         }
 
+        // Tablo sütun uzunluklarını aşmasın (aşarsa insert hata verir ve log sessizce kaybolur)
+        private static string Trunc(string value, int max)
+            => value == null ? null : (value.Length <= max ? value : value.Substring(0, max));
+
+        // NVarChar parametreyi açık boyutla ekler. size = -1 -> nvarchar(max)
+        private static void AddNVarChar(SqlCommand cmd, string name, int size, string value)
+        {
+            var p = cmd.Parameters.Add(name, SqlDbType.NVarChar, size);
+            p.Value = value == null ? DBNull.Value : value;
+        }
+
         private async Task WriteAsync(string logLevel, string module, string action,
                                        string message, string exception)
         {
@@ -56,20 +67,23 @@ namespace SeramikStore.Services
                 using SqlConnection con = new(_connectionString);
                 using SqlCommand cmd = new("sp_AppLog_Insert", con);
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@LogLevel", logLevel);
-                cmd.Parameters.AddWithValue("@Module", module ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@Action", action ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@Message", message ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@Exception", exception ?? (object)DBNull.Value);
+
+                AddNVarChar(cmd, "@LogLevel", 20, Trunc(logLevel, 20));
+                AddNVarChar(cmd, "@Module", 100, Trunc(module, 100));
+                AddNVarChar(cmd, "@Action", 200, Trunc(action, 200));
+                AddNVarChar(cmd, "@Message", -1, message);          // nvarchar(max)
+                AddNVarChar(cmd, "@Exception", -1, exception);      // nvarchar(max)
                 cmd.Parameters.AddWithValue("@UserId", userId.HasValue ? userId.Value : (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@UserName", userName ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@IpAddress", ip ?? (object)DBNull.Value);
+                AddNVarChar(cmd, "@UserName", 100, Trunc(userName, 100));
+                AddNVarChar(cmd, "@IpAddress", 50, Trunc(ip, 50));
+
                 con.Open();
                 await cmd.ExecuteNonQueryAsync();
             }
-            catch
+            catch (Exception ex)
             {
-                // Log yazma hatası uygulamayı durdurmasın
+                // Log yazma hatası uygulamayı durdurmasın; ama geliştirirken Output'ta görünsün
+                System.Diagnostics.Debug.WriteLine("AppLog yazılamadı: " + ex.Message);
             }
         }
 

@@ -5,6 +5,61 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<style>
+/*     .log-pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 420px;
+        overflow: auto;
+        font-size: 12px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 8px;
+        margin: 6px 0 0 0;
+    }
+
+    details.log-details > summary {
+        cursor: pointer;
+        list-style: none;
+    }
+
+        details.log-details > summary::-webkit-details-marker {
+            display: none;
+        } */
+
+    .log-pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 420px;
+        overflow: auto;
+        font-size: 12px;
+        background-color: #ffffff !important;
+        color: #212529 !important;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 10px;
+        margin: 6px 0 0 0;
+        font-family: Consolas, monospace;
+    }
+
+    .table-danger td {
+        color: #842029 !important;
+    }
+
+    .table-warning td {
+        color: #664d03 !important;
+    }
+
+    .log-details summary {
+        color: #212529;
+    }
+
+        .log-details summary:hover {
+            color: #0d6efd;
+        }
+</style>
+
 <div class="container mt-4">
     <div class="card shadow-sm">
         <div class="card-body">
@@ -35,13 +90,18 @@
                             <th>Seviye</th>
                             <th>Modül</th>
                             <th>İşlem</th>
-                            <th>Mesaj</th>
+                            <th style="min-width:380px;">Mesaj</th>
                             <th>Kullanıcı</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var log in Model)
                         {
+                            var msg = log.Message ?? "";
+                            var msgPreview = msg.Length > 160 ? msg.Substring(0, 160) + "…" : msg;
+                            var ex = log.Exception ?? "";
+                            var exPreview = ex.Length > 100 ? ex.Substring(0, 100) + "…" : ex;
+
                             <tr class="@(log.LogLevel == "ERROR" ? "table-danger" : log.LogLevel == "WARNING" ? "table-warning" : "")">
                                 <td class="text-muted">@log.LogDate.ToString("dd.MM.yyyy HH:mm:ss")</td>
                                 <td>
@@ -63,15 +123,38 @@
                                 </td>
                                 <td>@log.Module</td>
                                 <td>@log.Action</td>
-                                <td style="max-width:300px;">
-                                    <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                                        @log.Message
-                                    </div>
-                                    @if (!string.IsNullOrEmpty(log.Exception))
+                                <td>
+                                    @if (msg.Length > 160)
                                     {
-                                        <small class="text-danger">
-                                            @log.Exception.Substring(0, Math.Min(log.Exception.Length, 100))...
-                                        </small>
+                                        <details class="log-details">
+                                            <summary>
+                                                <span>@msgPreview</span>
+                                                <span class="text-primary small ms-1">[tamamını göster]</span>
+                                            </summary>
+                                            <pre class="log-pre" id="msg-@log.Id">@msg</pre>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary mt-1"
+                                                    onclick="copyLog('msg-@log.Id', this)">
+                                                <i class="bi bi-clipboard"></i> Kopyala
+                                            </button>
+                                        </details>
+                                    }
+                                    else
+                                    {
+                                        <div style="word-break:break-word;">@msg</div>
+                                    }
+
+                                    @if (!string.IsNullOrEmpty(ex))
+                                    {
+                                        <details class="log-details mt-1">
+                                            <summary>
+                                                <small class="text-danger">@exPreview <span class="text-primary">[detay]</span></small>
+                                            </summary>
+                                            <pre class="log-pre" id="ex-@log.Id">@ex</pre>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary mt-1"
+                                                    onclick="copyLog('ex-@log.Id', this)">
+                                                <i class="bi bi-clipboard"></i> Kopyala
+                                            </button>
+                                        </details>
                                     }
                                 </td>
                                 <td class="text-muted">@log.UserName</td>
@@ -85,6 +168,9 @@
             <div class="d-md-none">
                 @foreach (var log in Model)
                 {
+                    var msg = log.Message ?? "";
+                    var msgPreview = msg.Length > 160 ? msg.Substring(0, 160) + "…" : msg;
+
                     <div class="card mb-2 border @(log.LogLevel == "ERROR" ? "border-danger" : log.LogLevel == "WARNING" ? "border-warning" : "")">
                         <div class="card-body p-2">
                             <div class="d-flex justify-content-between mb-1">
@@ -108,7 +194,33 @@
                             <p class="mb-0 small">
                                 <span class="text-muted">@log.Module / @log.Action</span>
                             </p>
-                            <p class="mb-0 small">@log.Message</p>
+
+                            @if (msg.Length > 160)
+                            {
+                                <details class="log-details">
+                                    <summary class="small">
+                                        @msgPreview <span class="text-primary">[tamamını göster]</span>
+                                    </summary>
+                                    <pre class="log-pre" id="mmsg-@log.Id">@msg</pre>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mt-1"
+                                            onclick="copyLog('mmsg-@log.Id', this)">
+                                        <i class="bi bi-clipboard"></i> Kopyala
+                                    </button>
+                                </details>
+                            }
+                            else
+                            {
+                                <p class="mb-0 small" style="word-break:break-word;">@msg</p>
+                            }
+
+                            @if (!string.IsNullOrEmpty(log.Exception))
+                            {
+                                <details class="log-details">
+                                    <summary class="small text-danger">Hata detayı <span class="text-primary">[göster]</span></summary>
+                                    <pre class="log-pre">@log.Exception</pre>
+                                </details>
+                            }
+
                             @if (!string.IsNullOrEmpty(log.UserName))
                             {
                                 <p class="mb-0 small text-muted">@log.UserName</p>
@@ -127,3 +239,31 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function copyLog(elementId, btn) {
+            var el = document.getElementById(elementId);
+            if (!el) return;
+            var text = el.innerText;
+
+            function done() {
+                var old = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check2"></i> Kopyalandı';
+                setTimeout(function () { btn.innerHTML = old; }, 1500);
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done);
+            } else {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                done();
+            }
+        }
+    </script>
+}

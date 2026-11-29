@@ -3,7 +3,7 @@ using SeramikStore.Contracts.Order;
 using SeramikStore.Entities.Enums;
 using SeramikStore.Services;
 using System.Net;
-// + OrderController'daki using'lerin aynısı: IOrderService, INotificationService namespace'leri
+// + OrderController'daki using'lerin aynısı: IOrderService, INotificationService, IAppLogService namespace'leri
 
 namespace SeramikStore.Web.Controllers
 {
@@ -14,7 +14,7 @@ namespace SeramikStore.Web.Controllers
         private readonly IOrderService _orderService;
         private readonly IIyzicoService _iyzico;
         private readonly IOrderPaymentService _orderPayment;
-        private readonly INotificationService _notificationService;   // OrderController'daki tipin aynısı
+        private readonly INotificationService _notificationService;
         private readonly IAppLogService _appLogService;
 
         public PaymentController(
@@ -29,7 +29,6 @@ namespace SeramikStore.Web.Controllers
             _orderPayment = orderPayment;
             _notificationService = notificationService;
             _appLogService = appLogService;
-
         }
 
         // ------------------------------------------------------------------
@@ -42,24 +41,16 @@ namespace SeramikStore.Web.Controllers
             if (userId is null)
                 return RedirectToAction("Index", "Home");
 
-            // TODO-A: OrderInfo aksiyonunda siparişi getirdiğin metodun aynısı (userId ile, başkasının siparişi gelmemeli)
-
             var order = _orderService.GetDetailedOrderById(orderId);
 
+            // Başkasının siparişi açılmasın
             if (order == null || order.UserId != userId.Value)
                 return RedirectToAction("Index", "Home");
 
-            // Sadece "Ödeme Bekleniyor" (20) durumundaki sipariş ödenebilir
+            // Sadece "Ödeme Bekleniyor" (20) durumundaki ve henüz ödenmemiş sipariş ödenebilir
             if (order.OrderStatusCode != (int)OrderStatusCode.PaymentPending || _orderPayment.IsOrderPaid(orderId))
                 return RedirectToAction("OrderInfo", "Order", new { id = orderId });
 
-            if (order == null)
-                return RedirectToAction("Index", "Home");
-
-            if (order.OrderStatusCode == (int)OrderStatusCode.Cancelled || _orderPayment.IsOrderPaid(orderId))
-                return RedirectToAction("OrderInfo", "Order", new { id = orderId });
-
-            // TODO-C: kullanıcının e-posta adresi (iyzico için zorunlu). Session key'i veya kullanıcı servisi ile değiştir.
             var email = HttpContext.Session.GetString("session_Email") ?? "";
 
             var ip = HttpContext.Connection.RemoteIpAddress;
@@ -95,21 +86,19 @@ namespace SeramikStore.Web.Controllers
             };
 
             var init = await _iyzico.StartAsync(req);
-            
+
             if (!init.Success)
             {
-                // TODO: mevcut AppLogs loglama çağrını buraya ekle (init.ErrorCode, init.ErrorMessage, orderId)
-
-
-                await _appLogService.ErrorAsync("Iyzico", "SendAsync",
-                      $"Iyzico E.Code: {init.ErrorCode} | E.Message: {init.ErrorMessage} | OrderId: {orderId} | ");
+                // REQ/RES: iyzico'ya giden gerçek istek ve dönen ham cevap (destek ekibi için)
+                await _appLogService.ErrorAsync("Iyzico", "StartAsync",
+                    $"E.Code: {init.ErrorCode} | E.Message: {init.ErrorMessage} | OrderId: {orderId} | REQ: {init.RequestJson} | RES: {init.ResponseJson}");
 
                 TempData["Error"] = "Ödeme sayfası açılamadı. Lütfen sipariş sayfasından tekrar deneyin.";
                 return RedirectToAction("OrderInfo", "Order", new { id = orderId });
             }
 
-            await _appLogService.SuccessAsync("Iyzico", "SendAsync",
-             $"Iyzico başlatma başarılı. OrderId: {orderId} | Token: {init.Token}");
+            await _appLogService.SuccessAsync("Iyzico", "StartAsync",
+                $"Iyzico başlatma başarılı. OrderId: {orderId} | Token: {init.Token}");
 
             _orderPayment.AddInitiated(order.Id, init.Token!, init.Price, req.CurrencyCode);
             return Redirect(init.PaymentPageUrl!);
@@ -145,22 +134,21 @@ namespace SeramikStore.Web.Controllers
             {
                 if (!alreadyPaid)
                 {
-                    // TODO-B: mevcut "ödeme alındı" durum geçişini çağır; admin panelinde ödemeyi onaylarken
-                    // kullandığın metodun aynısı olsun ki orada tetiklenen her şey (stok, bildirim vb.) burada da olsun.
-         
-                    var upd = _orderService.UpdateOrderStatus(pay.OrderId, (int)OrderStatusCode.PaymentReceived , pay.UserId);
-                    if (upd.IsSuccess)   // başarı değeri teyit edilecek, aşağıya bak
+                    var upd = _orderService.UpdateOrderStatus(pay.OrderId, (int)OrderStatusCode.PaymentReceived, pay.UserId);
+                    if (upd.IsSuccess)
                     {
                         await _notificationService.SendToAdmin(
-                        "💳 Kartla Ödeme Alındı",
-                        $"#{pay.OrderId} nolu sipariş için kartla ödeme alındı.");
+                            "💳 Kartla Ödeme Alındı",
+                            $"#{pay.OrderId} nolu sipariş için kartla ödeme alındı.");
                     }
                     else
                     {
-                        await _notificationService.SendToAdmin(
-                        "⚠️ Ödeme Alındı, Durum Güncellenemedi",
-                        $"#{pay.OrderId} nolu sipariş için kartla ödeme alındı (PaymentId: {r.PaymentId}) ama sipariş durumu 'Ödeme Alındı'ya geçirilemedi. Elle kontrol edin.");
+                        await _appLogService.ErrorAsync("Iyzico", "Callback",
+                            $"Ödeme alındı ama durum güncellenemedi. OrderId: {pay.OrderId} | PaymentId: {r.PaymentId}");
 
+                        await _notificationService.SendToAdmin(
+                            "⚠️ Ödeme Alındı, Durum Güncellenemedi",
+                            $"#{pay.OrderId} nolu sipariş için kartla ödeme alındı (PaymentId: {r.PaymentId}) ama sipariş durumu 'Ödeme Alındı'ya geçirilemedi. Elle kontrol edin.");
                     }
                 }
                 else
@@ -174,7 +162,9 @@ namespace SeramikStore.Web.Controllers
             }
             else
             {
-                // TODO: AppLogs'a r.ErrorCode / r.ErrorMessage yaz
+                await _appLogService.ErrorAsync("Iyzico", "Callback",
+                    $"Ödeme başarısız/doğrulanamadı. OrderId: {pay.OrderId} | E.Code: {r.ErrorCode} | E.Message: {r.ErrorMessage} | PaidPrice: {r.PaidPrice} | Beklenen: {pay.Price}");
+
                 TempData["Error"] = "Ödeme tamamlanamadı. Sipariş sayfasından tekrar deneyebilirsiniz.";
             }
 
