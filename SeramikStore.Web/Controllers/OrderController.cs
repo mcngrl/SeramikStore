@@ -136,16 +136,18 @@ namespace SeramikStore.Web.Controllers
                 TempData["Error"] = "Sipariş verebilmek için email adresinizi doğrulamalısınız.";
                 return RedirectToAction("Profile", "Account");
             }
-        
-        
 
-            // 1️⃣ DTO hazırla
+            var cart = _cartService.CartListByUserId(userId.Value);
+            if (cart.Summary == null)
+                return RedirectToAction("Index", "Home");
+
             OrderCreateDto orderInfo = new OrderCreateDto
             {
                 UserId = userId.Value,
                 AddressId = AddressId,
-                CargoAmount = CargoAmount
+                CargoAmount = cart.Summary.CargoAmount      // formdan gelen CargoAmount artık kullanılmıyor
             };
+
 
             // 2️⃣ Order oluştur
             OrderCreateResultDto result = _orderService.CreateOrder(orderInfo);

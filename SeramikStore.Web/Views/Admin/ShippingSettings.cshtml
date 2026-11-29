@@ -1,0 +1,101 @@
+﻿@using SeramikStore.Contracts.Admin
+@using System.Globalization
+@model List<ShippingSettingDto>
+@{
+    ViewData["Title"] = "Kargo Ayarları";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h6 class="mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-truck me-1"></i>
+                Kargo Ayarları
+            </h6>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success py-2 small">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger py-2 small">@TempData["Error"]</div>
+            }
+
+            <p class="text-muted small mb-3">
+                Müşterinin sepetine eklenen kargo ücreti, sepetteki ürünlerin para birimine göre buradan alınır.
+                Değişiklik kaydedildiği anda sepet ve ödeme sayfalarına yansır. Mevcut siparişler etkilenmez.
+                Bir para birimi için kayıt yoksa kargo 0 olarak hesaplanır.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table align-middle" style="font-size:14px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:140px;">Para Birimi</th>
+                            <th style="width:260px;">Kargo Tutarı</th>
+                            <th>Son Güncelleme</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@s.CurrencyCode</td>
+                                <td>
+                                    <form asp-controller="Admin" asp-action="ShippingSettings" method="post"
+                                          class="d-flex gap-2">
+                                        <input type="hidden" name="currencyCode" value="@s.CurrencyCode" />
+                                        <input type="text" name="cargoAmount" inputmode="decimal"
+                                               class="form-control form-control-sm"
+                                               style="max-width:120px;"
+                                               value="@s.CargoAmount.ToString("0.00", CultureInfo.InvariantCulture)" />
+                                        <button type="submit" class="btn btn-sm btn-success">Kaydet</button>
+                                    </form>
+                                </td>
+                                <td class="text-muted small">
+                                    @s.UpdatedAt.ToString("dd.MM.yyyy HH:mm")
+                                    @if (s.UpdatedByUserId.HasValue)
+                                    {
+                                        <span> (Kullanıcı #@s.UpdatedByUserId)</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="text-muted">Henüz kayıt yok. Aşağıdan para birimi ekleyin.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <hr />
+
+            <h6 class="mb-2">Yeni Para Birimi Ekle</h6>
+            <form asp-controller="Admin" asp-action="ShippingSettings" method="post"
+                  class="d-flex gap-2 flex-wrap align-items-center">
+                <input type="text" name="currencyCode" maxlength="10" placeholder="Para birimi (örn. EUR)"
+                       class="form-control form-control-sm" style="max-width:180px;" required />
+                <input type="text" name="cargoAmount" inputmode="decimal" placeholder="Kargo tutarı"
+                       class="form-control form-control-sm" style="max-width:140px;" required />
+                <button type="submit" class="btn btn-sm btn-outline-primary">Ekle</button>
+            </form>
+            <div class="text-muted small mt-2">
+                Para birimi kodu, ürünlerde ve sepette kullanılan koddan aynı olmalıdır (örn. sepet "TL" ile çalışıyorsa "TL" yazın).
+            </div>
+
+            <div class="mt-4">
+                <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-speedometer2 me-1"></i> Yönetim Paneli
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
