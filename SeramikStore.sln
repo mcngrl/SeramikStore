@@ -39,6 +39,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "muhasebe", "muhasebe", "{1E33631B-62E1-486A-966C-1DFE43A9EB24}"
 	ProjectSection(SolutionItems) = preProject
 		docs\muhasebe\gelir-gider-takip.xlsx = docs\muhasebe\gelir-gider-takip.xlsx
+		docs\muhasebe\stokkodu.xlsx = docs\muhasebe\stokkodu.xlsx
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "productimages", "productimages", "{0A95909F-E74B-4D32-AACA-03ABC233B408}"
