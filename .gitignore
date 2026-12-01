@@ -13,6 +13,7 @@ appsettings.*.local.json
 *.local.json
 TestEmailSender/
 TestEmailResend/
+*.rar
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
