@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -695,5 +695,53 @@
   </data>
   <data name="Gün" xml:space="preserve">
     <value>Ден</value>
+  </data>
+  <data name="Google ile devam et" xml:space="preserve">
+    <value>Продължи с Google</value>
+  </data>
+  <data name="veya" xml:space="preserve">
+    <value>или</value>
+  </data>
+  <data name="veya e-posta ile üye olun" xml:space="preserve">
+    <value>или се регистрирайте с имейл</value>
+  </data>
+  <data name="Üyeliği Tamamla" xml:space="preserve">
+    <value>Завършете регистрацията</value>
+  </data>
+  <data name="Google hesabınızla üye oluyorsunuz. Bilgilerinizi kontrol edip sözleşmeleri onaylayın." xml:space="preserve">
+    <value>Регистрирате се с Google акаунта си. Проверете данните си и приемете споразуменията.</value>
+  </data>
+  <data name="Bu hesap Google ile açıldı. Lütfen &quot;Google ile devam et&quot; butonunu kullanın." xml:space="preserve">
+    <value>Този акаунт е създаден с Google. Моля, използвайте бутона „Продължи с Google“.</value>
+  </data>
+  <data name="Google ile giriş tamamlanamadı. Lütfen tekrar deneyin." xml:space="preserve">
+    <value>Влизането с Google не можа да бъде завършено. Моля, опитайте отново.</value>
+  </data>
+  <data name="Google hesabınızın e-posta adresi doğrulanmamış." xml:space="preserve">
+    <value>Имейл адресът на вашия Google акаунт не е потвърден.</value>
+  </data>
+  <data name="Bu e-posta adresi başka bir Google hesabına bağlı." xml:space="preserve">
+    <value>Този имейл адрес е свързан с друг Google акаунт.</value>
+  </data>
+  <data name="Hesabınız aktif değil." xml:space="preserve">
+    <value>Вашият акаунт не е активен.</value>
+  </data>
+  <data name="Üyeliğiniz oluşturuldu. Hoş geldiniz!" xml:space="preserve">
+    <value>Вашият акаунт е създаден. Добре дошли!</value>
+  </data>
+  <data name="Bu hesap Google ile açıldı. &quot;Google ile devam et&quot; butonuyla giriş yapabilirsiniz. Dilerseniz e-postanıza gönderilen bağlantıyla bir şifre de belirleyebilirsiniz." xml:space="preserve">
+    <value>Този акаунт е създаден с Google. Можете да влезете с бутона „Продължи с Google“. Ако желаете, можете да зададете и парола чрез връзката, изпратена на имейла ви.</value>
+  </data>
+  <data name="Şifre Belirle" xml:space="preserve">
+    <value>Задаване на парола</value>
+  </data>
+  <data name="Bu hesap Google ile açıldı. Dilerseniz e-posta ve şifreyle de giriş yapabilmek için bir şifre belirleyebilirsiniz." xml:space="preserve">
+    <value>Този акаунт е създаден с Google. Можете да зададете парола, за да влизате и с имейл и парола.</value>
+  </data>
+  <data name="Şifreniz belirlendi. Artık e-posta ve şifrenizle de giriş yapabilirsiniz." xml:space="preserve">
+    <value>Паролата ви е зададена. Вече можете да влизате и с имейл и парола.</value>
+  </data>
+  <data name="Sipariş ve teslimat bilgilendirmeleri için gereklidir." xml:space="preserve">
+    <value>Необходим за известия относно поръчки и доставки.</value>
   </data>
 </root>

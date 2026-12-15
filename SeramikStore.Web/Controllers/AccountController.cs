@@ -1,4 +1,6 @@
 ﻿using Humanizer;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -15,6 +17,8 @@ using SeramikStore.Web.ViewModels.Account;
 using System.Globalization;
 using System.Net;
 using System.Net.Mail;
+using System.Security.Claims;
+using System.Text.Json;
 
 public class AccountController : Controller
 {
@@ -327,7 +331,9 @@ public class AccountController : Controller
                 BirthYear = user.BirthDate?.Year,
 
             },
-            Password = new ChangePasswordViewModel()
+            Password = new ChangePasswordViewModel(),
+            HasPassword = user.HasPassword,
+            IsGoogleLinked = user.IsGoogleLinked
         };
 
         return View(vm);
@@ -341,6 +347,10 @@ public class AccountController : Controller
 
         if (userId is null)
             return RedirectToAction("Index", "Home");
+
+        var currentUser = _userService.GetById(userId.Value);
+        vm.HasPassword = currentUser.HasPassword;
+        vm.IsGoogleLinked = currentUser.IsGoogleLinked;
 
         if (FormType == "Profile")
         {
@@ -383,6 +393,22 @@ public class AccountController : Controller
         {
             ModelState.Remove("Profile");
 
+            // Google ile açılmış şifresiz hesap: mevcut şifre sorulmadan şifre belirlenir
+            if (!vm.HasPassword)
+            {
+                ModelState.Remove("Password.CurrentPassword");
+
+                if (!ModelState.IsValid)
+                {
+                    vm.Profile = ToProfileInfo(currentUser);
+                    return View(vm);
+                }
+
+                _userService.ResetPassword(userId.Value, vm.Password.NewPassword);
+                TempData["Success"] = _L["Şifreniz belirlendi. Artık e-posta ve şifrenizle de giriş yapabilirsiniz."].Value;
+                return RedirectToAction("Profile");
+            }
+
             if (!ModelState.IsValid)
                 return View(vm);
 
@@ -420,6 +446,16 @@ public class AccountController : Controller
         return View(vm);
     }
 
+    private static ProfileInfoViewModel ToProfileInfo(UserDto user) => new()
+    {
+        Id = user.Id,
+        FirstName = user.FirstName,
+        LastName = user.LastName,
+        Email = user.Email,
+        PhoneNumber = user.PhoneNumber,
+        BirthDate = user.BirthDate
+    };
+
     private void SetSessionVariables(UserDto user)
     {
         HttpContext.Session.SetInt32("session_UserId", user.Id);
@@ -431,10 +467,219 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Login()            
+    public IActionResult Login(int? externalError = null)
     {
+        if (externalError.HasValue)
+        {
+            ModelState.AddModelError("kullanicisifrehatasi",
+                _L["Google ile giriş tamamlanamadı. Lütfen tekrar deneyin."].Value);
+        }
         return View();
     }
+
+    /// <summary>
+    /// Oturumu açar (Session) ve anonim sepeti kullanıcıya aktarır.
+    /// Hem şifreli giriş hem Google girişi bunu kullanır.
+    /// </summary>
+    private void SignInUser(UserDto user)
+    {
+        SetSessionVariables(user);
+
+        // 🛒 ANON SEPET VAR MI?
+        if (Request.Cookies.TryGetValue("cart_id", out var cartToken))
+        {
+            _cartService.MergeAnonymousCartToUser(cartToken, user.Id);
+
+            // cookie'yi temizle
+            Response.Cookies.Delete("cart_id");
+        }
+    }
+
+    #region Google ile giriş
+
+    public const string ExternalScheme = "External";
+    private const string PendingGoogleSessionKey = "pending_google_user";
+
+    [HttpGet]
+    public async Task<IActionResult> GoogleLogin(string? returnUrl = null)
+    {
+        var schemes = HttpContext.RequestServices.GetRequiredService<IAuthenticationSchemeProvider>();
+        if (await schemes.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) == null)
+        {
+            // appsettings'te Authentication:Google ayarları yok
+            return RedirectToAction(nameof(Login), new { externalError = 1 });
+        }
+
+        var props = new AuthenticationProperties
+        {
+            RedirectUri = Url.Action(nameof(GoogleCallback), new { returnUrl })
+        };
+        // Birden fazla Google hesabı olan kullanıcı her seferinde seçebilsin
+        props.Parameters["prompt"] = "select_account";
+
+        return Challenge(props, GoogleDefaults.AuthenticationScheme);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GoogleCallback(string? returnUrl = null)
+    {
+        var result = await HttpContext.AuthenticateAsync(ExternalScheme);
+        // Geçici çereze artık gerek yok; oturum Session ile yönetiliyor
+        await HttpContext.SignOutAsync(ExternalScheme);
+
+        if (!result.Succeeded || result.Principal == null)
+            return RedirectToAction(nameof(Login), new { externalError = 1 });
+
+        var principal = result.Principal;
+        var googleId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        var email = principal.FindFirstValue(ClaimTypes.Email);
+        var emailVerified = principal.FindFirstValue("email_verified");
+
+        if (string.IsNullOrEmpty(googleId) || string.IsNullOrEmpty(email))
+            return RedirectToAction(nameof(Login), new { externalError = 1 });
+
+        // Hesap bağlama kararı e-postaya dayandığı için doğrulanmamış e-postayı kabul etme
+        if (!string.Equals(emailVerified, "true", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["Error"] = _L["Google hesabınızın e-posta adresi doğrulanmamış."].Value;
+            return RedirectToAction(nameof(Login));
+        }
+
+        // 1) Bu Google hesabı daha önce bağlanmış mı?
+        var user = _userService.GetByGoogleId(googleId);
+
+        if (user == null)
+        {
+            // 2) Aynı e-postayla kayıtlı üye var mı? Varsa aynı hesaba bağla, yeni hesap açma.
+            user = _userService.GetByEmail(email);
+
+            if (user != null)
+            {
+                if (user.IsGoogleLinked && user.GoogleId != googleId)
+                {
+                    TempData["Error"] = _L["Bu e-posta adresi başka bir Google hesabına bağlı."].Value;
+                    return RedirectToAction(nameof(Login));
+                }
+
+                _userService.LinkGoogle(user.Id, googleId);
+                user = _userService.GetById(user.Id);
+            }
+            else
+            {
+                // 3) Yeni üye: sözleşme onayı için ara ekrana gönder
+                var pending = new PendingGoogleUser
+                {
+                    GoogleId = googleId,
+                    Email = email,
+                    FirstName = principal.FindFirstValue(ClaimTypes.GivenName) ?? "",
+                    LastName = principal.FindFirstValue(ClaimTypes.Surname) ?? ""
+                };
+                HttpContext.Session.SetString(PendingGoogleSessionKey, JsonSerializer.Serialize(pending));
+
+                return RedirectToAction(nameof(GoogleRegister), new { returnUrl });
+            }
+        }
+
+        if (!user.IsActive)
+        {
+            TempData["Error"] = _L["Hesabınız aktif değil."].Value;
+            return RedirectToAction(nameof(Login));
+        }
+
+        SignInUser(user);
+        return RedirectToLocal(returnUrl);
+    }
+
+    [HttpGet]
+    public IActionResult GoogleRegister(string? returnUrl = null)
+    {
+        var pending = GetPendingGoogleUser();
+        if (pending == null)
+            return RedirectToAction(nameof(Login));
+
+        return View(new GoogleRegisterViewModel
+        {
+            FirstName = Truncate(pending.FirstName, 50),
+            LastName = Truncate(pending.LastName, 50),
+            Email = pending.Email,
+            ReturnUrl = returnUrl
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult GoogleRegister(GoogleRegisterViewModel model)
+    {
+        // E-posta ve GoogleId formdan değil, Session'dan gelir
+        var pending = GetPendingGoogleUser();
+        if (pending == null)
+            return RedirectToAction(nameof(Login));
+
+        model.Email = pending.Email;
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        // Bu arada aynı e-postayla kayıt olunmuş olabilir: o zaman bağla
+        var user = _userService.GetByEmail(pending.Email);
+        if (user != null)
+        {
+            if (user.IsGoogleLinked && user.GoogleId != pending.GoogleId)
+            {
+                TempData["Error"] = _L["Bu e-posta adresi başka bir Google hesabına bağlı."].Value;
+                return RedirectToAction(nameof(Login));
+            }
+            _userService.LinkGoogle(user.Id, pending.GoogleId);
+        }
+        else if (_userService.GetByGoogleId(pending.GoogleId) == null)
+        {
+            _userService.InsertGoogleUser(new UserDto
+            {
+                FirstName = model.FirstName.Trim(),
+                LastName = model.LastName.Trim(),
+                Email = pending.Email,
+                PhoneNumber = model.PhoneNumber,
+                GoogleId = pending.GoogleId,
+                IsActive = true,
+                RoleId = 2,
+                AcceptKvkk = model.AcceptKvkk,
+                AcceptMembershipAgreement = model.AcceptMembershipAgreement,
+                AgreementAcceptedIp = HttpContext.Connection.RemoteIpAddress?.ToString()
+            });
+        }
+
+        HttpContext.Session.Remove(PendingGoogleSessionKey);
+
+        user = _userService.GetByGoogleId(pending.GoogleId);
+        if (user == null || !user.IsActive)
+        {
+            TempData["Error"] = _L["Hesabınız aktif değil."].Value;
+            return RedirectToAction(nameof(Login));
+        }
+
+        SignInUser(user);
+        TempData["Success"] = _L["Üyeliğiniz oluşturuldu. Hoş geldiniz!"].Value;
+        return RedirectToLocal(model.ReturnUrl);
+    }
+
+    private PendingGoogleUser? GetPendingGoogleUser()
+    {
+        var json = HttpContext.Session.GetString(PendingGoogleSessionKey);
+        return string.IsNullOrEmpty(json) ? null : JsonSerializer.Deserialize<PendingGoogleUser>(json);
+    }
+
+    private IActionResult RedirectToLocal(string? returnUrl)
+    {
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return LocalRedirect(returnUrl);
+
+        return RedirectToAction("Index", "Home");
+    }
+
+    private static string Truncate(string? value, int max)
+        => string.IsNullOrEmpty(value) ? "" : (value.Length <= max ? value : value[..max]);
+
+    #endregion
 
     [HttpPost]
     //[CheckSession("session_UserFullName")]
@@ -448,6 +693,15 @@ public class AccountController : Controller
 
         if (user == null)
         {
+            // Google ile açılmış, şifresi olmayan hesap mı?
+            var existing = string.IsNullOrWhiteSpace(vm.UserName) ? null : _userService.GetByEmail(vm.UserName);
+            if (existing != null && !existing.HasPassword && existing.IsGoogleLinked)
+            {
+                ModelState.AddModelError("kullanicisifrehatasi",
+                    _L["Bu hesap Google ile açıldı. Lütfen \"Google ile devam et\" butonunu kullanın."].Value);
+                return View(vm);
+            }
+
             ModelState.AddModelError("kullanicisifrehatasi", _L["Kullanıcı adı veya şifre hatalı"].Value);
             return View(vm);
         }
@@ -458,23 +712,7 @@ public class AccountController : Controller
         //    return View(vm);
         //}
 
-        HttpContext.Session.SetInt32("session_UserId", user.Id);
-        HttpContext.Session.SetString("session_UserFullName", user.FullName);
-        HttpContext.Session.SetString("session_Email", user.Email);
-        HttpContext.Session.SetString("session_Avatar", user.Avatar);
-        HttpContext.Session.SetString("session_IsEmailConfirmed", user.IsEmailConfirmed.ToString());
-        HttpContext.Session.SetString("session_RoleName", user.RoleName);
-
-
-
-        // 🛒 ANON SEPET VAR MI?
-        if (Request.Cookies.TryGetValue("cart_id", out var cartToken))
-        {
-            _cartService.MergeAnonymousCartToUser(cartToken, user.Id);
-
-            // cookie'yi temizle
-            Response.Cookies.Delete("cart_id");
-        }
+        SignInUser(user);
 
         if (vm.RememberMe)
         {
@@ -557,7 +795,13 @@ public class AccountController : Controller
         //await SendEmail2(model.Email, resetLink);
         //SendEmail3(model.Email, resetLink);
 
- 
+        // Google ile açılmış şifresiz hesap: bağlantı yine gider (isterse şifre belirler),
+        // ama asıl giriş yolunu hatırlat
+        if (!user.HasPassword && user.IsGoogleLinked)
+        {
+            TempData["Success"] = _L["Bu hesap Google ile açıldı. \"Google ile devam et\" butonuyla giriş yapabilirsiniz. Dilerseniz e-postanıza gönderilen bağlantıyla bir şifre de belirleyebilirsiniz."].Value;
+            return RedirectToAction("Login", "Account");
+        }
 
         TempData["Success"] = _L["Şifre sıfırlama bağlantısı gönderilmiştir."].Value;
 

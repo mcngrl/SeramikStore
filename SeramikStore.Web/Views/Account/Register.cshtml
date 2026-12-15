@@ -21,6 +21,8 @@
         <div class="col-lg-8 col-xl-6">
             <h3 class="mb-4 the-main-title">@L["Üye Ol"]</h3>
 
+            <partial name="_GoogleButton" view-data='new ViewDataDictionary(ViewData) { { "DividerBelow", true } }' />
+
             <form asp-action="Register" method="post">
                 @Html.AntiForgeryToken()
 

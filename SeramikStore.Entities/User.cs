@@ -19,6 +19,7 @@ namespace SeramikStore.Entities
         public DateTime? EmailConfirmCodeExpire { get; set; }
         public int EmailConfirmAttemptCount { get; set; }
         public DateTime? EmailConfirmLastSentAt { get; set; }
+        public string GoogleId { get; set; }
 
     }
 }

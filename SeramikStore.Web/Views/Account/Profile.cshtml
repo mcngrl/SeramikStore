@@ -179,8 +179,14 @@
                     @* ŞİFRE DEĞİŞTİR *@
                     <div class="card mb-3">
                         <div class="card-header py-2 px-3">
-                            <strong>@L["Şifre Değiştir"]</strong>
+                            <strong>@(Model.HasPassword ? L["Şifre Değiştir"] : L["Şifre Belirle"])</strong>
                         </div>
+                        @if (!Model.HasPassword)
+                        {
+                            <div class="alert alert-info mb-0 py-1 px-3 small">
+                                <i class="bi bi-google me-1"></i>@L["Bu hesap Google ile açıldı. Dilerseniz e-posta ve şifreyle de giriş yapabilmek için bir şifre belirleyebilirsiniz."]
+                            </div>
+                        }
                         @if (!ViewData.ModelState.IsValid)
                         {
                             <div class="alert alert-danger mb-0 py-1 px-3 small">
@@ -192,6 +198,8 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="FormType" value="Password" />
                                 <div class="row g-2">
+                                    @if (Model.HasPassword)
+                                    {
                                     <div class="col-md-12">
                                         <label asp-for="Password.CurrentPassword" class="form-label mb-0"></label>
                                         <div class="input-group input-group-sm">
@@ -202,6 +210,7 @@
                                         </div>
                                         <span asp-validation-for="Password.CurrentPassword" class="text-danger small"></span>
                                     </div>
+                                    }
                                     <div class="col-md-6">
                                         <label asp-for="Password.NewPassword" class="form-label mb-0"></label>
                                         <div class="input-group input-group-sm">
@@ -224,7 +233,7 @@
                                     </div>
                                     <div class="col-md-12 mt-1">
                                         <button type="submit" class="btn btn-outline-info">
-                                            @L["Şifre Değiştir"]
+                                            @(Model.HasPassword ? L["Şifre Değiştir"] : L["Şifre Belirle"])
                                         </button>
                                     </div>
                                 </div>
@@ -298,6 +307,7 @@
         const btn   = document.getElementById(buttonId);
         const input = document.getElementById(inputId);
         const icon  = document.getElementById(iconId);
+        if (!btn || !input || !icon) return; // Şifresiz (Google) hesapta "mevcut şifre" alanı yok
 
         function show() { input.type = "text";     icon.className = "bi bi-eye-slash"; }
         function hide() { input.type = "password"; icon.className = "bi bi-eye"; }

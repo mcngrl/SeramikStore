@@ -696,4 +696,52 @@
   <data name="Gün" xml:space="preserve">
     <value>Day</value>
   </data>
+  <data name="Google ile devam et" xml:space="preserve">
+    <value>Continue with Google</value>
+  </data>
+  <data name="veya" xml:space="preserve">
+    <value>or</value>
+  </data>
+  <data name="veya e-posta ile üye olun" xml:space="preserve">
+    <value>or sign up with email</value>
+  </data>
+  <data name="Üyeliği Tamamla" xml:space="preserve">
+    <value>Complete Sign Up</value>
+  </data>
+  <data name="Google hesabınızla üye oluyorsunuz. Bilgilerinizi kontrol edip sözleşmeleri onaylayın." xml:space="preserve">
+    <value>You are signing up with your Google account. Please check your details and accept the agreements.</value>
+  </data>
+  <data name="Bu hesap Google ile açıldı. Lütfen &quot;Google ile devam et&quot; butonunu kullanın." xml:space="preserve">
+    <value>This account was created with Google. Please use the "Continue with Google" button.</value>
+  </data>
+  <data name="Google ile giriş tamamlanamadı. Lütfen tekrar deneyin." xml:space="preserve">
+    <value>Google sign-in could not be completed. Please try again.</value>
+  </data>
+  <data name="Google hesabınızın e-posta adresi doğrulanmamış." xml:space="preserve">
+    <value>The email address of your Google account is not verified.</value>
+  </data>
+  <data name="Bu e-posta adresi başka bir Google hesabına bağlı." xml:space="preserve">
+    <value>This email address is linked to another Google account.</value>
+  </data>
+  <data name="Hesabınız aktif değil." xml:space="preserve">
+    <value>Your account is not active.</value>
+  </data>
+  <data name="Üyeliğiniz oluşturuldu. Hoş geldiniz!" xml:space="preserve">
+    <value>Your account has been created. Welcome!</value>
+  </data>
+  <data name="Bu hesap Google ile açıldı. &quot;Google ile devam et&quot; butonuyla giriş yapabilirsiniz. Dilerseniz e-postanıza gönderilen bağlantıyla bir şifre de belirleyebilirsiniz." xml:space="preserve">
+    <value>This account was created with Google. You can sign in with the "Continue with Google" button. If you like, you can also set a password using the link sent to your email.</value>
+  </data>
+  <data name="Şifre Belirle" xml:space="preserve">
+    <value>Set Password</value>
+  </data>
+  <data name="Bu hesap Google ile açıldı. Dilerseniz e-posta ve şifreyle de giriş yapabilmek için bir şifre belirleyebilirsiniz." xml:space="preserve">
+    <value>This account was created with Google. You can set a password to also sign in with email and password.</value>
+  </data>
+  <data name="Şifreniz belirlendi. Artık e-posta ve şifrenizle de giriş yapabilirsiniz." xml:space="preserve">
+    <value>Your password has been set. You can now also sign in with your email and password.</value>
+  </data>
+  <data name="Sipariş ve teslimat bilgilendirmeleri için gereklidir." xml:space="preserve">
+    <value>Required for order and delivery notifications.</value>
+  </data>
 </root>

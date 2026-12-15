@@ -144,7 +144,10 @@ public class UserService : IUserService
             return null;
 
         var user = MapUser(dr);
-  
+
+        // Google ile açılmış (şifresiz) hesap: şifreyle giriş yapılamaz
+        if (!user.HasPassword)
+            return null;
 
         var hasher = new PasswordHasher<object>();
         var result = hasher.VerifyHashedPassword(
@@ -185,8 +188,79 @@ public class UserService : IUserService
             ResetPasswordToken = dr["ResetPasswordToken"].ToString(),
             ResetPasswordTokenExpire = dr["ResetPasswordTokenExpire"] as DateTime?,
             RememberMeToken = dr["RememberMeToken"].ToString(),
-            RememberMeExpire = dr["RememberMeExpire"] as DateTime?
+            RememberMeExpire = dr["RememberMeExpire"] as DateTime?,
+            // Migration çalıştırılmadan önce de uygulama çökmesin diye kolon kontrolü
+            GoogleId = HasColumn(dr, "GoogleId") ? dr["GoogleId"] as string : null
         };
+    }
+
+    private static bool HasColumn(SqlDataReader dr, string columnName)
+    {
+        for (int i = 0; i < dr.FieldCount; i++)
+        {
+            if (string.Equals(dr.GetName(i), columnName, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
+    // =====================
+    // GOOGLE İLE GİRİŞ
+    // =====================
+
+    public UserDto GetByGoogleId(string googleId)
+    {
+        using SqlConnection con = new(_connectionString);
+        using SqlCommand cmd = new("sp_User_GetByGoogleId", con);
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@GoogleId", googleId);
+
+        con.Open();
+        using SqlDataReader dr = cmd.ExecuteReader();
+        return dr.Read() ? MapUser(dr) : null;
+    }
+
+    public void LinkGoogle(int userId, string googleId)
+    {
+        using SqlConnection con = new(_connectionString);
+        using SqlCommand cmd = new("sp_User_LinkGoogle", con);
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@UserId", userId);
+        cmd.Parameters.AddWithValue("@GoogleId", googleId);
+
+        con.Open();
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// Google ile yeni üye: şifre yok, e-posta Google tarafından doğrulanmış.
+    /// </summary>
+    public void InsertGoogleUser(UserDto user)
+    {
+        using SqlConnection con = new(_connectionString);
+        using SqlCommand cmd = new("sp_User_Insert", con);
+        cmd.CommandType = CommandType.StoredProcedure;
+
+        cmd.Parameters.AddWithValue("@FirstName", user.FirstName);
+        cmd.Parameters.AddWithValue("@LastName", user.LastName);
+        cmd.Parameters.AddWithValue("@Email", user.Email);
+        cmd.Parameters.AddWithValue("@PasswordHash", DBNull.Value);
+        cmd.Parameters.AddWithValue("@PhoneNumber", user.PhoneNumber ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("@BirthDate", user.BirthDate ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("@IsActive", user.IsActive);
+        cmd.Parameters.AddWithValue("@RoleId", user.RoleId);
+        cmd.Parameters.AddWithValue("@AcceptMembershipAgreement", user.AcceptMembershipAgreement);
+        cmd.Parameters.AddWithValue("@AcceptKvkk", user.AcceptKvkk);
+        cmd.Parameters.AddWithValue("@AgreementAcceptedIp", user.AgreementAcceptedIp ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("@IsEmailConfirmed", true);
+        cmd.Parameters.AddWithValue("@EmailConfirmCode", DBNull.Value);
+        cmd.Parameters.AddWithValue("@EmailConfirmCodeExpire", DBNull.Value);
+        cmd.Parameters.AddWithValue("@EmailConfirmAttemptCount", 0);
+        cmd.Parameters.AddWithValue("@EmailConfirmLastSentAt", DBNull.Value);
+        cmd.Parameters.AddWithValue("@GoogleId", user.GoogleId);
+
+        con.Open();
+        cmd.ExecuteNonQuery();
     }
 
     public bool IsEmailExists(string email)
@@ -208,6 +282,9 @@ public class UserService : IUserService
     {
         var user = GetById(userId);
         if (user == null) return false;
+
+        // Şifresiz (Google) hesapta "mevcut şifre" yoktur; şifre belirleme ResetPassword ile yapılır
+        if (!user.HasPassword) return false;
 
         var verify = _passwordHasher.VerifyHashedPassword(
             user,

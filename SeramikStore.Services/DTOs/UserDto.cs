@@ -32,6 +32,13 @@ namespace SeramikStore.Services.DTOs
             public DateTime? ResetPasswordTokenExpire { get; set; }
             public string RememberMeToken { get; set; }
             public DateTime? RememberMeExpire { get; set; }
+
+            // Google ile giriş: Google hesabının değişmeyen kimliği ("sub")
+            public string GoogleId { get; set; }
+
+            // Google ile açılan hesapta şifre yoktur
+            public bool HasPassword => !string.IsNullOrEmpty(PasswordHash);
+            public bool IsGoogleLinked => !string.IsNullOrEmpty(GoogleId);
     }
 
 

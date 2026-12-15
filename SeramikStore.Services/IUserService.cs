@@ -18,6 +18,11 @@ public interface IUserService
     void SetRememberMeToken(int userId, string token, DateTime expire);
     UserDto GetByRememberMeToken(string token);
     void ClearRememberMeToken(string token);
+    // Google ile giriş
+    UserDto GetByGoogleId(string googleId);
+    void LinkGoogle(int userId, string googleId);
+    void InsertGoogleUser(UserDto user);
+
     void ResendConfirmationEmail(string Email, string ConfirmCode, DateTime CodeExpire, int AttemptCount, DateTime LastSentAt);
 
 }

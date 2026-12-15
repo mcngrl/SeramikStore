@@ -1,5 +1,7 @@
 ﻿using FirebaseAdmin;
 using Google.Apis.Auth.OAuth2;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Localization;
 using SeramikStore.Services;
 using SeramikStore.Services.Email;
@@ -117,6 +119,43 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+// =====================
+// GOOGLE İLE GİRİŞ
+// =====================
+// Site kendi oturumunu Session ile yönetir. Google dönüşü kısa ömürlü
+// "External" çereze yazılır; AccountController.GoogleCallback bunu okuyup
+// Session'ı açar ve çerezi siler.
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+var authBuilder = builder.Services.AddAuthentication()
+    .AddCookie(AccountController.ExternalScheme, options =>
+    {
+        options.Cookie.Name = ".SeramikStore.External";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+    });
+
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authBuilder.AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.SignInScheme = AccountController.ExternalScheme;
+        // Google Console'a yazılacak yönlendirme adresi: https://<site>/signin-google
+        options.CallbackPath = "/signin-google";
+        options.ClaimActions.MapJsonKey("email_verified", "email_verified");
+
+        // Kullanıcı Google ekranında "İptal" derse veya hata olursa giriş sayfasına dön
+        options.Events.OnRemoteFailure = context =>
+        {
+            context.Response.Redirect("/Account/Login?externalError=1");
+            context.HandleResponse();
+            return Task.CompletedTask;
+        };
+    });
+}
+
 var firebasePath = builder.Configuration["Firebase:CredentialPath"];
 
 if (firebasePath != null)
@@ -149,6 +188,7 @@ app.UseRouting();
 app.UseRequestLocalization(); // ⚠️ TEK VE DOĞRU YER
 
 app.UseSession();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
