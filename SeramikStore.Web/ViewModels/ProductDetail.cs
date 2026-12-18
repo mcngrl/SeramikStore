@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SeramikStore.Web.ViewModels
 {
@@ -17,6 +17,15 @@ namespace SeramikStore.Web.ViewModels
         public int Quantity { get; set; } = 1;
         public int StockAmount { get; set; }
         public bool AvailableForSale { get; set; }  // Available for sale (bit)
+
+        // "Benim için Üret": stok bittiyse ve ürün yeniden üretilebilirse
+        public bool MadeToOrder { get; set; }
+        public bool CanMakeToOrder { get; set; }
+        public int MaxMadeToOrderQty { get; set; }
+
+        // Kargoya verilme süreleri (iş günü)
+        public int InStockShipDays { get; set; }
+        public int MadeToOrderShipDays { get; set; }
 
         public List<string> ImagePaths { get; set; }
         public List<string> ThumbPaths { get; set; }

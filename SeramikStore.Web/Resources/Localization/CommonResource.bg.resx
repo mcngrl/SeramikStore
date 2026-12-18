@@ -234,4 +234,22 @@
   <data name="Üye Ol" xml:space="preserve">
     <value>Регистрация</value>
   </data>
+  <data name="Siparişiniz {0} iş günü içinde kargoya verilir." xml:space="preserve">
+    <value>Поръчката ви се изпраща до {0} работни дни.</value>
+  </data>
+  <data name="Bu ürünü sizin için yeniden üretebiliriz." xml:space="preserve">
+    <value>Можем да изработим този продукт отново за вас.</value>
+  </data>
+  <data name="Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>Продуктите по поръчка се изпращат до {0} работни дни.</value>
+  </data>
+  <data name="Tek seferde en fazla {0} adet üretim siparişi verebilirsiniz." xml:space="preserve">
+    <value>Можете да поръчате изработка на до {0} броя наведнъж.</value>
+  </data>
+  <data name="Daha fazlası için teklif isteyin" xml:space="preserve">
+    <value>За повече поискайте оферта</value>
+  </data>
+  <data name="Benim için Üret" xml:space="preserve">
+    <value>Изработете за мен</value>
+  </data>
 </root>

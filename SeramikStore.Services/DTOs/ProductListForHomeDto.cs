@@ -19,6 +19,11 @@ namespace SeramikStore.Services.DTOs
         public string CurrencySymbol { get; set; }
         public bool AvailableForSale { get; set; }
         public int StockAmount { get; set; }
+        public bool IsReproducible { get; set; }
+        public int MaxMadeToOrderQty { get; set; }
+
+        // Stok yok ama yeniden üretilebilir: "Benim için Üret" ile sipariş verilebilir
+        public bool CanMakeToOrder => StockAmount <= 0 && IsReproducible && MaxMadeToOrderQty > 0;
         public string MainImagePath { get; set; }
 
         public string MainImageThumbPath

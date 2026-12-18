@@ -98,6 +98,8 @@ builder.Services.AddScoped<IAppLogService, AppLogService>();
 builder.Services.AddScoped<IIyzicoService, IyzicoService>();
 builder.Services.AddScoped<IOrderPaymentService, OrderPaymentService>();
 builder.Services.AddScoped<IShippingSettingService, ShippingSettingService>();
+builder.Services.AddScoped<IFulfillmentSettingService, FulfillmentSettingService>();
+builder.Services.AddScoped<IQuoteRequestService, QuoteRequestService>();
 
 
 builder.Services.Configure<EmailSettings>(

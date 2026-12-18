@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using SeramikStore.Contracts.Cart;
 using SeramikStore.Entities;
 using SeramikStore.Services.DTOs;
+using SeramikStore.Services.Infrastructure;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -40,6 +41,9 @@ namespace SeramikStore.Services
                     LineTotal = Convert.ToDecimal(reader["LineTotal"]),
                     CurrencyCode = reader["CurrencyCode"].ToString(),
                     MainImagePath = reader["MainImagePath"].ToString(),
+                    IsMadeToOrder = reader.GetBoolOrDefault("IsMadeToOrder"),
+                    IsReproducible = reader.GetBoolOrDefault("IsReproducible"),
+                    MaxMadeToOrderQty = reader.GetIntOrDefault("MaxMadeToOrderQty"),
 
                 });
             }
@@ -85,7 +89,8 @@ namespace SeramikStore.Services
                     TotalAmount = Convert.ToDecimal(reader["TotalAmount"]),
                     UserId = reader["UserId"] == DBNull.Value ? (int?)null : (int)reader["UserId"],
                     cart_id_token = reader["cart_id_token"] == DBNull.Value ? (string?)null : (string)reader["cart_id_token"],
-                    CurrencyCode = reader["CurrencyCode"].ToString()
+                    CurrencyCode = reader["CurrencyCode"].ToString(),
+                    IsMadeToOrder = reader.GetBoolOrDefault("IsMadeToOrder")
 
                 };
             }
@@ -119,7 +124,8 @@ namespace SeramikStore.Services
                     UserId = reader["UserId"] == DBNull.Value ? (int?)null : (int)reader["UserId"],
                     cart_id_token = reader["cart_id_token"] == DBNull.Value ? (string?)null : (string)reader["cart_id_token"],
                     CurrencyCode = reader["CurrencyCode"].ToString(),
-                    MainImagePath = reader["MainImagePath"].ToString()
+                    MainImagePath = reader["MainImagePath"].ToString(),
+                    IsMadeToOrder = reader.GetBoolOrDefault("IsMadeToOrder")
 
                 };
             }
@@ -142,6 +148,7 @@ namespace SeramikStore.Services
             command.Parameters.AddWithValue("@UserId", cart.UserId);
             command.Parameters.AddWithValue("@cart_id_token", cart.cart_id_token);
             command.Parameters.AddWithValue("@CurrencyCode", cart.CurrencyCode);
+            command.Parameters.AddWithValue("@IsMadeToOrder", cart.IsMadeToOrder);
 
             connection.Open();
             return Convert.ToInt32(command.ExecuteScalar());
@@ -200,6 +207,9 @@ namespace SeramikStore.Services
                     LineTotal = Convert.ToDecimal(reader["LineTotal"]),
                     CurrencyCode = reader["CurrencyCode"].ToString(),
                     MainImagePath = reader["MainImagePath"].ToString(),
+                    IsMadeToOrder = reader.GetBoolOrDefault("IsMadeToOrder"),
+                    IsReproducible = reader.GetBoolOrDefault("IsReproducible"),
+                    MaxMadeToOrderQty = reader.GetIntOrDefault("MaxMadeToOrderQty"),
 
                 });
             }
@@ -233,7 +243,7 @@ namespace SeramikStore.Services
             foreach (var anon in anonItems)
             {
                 var existing = userItems
-                    .FirstOrDefault(x => x.ProductId == anon.ProductId);
+                    .FirstOrDefault(x => x.ProductId == anon.ProductId && x.IsMadeToOrder == anon.IsMadeToOrder);
 
                 if (existing != null)
                 {

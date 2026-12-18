@@ -76,7 +76,7 @@
                     var inStock = item.StockAmount > 0;
 
                     <div class="col">
-                        <div class="product-card @(!inStock ? "out-of-stock" : "")">
+                        <div class="product-card">
                             <a asp-action="Details"
                                asp-controller="Home"
                                asp-route-id="@item.Id"
@@ -86,12 +86,6 @@
                                     <img src="@(string.IsNullOrEmpty(item.MainImageMediumPath) ? "/images/no-image.png" : item.MainImageMediumPath)"
                                      alt="@item.ProductName"
                                      class="product-img" />
-
-
-                                @if (!inStock)
-                                    {
-                                        <span class="stock-overlay"></span>
-                                    }
                                 </div>
 
                                 <div class="product-body">
@@ -111,6 +105,10 @@
                                             <span class="stock-badge stock-out">
                                                 @L["Tükendi"]
                                             </span>
+                                            @if (item.CanMakeToOrder)
+                                            {
+                                                <span class="stock-badge stock-mto">@L["Sipariş üzerine üretilir"]</span>
+                                            }
                                         }
                                         else if (item.StockAmount <= 5)
                                         {
@@ -140,6 +138,21 @@
                                         <button type="submit" class="cart-btn-full">
                                             <i class="bi bi-cart-plus"></i>
                                             <span>@L["Sepete Ekle"]</span>
+                                        </button>
+                                    </form>
+                                }
+                                else if (item.CanMakeToOrder)
+                                {
+                                    <form asp-action="Cart"
+                                          asp-controller="Home"
+                                          method="post"
+                                          class="cart-form">
+                                        <input type="hidden" name="Id" value="@item.Id" />
+                                        <input type="hidden" name="Quantity" value="1" />
+                                        <input type="hidden" name="MadeToOrder" value="true" />
+                                        <button type="submit" class="cart-btn-full cart-btn-mto">
+                                            <i class="bi bi-hammer"></i>
+                                            <span>@L["Benim için Üret"]</span>
                                         </button>
                                     </form>
                                 }

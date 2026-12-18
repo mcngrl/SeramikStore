@@ -357,4 +357,19 @@
   <data name="Siparişi iptal etmek istediğinize emin misiniz?" xml:space="preserve">
   <value>Are you sure you want to cancel the order?</value>
 </data>
+  <data name="Sizin için üretilecek" xml:space="preserve">
+    <value>Made for you</value>
+  </data>
+  <data name="{0} iş gününde kargoda" xml:space="preserve">
+    <value>ships in {0} business days</value>
+  </data>
+  <data name="Daha fazlası için teklif isteyin" xml:space="preserve">
+    <value>Request a quote for more</value>
+  </data>
+  <data name="Siparişiniz {0} iş günü içinde kargoya verilir." xml:space="preserve">
+    <value>Your order ships within {0} business days.</value>
+  </data>
+  <data name="Sepetinizde sizin için üretilecek ürün var. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>Your cart contains items that will be made for you. Made-to-order items are shipped within {0} business days.</value>
+  </data>
 </root>

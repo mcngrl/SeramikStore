@@ -1,5 +1,7 @@
 ﻿using Google.Api.Gax.ResourceNames;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using SeramikStore.Web.Localization;
 using Microsoft.Build.Tasks.Deployment.Bootstrapper;
 using Microsoft.IdentityModel.Logging;
 using SeramikStore.Entities;
@@ -24,8 +26,11 @@ namespace SeramikStore.Web.Controllers
         private ICategoryService _categoryservice;
         private INotificationService _notificationService;
         private IAppLogService _appLogService;
+        private readonly IFulfillmentSettingService _fulfillmentSettingService;
+        private readonly IStringLocalizer<AccountResource> _localizer;
         public HomeController(ILogger<HomeController> logger, IProductService productservices,
-            ICartService cartservices, IProductImageService productimageservice, ICategoryService categoryservice, INotificationService notificationService, IAppLogService appLogService)
+            ICartService cartservices, IProductImageService productimageservice, ICategoryService categoryservice, INotificationService notificationService, IAppLogService appLogService,
+            IFulfillmentSettingService fulfillmentSettingService, IStringLocalizer<AccountResource> localizer)
         {
             _logger = logger;
             _productservices = productservices;
@@ -34,6 +39,8 @@ namespace SeramikStore.Web.Controllers
             _categoryservice = categoryservice;
             _notificationService = notificationService;
             _appLogService = appLogService;
+            _fulfillmentSettingService = fulfillmentSettingService;
+            _localizer = localizer;
         }
 
         public IActionResult Index()
@@ -75,35 +82,40 @@ namespace SeramikStore.Web.Controllers
 
         public IActionResult Details(int id)
         {
-            ProductDetail vm = new ProductDetail();
-            var TheProduct = _productservices.ProductGetById(id);
+            var vm = BuildDetailViewModel(id);
+            if (vm == null)
+                return RedirectToAction("Index", "Home");
 
-            if (TheProduct.Id != 0)
-            {
+            return View(vm);
+        }
 
-                vm.ProductDesc = TheProduct.ProductDesc;
-                vm.ProductCode = TheProduct.ProductCode;
-                vm.ProductName = TheProduct.ProductName;
-                vm.UnitPrice = TheProduct.UnitPrice;
-                vm.CurrencyCode = TheProduct.CurrencyCode;
-                vm.CurrencySymbol = TheProduct.CurrencySymbol;
-                vm.StockAmount = TheProduct.StockAmount;
-                
-            }
+        private ProductDetail? BuildDetailViewModel(int id)
+        {
+            var product = _productservices.ProductGetById(id);
+            if (product == null || product.Id == 0)
+                return null;
 
+            var shipping = _fulfillmentSettingService.Get();
             var images = _productimageservice.GetByProductId(id);
 
-            vm.ImagePaths = images.Select(x => x.ImagePath).ToList();
-            vm.ThumbPaths = images.Select(x => x.ThumbPath).ToList();
-
-
-            //List<string> ImagePaths = new List<string>();
-            //foreach (var image in images) 
-            //{
-            //    ImagePaths.Add(image.ImagePath);  
-            // };
-            //vm.ImagePaths = ImagePaths;
-            return View(vm);
+            return new ProductDetail
+            {
+                Id = product.Id,
+                ProductDesc = product.ProductDesc,
+                ProductCode = product.ProductCode,
+                ProductName = product.ProductName,
+                UnitPrice = product.UnitPrice,
+                CurrencyCode = product.CurrencyCode,
+                CurrencySymbol = product.CurrencySymbol,
+                StockAmount = product.StockAmount,
+                AvailableForSale = product.AvailableForSale,
+                CanMakeToOrder = product.CanMakeToOrder,
+                MaxMadeToOrderQty = product.MaxMadeToOrderQty,
+                InStockShipDays = shipping.InStockShipDays,
+                MadeToOrderShipDays = shipping.MadeToOrderShipDays,
+                ImagePaths = images.Select(x => x.ImagePath).ToList(),
+                ThumbPaths = images.Select(x => x.ThumbPath).ToList()
+            };
         }
 
         public IActionResult MesafeliSatis()
@@ -180,55 +192,49 @@ namespace SeramikStore.Web.Controllers
         {
             try
             {
-                if (vm.Quantity < 1)
+                var product = _productservices.ProductGetById(vm.Id);
+                var userId = HttpContext.Session.GetInt32("session_UserId");
+
+                var result = _cartservices.AddToCart(product, vm.Quantity, vm.MadeToOrder, userId, GetOrCreateCartId());
+
+                switch (result.Status)
                 {
-                    ModelState.AddModelError("Quantity", "Adet en az 1 olmalıdır");
-                    var TheProduct = _productservices.ProductGetById(vm.Id);
-                    if (TheProduct.Id != 0)
-                    {
-                        vm.ProductDesc = TheProduct.ProductDesc;
-                        vm.ProductCode = TheProduct.ProductCode;
-                        vm.ProductName = TheProduct.ProductName;
-                        vm.UnitPrice = TheProduct.UnitPrice;
-                        vm.CurrencyCode = TheProduct.CurrencyCode;
-                        vm.CurrencySymbol = TheProduct.CurrencySymbol;
-                    }
-                    var images = _productimageservice.GetByProductId(vm.Id);
-                    List<string> ImagePaths = new List<string>();
-                    foreach (var image in images)
-                    {
-                        ImagePaths.Add(image.ImagePath);
-                    }
-                    vm.ImagePaths = ImagePaths;
-                    return View("Details", vm);
+                    case AddToCartStatus.ProductNotFound:
+                        return RedirectToAction("Index", "Home");
+
+                    case AddToCartStatus.InvalidQuantity:
+                        TempData["Error"] = "Adet en az 1 olmalıdır";
+                        return RedirectToAction("Details", "Home", new { id = vm.Id });
+
+                    case AddToCartStatus.NotEnoughStock:
+                        TempData["Error"] = "NotEnoughStock";
+                        return RedirectToAction("Details", "Home", new { id = vm.Id });
+
+                    case AddToCartStatus.MadeToOrderNotAvailable:
+                        TempData["Error"] = "MadeToOrderNotAvailable";
+                        return RedirectToAction("Details", "Home", new { id = vm.Id });
+
+                    case AddToCartStatus.MadeToOrderLimitExceeded:
+                        // Ürün başına üretim üst sınırı aşıldı: teklif isteğine yönlendir
+                        TempData["Info"] = _localizer["Bu üründen en fazla {0} adet üretim siparişi verebilirsiniz. Daha fazlası için teklif isteyin.", result.Limit].Value;
+                        return RedirectToAction("Request", "Quote",
+                            new { productId = vm.Id, quantity = result.AlreadyInCart + vm.Quantity });
                 }
 
-                var product = _productservices.ProductGetById(vm.Id);
-                if (product == null)
-                    return RedirectToAction("Index", "Home");
-
-                var userId = HttpContext.Session.GetInt32("session_UserId");
-                Cart cart = new Cart
+                if (result.Status == AddToCartStatus.AddedMadeToOrder)
                 {
-                    ProductId = product.Id,
-                    ProductName = product.ProductName,
-                    ProductCode = product.ProductCode,
-                    Quantity = vm.Quantity,
-                    UnitPrice = product.UnitPrice,
-                    cart_id_token = GetOrCreateCartId(),
-                    UserId = userId,
-                    CurrencyCode = product.CurrencyCode,
-                };
-
-                int result = _cartservices.SaveCart(cart);
+                    var days = _fulfillmentSettingService.Get().MadeToOrderShipDays;
+                    TempData["Info"] = _localizer["Bu ürün sizin için üretilecek. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.", days].Value;
+                }
 
                 try
                 {
                     var userName = HttpContext.Session.GetString("session_UserFullName");
                     var displayName = string.IsNullOrEmpty(userName) ? "Misafir" : userName;
+                    var title = result.Status == AddToCartStatus.AddedMadeToOrder ? "🛠️ Benim için Üret" : "🧺 Sepete Eklendi";
                     await _notificationService.SendToAdmin(
-                        "🧺 Sepete Eklendi",
-                        $"{displayName} sepetine {product.ProductName} ekledi."
+                        title,
+                        $"{displayName} sepetine {product!.ProductName} ekledi."
                     );
                 }
                 catch (Exception ex)
@@ -236,10 +242,7 @@ namespace SeramikStore.Web.Controllers
                     await _appLogService.ErrorAsync("Home", "Cart", @"Sepeye Ekleme Bildirim Hatası", ex);
                 }
 
-                if (result > 0)
-                    return RedirectToAction("Summary", "Cart");
-                else
-                    return RedirectToAction("Index", "Home");
+                return RedirectToAction("Summary", "Cart");
             }
             catch (Exception ex)
             {
@@ -249,6 +252,7 @@ namespace SeramikStore.Web.Controllers
                 return RedirectToAction("Details", "Home", new { id = vm.Id });
             }
         }
+
         private string GetOrCreateCartId()
         {
             const string cookieName = "cart_id";

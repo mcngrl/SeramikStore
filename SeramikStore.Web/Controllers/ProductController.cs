@@ -117,6 +117,8 @@ public class ProductController : Controller
             CurrencyId = model.CurrencyId,
             AvailableForSale = model.AvailableForSale,
             StockAmount = model.StockAmount,
+            IsReproducible = model.IsReproducible,
+            MaxMadeToOrderQty = model.MaxMadeToOrderQty,
         };
 
         int newProductId = _productService.InsertProduct(product);
@@ -147,6 +149,8 @@ public class ProductController : Controller
             CurrencyId = product.CurrencyId,
             AvailableForSale = product.AvailableForSale,
             StockAmount = product.StockAmount,
+            IsReproducible = product.IsReproducible,
+            MaxMadeToOrderQty = product.MaxMadeToOrderQty,
 
             Currencies = _currencyService.CurrencyList()
                 .Select(x => new SelectListItem
@@ -205,7 +209,9 @@ public class ProductController : Controller
             UnitPrice = unitPrice,
             CurrencyId = model.CurrencyId,
             AvailableForSale = model.AvailableForSale,
-            StockAmount = model.StockAmount 
+            StockAmount = model.StockAmount,
+            IsReproducible = model.IsReproducible,
+            MaxMadeToOrderQty = model.MaxMadeToOrderQty
         };
 
         _productService.UpdateProduct(product);

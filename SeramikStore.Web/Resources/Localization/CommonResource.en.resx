@@ -234,4 +234,22 @@
   <data name="Üye Ol" xml:space="preserve">
     <value>Sign Up</value>
   </data>
+  <data name="Siparişiniz {0} iş günü içinde kargoya verilir." xml:space="preserve">
+    <value>Your order ships within {0} business days.</value>
+  </data>
+  <data name="Bu ürünü sizin için yeniden üretebiliriz." xml:space="preserve">
+    <value>We can make this product again for you.</value>
+  </data>
+  <data name="Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>Made-to-order items are shipped within {0} business days.</value>
+  </data>
+  <data name="Tek seferde en fazla {0} adet üretim siparişi verebilirsiniz." xml:space="preserve">
+    <value>You can order up to {0} pieces to be made at once.</value>
+  </data>
+  <data name="Daha fazlası için teklif isteyin" xml:space="preserve">
+    <value>Request a quote for more</value>
+  </data>
+  <data name="Benim için Üret" xml:space="preserve">
+    <value>Make it for me</value>
+  </data>
 </root>

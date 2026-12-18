@@ -10,6 +10,8 @@ namespace SeramikStore.Contracts.Order
         public decimal LineTotal { get; set; }
         public int DisplayNo { get; set; }
         public string ImagePath { get; set; }
+        public bool IsMadeToOrder { get; set; }
+        public int? ShipLeadDays { get; set; }
 
         public string ImageThumbPath
         {

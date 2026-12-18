@@ -29,5 +29,6 @@ namespace SeramikStore.Entities
         public bool IsActive { get; set; }
         public string? cart_id_token { get; set; }
         public required string CurrencyCode { get; set; }
+        public bool IsMadeToOrder { get; set; }
     }
 }

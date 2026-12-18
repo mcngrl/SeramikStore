@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using SeramikStore.Contracts.Order;
 using SeramikStore.Entities.Enums;
 using System.Data;
+using SeramikStore.Services.Infrastructure;
 using System.Reflection.Metadata.Ecma335;
 
 
@@ -97,7 +98,9 @@ namespace SeramikStore.Services
                                 Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                                 LineTotal = reader.GetDecimal(reader.GetOrdinal("LineTotal")),
                                 DisplayNo = reader.GetInt32(reader.GetOrdinal("DisplayNo")),
-                                ImagePath = reader["ImagePath"]?.ToString()
+                                ImagePath = reader["ImagePath"]?.ToString(),
+                                IsMadeToOrder = reader.GetBoolOrDefault("IsMadeToOrder"),
+                                ShipLeadDays = reader.GetNullableInt("ShipLeadDays")
                             });
                         }
                     }

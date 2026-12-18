@@ -18,5 +18,7 @@ namespace SeramikStore.Entities
         public int CurrencyId { get; set; }        // Currency (nvarchar(10))
         public bool AvailableForSale { get; set; }  // Available for sale (bit)
         public int StockAmount { get; set; }
+        public bool IsReproducible { get; set; }      // Stok bitse bile "Benim için Üret" ile satılabilir
+        public int MaxMadeToOrderQty { get; set; } = 10; // Ürün başına en fazla üretim siparişi adedi
     }
 }

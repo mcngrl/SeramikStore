@@ -44,10 +44,16 @@
                             @L["Ürün Kodu"]: @item.ProductCode
                         </div>
 
-                        @* Stok durumu *@
-                        @if (item.StockAmount <= 0)
+                        @* Stok durumu / üretim siparişi *@
+                        @if (item.IsMadeToOrder)
                         {
-                            <span class="badge bg-danger" style="font-size:0.65rem;">@L"Tükendi"]</span>
+                            <span class="badge text-bg-light border small">
+                                <i class="bi bi-hammer me-1"></i>@L["Sizin için üretilecek"] · @L["{0} iş gününde kargoda", Model.MadeToOrderShipDays]
+                            </span>
+                        }
+                        else if (item.StockAmount <= 0)
+                        {
+                            <span class="badge bg-danger" style="font-size:0.65rem;">@L["Tükendi"]</span>
                         }
                         else if (item.StockAmount <= 5)
                         {
@@ -65,7 +71,14 @@
                             <a asp-action="Decrease" asp-route-id="@item.Id" class="btn btn-light btn-sm px-2">−</a>
                             <span class="mx-1 small">@item.Quantity @L["Adet"]</span>
                            @*  <a asp-action="Increase" asp-route-id="@item.Id" class="btn btn-light btn-sm px-2">+</a> *@
-                            @if (item.Quantity >= item.StockAmount)
+                            @if (item.IsMadeToOrder && item.Quantity >= item.MaxQuantity)
+                            {
+                                @* Üretim üst sınırı: daha fazlası için teklif *@
+                                <a asp-controller="Quote" asp-action="Request"
+                                   asp-route-productId="@item.ProductId" asp-route-quantity="@(item.Quantity + 1)"
+                                   class="btn btn-light btn-sm px-2" title="@L["Daha fazlası için teklif isteyin"]">+</a>
+                            }
+                            else if (item.Quantity >= item.MaxQuantity)
                             {
                                 <button class="btn btn-light btn-sm px-2" disabled title="Maksimum stok adedine ulaşıldı">+</button>
                             }
@@ -122,6 +135,20 @@
                     <div class="d-flex justify-content-between fw-bold" style="font-size:0.95rem;">
                         <span>@L["Toplam Tutar"]</span>
                         <span>@toplam.ToString("N2", culture) @CurrencyCode</span>
+                    </div>
+
+                    @* Kargoya verilme süresi: üretim satırı varsa siparişin tamamı onun süresine göre çıkar *@
+                    <div class="ship-note @(Model.HasMadeToOrderItems ? "ship-note-mto" : "") mt-3 small">
+                        <i class="bi @(Model.HasMadeToOrderItems ? "bi-hammer" : "bi-truck")"></i>
+                        <div>
+                            @L["Siparişiniz {0} iş günü içinde kargoya verilir.", Model.EstimatedShipDays]
+                            @if (Model.HasMadeToOrderItems)
+                            {
+                                <div class="text-muted mt-1">
+                                    @L["Sepetinizde sizin için üretilecek ürün var. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.", Model.MadeToOrderShipDays]
+                                </div>
+                            }
+                        </div>
                     </div>
 
                     <a asp-controller="Cart"

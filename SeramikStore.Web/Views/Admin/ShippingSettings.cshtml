@@ -1,6 +1,6 @@
 ﻿@using SeramikStore.Contracts.Admin
 @using System.Globalization
-@model List<ShippingSettingDto>
+@model SeramikStore.Web.ViewModels.ShippingSettingsViewModel
 @{
     ViewData["Title"] = "Kargo Ayarları";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -40,7 +40,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var s in Model)
+                        @foreach (var s in Model.CargoFees)
                         {
                             <tr>
                                 <td class="fw-semibold">@s.CurrencyCode</td>
@@ -65,7 +65,7 @@
                             </tr>
                         }
 
-                        @if (!Model.Any())
+                        @if (!Model.CargoFees.Any())
                         {
                             <tr>
                                 <td colspan="3" class="text-muted">Henüz kayıt yok. Aşağıdan para birimi ekleyin.</td>
@@ -89,6 +89,43 @@
             <div class="text-muted small mt-2">
                 Para birimi kodu, ürünlerde ve sepette kullanılan koddan aynı olmalıdır (örn. sepet "TL" ile çalışıyorsa "TL" yazın).
             </div>
+
+            <hr />
+
+            <h6 class="mb-2 d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history me-1"></i>
+                Kargoya Verilme Süreleri (iş günü)
+            </h6>
+            <p class="text-muted small mb-3">
+                Müşteriye ürün sayfasında, sepette ve sipariş detayında gösterilir. Yeni siparişlere o anki süre yazılır;
+                mevcut siparişler etkilenmez.
+            </p>
+            <form asp-controller="Admin" asp-action="FulfillmentSettings" method="post"
+                  class="row g-3 align-items-end">
+                <div class="col-sm-5 col-md-4">
+                    <label for="InStockShipDays" class="form-label small fw-semibold">Stoktaki ürünler</label>
+                    <input type="number" id="InStockShipDays" name="InStockShipDays" min="1" max="365" required
+                           class="form-control form-control-sm" value="@Model.Fulfillment.InStockShipDays" />
+                </div>
+                <div class="col-sm-5 col-md-4">
+                    <label for="MadeToOrderShipDays" class="form-label small fw-semibold">"Benim için Üret" siparişleri</label>
+                    <input type="number" id="MadeToOrderShipDays" name="MadeToOrderShipDays" min="1" max="365" required
+                           class="form-control form-control-sm" value="@Model.Fulfillment.MadeToOrderShipDays" />
+                </div>
+                <div class="col-sm-2 col-md-4">
+                    <button type="submit" class="btn btn-sm btn-success">Kaydet</button>
+                </div>
+            </form>
+            @if (Model.Fulfillment.UpdatedAt.HasValue)
+            {
+                <div class="text-muted small mt-2">
+                    Son güncelleme: @Model.Fulfillment.UpdatedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                    @if (Model.Fulfillment.UpdatedByUserId.HasValue)
+                    {
+                        <span> (Kullanıcı #@Model.Fulfillment.UpdatedByUserId)</span>
+                    }
+                </div>
+            }
 
             <div class="mt-4">
                 <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm">

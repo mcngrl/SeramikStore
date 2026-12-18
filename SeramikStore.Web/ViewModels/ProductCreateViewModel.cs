@@ -33,7 +33,15 @@ namespace SeramikStore.Web.ViewModels
         public bool AvailableForSale { get; set; }  // Available for sale (bit)
 
         [Display(Name = "Stok Miktarı")]
+        [Range(0, 1000000, ErrorMessage = "Stok miktarı 0 veya daha büyük olmalıdır")]
         public int StockAmount { get; set; }  // Stock amount (int)
+
+        [Display(Name = "Yeniden üretilebilir")]
+        public bool IsReproducible { get; set; }
+
+        [Display(Name = "Benim için Üret üst sınırı (adet)")]
+        [Range(1, 1000, ErrorMessage = "1 ile 1000 arasında bir adet girin")]
+        public int MaxMadeToOrderQty { get; set; } = 10;
 
         [ValidateNever]
         public List<SelectListItem> Currencies { get; set; }

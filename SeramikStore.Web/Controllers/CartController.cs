@@ -26,15 +26,18 @@ namespace SeramikStore.Web.Controllers
         private readonly IUserAddressService _userAddressService;
         private readonly ICartService _cartService;
         private readonly IProductService _productService;
+        private readonly IFulfillmentSettingService _fulfillmentSettingService;
 
         public CartController(
             IUserAddressService userAddressService,
             ICartService cartService,
-            IProductService productService)
+            IProductService productService,
+            IFulfillmentSettingService fulfillmentSettingService)
         {
             _userAddressService = userAddressService;
             _cartService = cartService;
             _productService = productService;
+            _fulfillmentSettingService = fulfillmentSettingService;
         }
         private CartResultDto GetCurrentCart()
         {
@@ -76,6 +79,11 @@ namespace SeramikStore.Web.Controllers
             {
                return RedirectToAction("EmptyCart");
             }
+
+            var shipping = _fulfillmentSettingService.Get();
+            cartResult.InStockShipDays = shipping.InStockShipDays;
+            cartResult.MadeToOrderShipDays = shipping.MadeToOrderShipDays;
+
             return View(cartResult);
         }
 
@@ -164,9 +172,19 @@ namespace SeramikStore.Web.Controllers
             }
 
 
-            // Backend stok kontrolü
+            // Backend kontrolü: stok satırı stokla, üretim satırı ürünün üretim üst sınırıyla sınırlı
             var product = _productService.ProductGetById(cart.ProductId);
-            if (product == null || cart.Quantity >= product.StockAmount)
+            if (product == null)
+                return RedirectToAction("Summary");
+
+            if (cart.IsMadeToOrder && cart.Quantity >= product.MaxMadeToOrderQty)
+            {
+                // Üretim üst sınırı: daha fazlası için teklif isteği
+                return RedirectToAction("Request", "Quote",
+                    new { productId = cart.ProductId, quantity = cart.Quantity + 1 });
+            }
+
+            if (!cart.IsMadeToOrder && cart.Quantity >= product.StockAmount)
             {
                 TempData["Error"] = "NotEnoughStock";
                 return RedirectToAction("Summary");
@@ -233,7 +251,7 @@ namespace SeramikStore.Web.Controllers
                 if (stockCheck != null && !stockCheck.IsSuccess)
                 {
      
-                    TempData["Error"] = stockCheck.ErrorCode; // INSUFFICIENT_STOCK
+                    TempData["Error"] = stockCheck.ErrorCode; // INSUFFICIENT_STOCK, MADE_TO_ORDER_LIMIT, MADE_TO_ORDER_UNAVAILABLE
                     TempData["P1"] = stockCheck.ProductName;
                     TempData["P2"] = stockCheck.CartQuantity;
                     TempData["P3"] = stockCheck.StockAmount;

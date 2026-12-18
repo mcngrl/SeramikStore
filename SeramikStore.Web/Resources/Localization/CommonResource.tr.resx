@@ -231,4 +231,22 @@
   <data name="Orijinal Boyut" xml:space="preserve">
   <value>Orijinal Boyut</value>
 </data>
+  <data name="Siparişiniz {0} iş günü içinde kargoya verilir." xml:space="preserve">
+    <value>Siparişiniz {0} iş günü içinde kargoya verilir.</value>
+  </data>
+  <data name="Bu ürünü sizin için yeniden üretebiliriz." xml:space="preserve">
+    <value>Bu ürünü sizin için yeniden üretebiliriz.</value>
+  </data>
+  <data name="Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.</value>
+  </data>
+  <data name="Tek seferde en fazla {0} adet üretim siparişi verebilirsiniz." xml:space="preserve">
+    <value>Tek seferde en fazla {0} adet üretim siparişi verebilirsiniz.</value>
+  </data>
+  <data name="Daha fazlası için teklif isteyin" xml:space="preserve">
+    <value>Daha fazlası için teklif isteyin</value>
+  </data>
+  <data name="Benim için Üret" xml:space="preserve">
+    <value>Benim için Üret</value>
+  </data>
 </root>

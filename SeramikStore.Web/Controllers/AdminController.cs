@@ -5,6 +5,7 @@ using SeramikStore.Contracts.Order;
 using SeramikStore.Entities;
 using SeramikStore.Services;
 using SeramikStore.Services.Email;
+using SeramikStore.Web.ViewModels;
 using System.Data;
 using System.Globalization;
 
@@ -18,10 +19,12 @@ namespace SeramikStore.Web.Controllers
         private readonly IEmailService _emailService;
         private readonly IUserService _userService;
         private readonly IShippingSettingService _shippingSettingService;
+        private readonly IFulfillmentSettingService _fulfillmentSettingService;
 
         public AdminController(IAppLogService appLogService, INotificationService notificationService, 
             IEmailService emailService, IUserService userService,
-            IShippingSettingService shippingSettingService
+            IShippingSettingService shippingSettingService,
+            IFulfillmentSettingService fulfillmentSettingService
             )
         {
             _appLogService = appLogService;
@@ -29,6 +32,7 @@ namespace SeramikStore.Web.Controllers
             _emailService = emailService;
             _userService = userService;
             _shippingSettingService = shippingSettingService;
+            _fulfillmentSettingService = fulfillmentSettingService;
         }
 
         [HttpGet]
@@ -143,7 +147,11 @@ namespace SeramikStore.Web.Controllers
         [HttpGet]
         public IActionResult ShippingSettings()
         {
-            return View(_shippingSettingService.GetAll());
+            return View(new ShippingSettingsViewModel
+            {
+                CargoFees = _shippingSettingService.GetAll(),
+                Fulfillment = _fulfillmentSettingService.Get()
+            });
         }
 
         [HttpPost]
@@ -178,6 +186,29 @@ namespace SeramikStore.Web.Controllers
                 $"Kargo ücreti güncellendi: {currencyCode} {(old.HasValue ? old.Value.ToString("0.00", CultureInfo.InvariantCulture) : "(yeni)")} -> {amount.ToString("0.00", CultureInfo.InvariantCulture)}");
 
             TempData["Success"] = $"{currencyCode} için kargo ücreti {amount.ToString("N2", CultureInfo.CurrentCulture)} olarak kaydedildi.";
+            return RedirectToAction(nameof(ShippingSettings));
+        }
+
+        /// <summary>Kargoya verilme süreleri: stoktaki ürünler ve "Benim için Üret" siparişleri (iş günü).</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> FulfillmentSettings(FulfillmentSettingsInput input)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = $"Süreler {FulfillmentSettingService.MinDays} ile {FulfillmentSettingService.MaxDays} iş günü arasında olmalıdır.";
+                return RedirectToAction(nameof(ShippingSettings));
+            }
+
+            var userId = HttpContext.Session.GetInt32("session_UserId") ?? 0;
+            var old = _fulfillmentSettingService.Get();
+
+            _fulfillmentSettingService.Save(input.InStockShipDays, input.MadeToOrderShipDays, userId);
+
+            await _appLogService.InfoAsync("Admin", "FulfillmentSettings",
+                $"Kargoya verilme süreleri güncellendi: stok {old.InStockShipDays} -> {input.InStockShipDays}, üretim {old.MadeToOrderShipDays} -> {input.MadeToOrderShipDays} iş günü");
+
+            TempData["Success"] = $"Kargoya verilme süreleri kaydedildi: stoktaki ürünler {input.InStockShipDays}, yeniden üretim {input.MadeToOrderShipDays} iş günü.";
             return RedirectToAction(nameof(ShippingSettings));
         }
 

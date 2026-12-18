@@ -357,4 +357,19 @@
   <data name="Miktar" xml:space="preserve">
     <value>Количество</value>
   </data>
+  <data name="Sizin için üretilecek" xml:space="preserve">
+    <value>Изработва се за вас</value>
+  </data>
+  <data name="{0} iş gününde kargoda" xml:space="preserve">
+    <value>изпраща се до {0} работни дни</value>
+  </data>
+  <data name="Daha fazlası için teklif isteyin" xml:space="preserve">
+    <value>За повече поискайте оферта</value>
+  </data>
+  <data name="Siparişiniz {0} iş günü içinde kargoya verilir." xml:space="preserve">
+    <value>Поръчката ви се изпраща до {0} работни дни.</value>
+  </data>
+  <data name="Sepetinizde sizin için üretilecek ürün var. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>В количката ви има продукти, които ще бъдат изработени за вас. Продуктите по поръчка се изпращат до {0} работни дни.</value>
+  </data>
 </root>

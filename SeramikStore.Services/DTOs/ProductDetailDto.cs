@@ -15,6 +15,11 @@ namespace SeramikStore.Services.DTOs
         public decimal UnitPrice { get; set; }          // Price (decimal(18, 0))
         public int CurrencyId { get; set; }
         public int StockAmount { get; set; }
+        public bool IsReproducible { get; set; }
+        public int MaxMadeToOrderQty { get; set; }
+
+        // Stok yok ama yeniden üretilebilir: "Benim için Üret" ile sipariş verilebilir
+        public bool CanMakeToOrder => StockAmount <= 0 && IsReproducible && MaxMadeToOrderQty > 0;
         public bool AvailableForSale { get; set; }  // Available for sale (bit)
         public int DisplayOrderNo { get; set; }
         public string CurrencyCode { get; set; }

@@ -12,6 +12,12 @@ namespace SeramikStore.Services.DTOs
         public int? UserId { get; set; }
 
         public int StockAmount { get; set; }
+        public bool IsMadeToOrder { get; set; }
+        public bool IsReproducible { get; set; }
+        public int MaxMadeToOrderQty { get; set; }
+
+        // Satırın artırılabileceği üst sınır: üretim satırında üretim limiti, stok satırında stok
+        public int MaxQuantity => IsMadeToOrder ? MaxMadeToOrderQty : StockAmount;
         public string cart_id_token { get; set; }
         public string CurrencyCode { get; set; }
         public string MainImagePath { get; set; }

@@ -4,9 +4,14 @@
 
 <h2 class="mb-4">Ürün Güncelleme</h2>
 
-<form asp-action="Edit" method="post">
+<form asp-action="Edit" method="post" novalidate>
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
+    }
 
     <div class="card shadow-sm">
         <div class="card-body">
@@ -16,10 +21,12 @@
                 <div class="col-md-4">
                     <label asp-for="ProductCode"></label>
                     <input asp-for="ProductCode" class="form-control" maxlength="50" />
+                    <span asp-validation-for="ProductCode" class="text-danger small"></span>
                 </div>
                 <div class="col-md-8">
                     <label asp-for="ProductName"></label>
                     <input asp-for="ProductName" class="form-control" maxlength="255" />
+                    <span asp-validation-for="ProductName" class="text-danger small"></span>
                 </div>
             </div>
 
@@ -36,6 +43,7 @@
                 <div class="col-md-2">
                     <label asp-for="UnitPrice"></label>
                     <input asp-for="UnitPrice" class="form-control text-end" style="font-family: monospace; " />
+                    <span asp-validation-for="UnitPrice" class="text-danger small"></span>
                 </div>
                 <div class="col-md-2">
                     <label asp-for="CurrencyId"></label>
@@ -52,6 +60,26 @@
                            class="form-control"
                            type="number"
                            min="0" />
+                           <span asp-validation-for="StockAmount" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- BENİM İÇİN ÜRET -->
+            <div class="row mb-3 g-3 align-items-end border rounded-3 p-2 mx-0 bg-light">
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input asp-for="IsReproducible" class="form-check-input" />
+                        <label asp-for="IsReproducible" class="form-check-label fw-semibold"></label>
+                    </div>
+                    <div class="form-text">
+                        İşaretliyse ürünün stoğu bittiğinde "Benim için Üret" butonu açılır ve müşteri üretim siparişi verebilir.
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="MaxMadeToOrderQty" class="form-label"></label>
+                    <input asp-for="MaxMadeToOrderQty" class="form-control" type="number" min="1" max="1000" />
+                    <span asp-validation-for="MaxMadeToOrderQty" class="text-danger small"></span>
+                    <div class="form-text">Bu adetten fazlası için müşteri teklif isteği formuna yönlendirilir.</div>
                 </div>
             </div>
 

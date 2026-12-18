@@ -849,4 +849,73 @@
   <data name="Bilgileriniz güvenli bağlantı ile korunur." xml:space="preserve">
     <value>Вашите данни са защитени чрез сигурна връзка.</value>
   </data>
+  <data name="Sipariş üzerine üretilir" xml:space="preserve">
+    <value>Изработва се по поръчка</value>
+  </data>
+  <data name="Benim için Üret" xml:space="preserve">
+    <value>Изработете за мен</value>
+  </data>
+  <data name="Bu üründen en fazla {0} adet üretim siparişi verebilirsiniz. Daha fazlası için teklif isteyin." xml:space="preserve">
+    <value>Можете да поръчате изработка на до {0} броя от този продукт. За повече поискайте оферта.</value>
+  </data>
+  <data name="Bu ürün sizin için üretilecek. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>Този продукт ще бъде изработен за вас. Продуктите по поръчка се изпращат до {0} работни дни.</value>
+  </data>
+  <data name="MadeToOrderNotAvailable" xml:space="preserve">
+    <value>Този продукт в момента не се предлага за изработка по поръчка.</value>
+  </data>
+  <data name="MADE_TO_ORDER_LIMIT" xml:space="preserve">
+    <value>За {0} могат да се поръчат за изработка до {2} броя. В количката: {1}. За повече поискайте оферта.</value>
+  </data>
+  <data name="MADE_TO_ORDER_UNAVAILABLE" xml:space="preserve">
+    <value>{0} вече не се предлага за изработка по поръчка. Моля, премахнете го от количката.</value>
+  </data>
+  <data name="Adet en az 1 olmalıdır" xml:space="preserve">
+    <value>Количеството трябва да е поне 1</value>
+  </data>
+  <data name="Teklif İste" xml:space="preserve">
+    <value>Поискайте оферта</value>
+  </data>
+  <data name="Yüksek adetli üretim siparişleri için size özel fiyat ve teslim süresiyle e-posta ile dönüş yapalım." xml:space="preserve">
+    <value>За големи количества по поръчка ще ви отговорим по имейл с индивидуална цена и срок на доставка.</value>
+  </data>
+  <data name="Ürün Kodu" xml:space="preserve">
+    <value>Код на продукта</value>
+  </data>
+  <data name="Sitede tek seferde en fazla {0} adet üretim siparişi verilebilir." xml:space="preserve">
+    <value>На сайта могат да се поръчат за изработка до {0} броя наведнъж.</value>
+  </data>
+  <data name="Adet" xml:space="preserve">
+    <value>Количество</value>
+  </data>
+  <data name="Ad Soyad" xml:space="preserve">
+    <value>Име и фамилия</value>
+  </data>
+  <data name="isteğe bağlı" xml:space="preserve">
+    <value>по избор</value>
+  </data>
+  <data name="Notunuz" xml:space="preserve">
+    <value>Вашата бележка</value>
+  </data>
+  <data name="Renk, desen, teslim tarihi gibi isteklerinizi yazabilirsiniz." xml:space="preserve">
+    <value>Можете да напишете желанията си, като цвят, мотив или срок на доставка.</value>
+  </data>
+  <data name="Ürüne geri dön" xml:space="preserve">
+    <value>Обратно към продукта</value>
+  </data>
+  <data name="Teklif isteğiniz alındı" xml:space="preserve">
+    <value>Заявката ви за оферта е получена</value>
+  </data>
+  <data name="En kısa sürede e-posta adresinize dönüş yapacağız. Teşekkür ederiz." xml:space="preserve">
+    <value>Ще ви отговорим по имейл възможно най-скоро. Благодарим ви.</value>
+  </data>
+  <data name="Alışverişe Devam Et" xml:space="preserve">
+    <value>Продължете пазаруването</value>
+  </data>
+  <data name="Az önce bir teklif isteği gönderdiniz. Lütfen biraz sonra tekrar deneyin." xml:space="preserve">
+    <value>Току-що изпратихте заявка за оферта. Моля, опитайте отново малко по-късно.</value>
+  </data>
+  <data name="Teklif isteğiniz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin." xml:space="preserve">
+    <value>Заявката ви за оферта не можа да бъде изпратена в момента. Моля, опитайте по-късно.</value>
+  </data>
 </root>

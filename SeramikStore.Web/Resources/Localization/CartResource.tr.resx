@@ -357,4 +357,19 @@
   <data name="Siparişi iptal etmek istediğinize emin misiniz?" xml:space="preserve">
   <value>Siparişi iptal etmek istediğinize emin misiniz?</value>
 </data>
+  <data name="Sizin için üretilecek" xml:space="preserve">
+    <value>Sizin için üretilecek</value>
+  </data>
+  <data name="{0} iş gününde kargoda" xml:space="preserve">
+    <value>{0} iş gününde kargoda</value>
+  </data>
+  <data name="Daha fazlası için teklif isteyin" xml:space="preserve">
+    <value>Daha fazlası için teklif isteyin</value>
+  </data>
+  <data name="Siparişiniz {0} iş günü içinde kargoya verilir." xml:space="preserve">
+    <value>Siparişiniz {0} iş günü içinde kargoya verilir.</value>
+  </data>
+  <data name="Sepetinizde sizin için üretilecek ürün var. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>Sepetinizde sizin için üretilecek ürün var. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.</value>
+  </data>
 </root>

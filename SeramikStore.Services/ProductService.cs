@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using SeramikStore.Contracts.Order;
 using SeramikStore.Entities;
 using SeramikStore.Services.DTOs;
+using SeramikStore.Services.Infrastructure;
 using System.Collections.Generic;
 using System.Data;
 using System.Reflection;
@@ -41,6 +42,8 @@ public class ProductService : IProductService
                 UnitPrice = Convert.ToDecimal(dr["UnitPrice"]),
                 CurrencyId = Convert.ToInt32(dr["CurrencyId"]),
                 StockAmount = Convert.ToInt32(dr["StockAmount"]),
+                IsReproducible = dr.GetBoolOrDefault("IsReproducible"),
+                MaxMadeToOrderQty = dr.GetIntOrDefault("MaxMadeToOrderQty", 10),
                 AvailableForSale = Convert.ToBoolean(dr["AvailableForSale"]),
                 CurrencyCode = dr["CurrencyCode"].ToString(),
                 CurrencySymbol = dr["CurrencySymbol"].ToString(),
@@ -107,11 +110,16 @@ public class ProductService : IProductService
                 UnitPrice = Convert.ToDecimal(dr["UnitPrice"]),
                 CurrencyId = Convert.ToInt32(dr["CurrencyId"]),
                 StockAmount = Convert.ToInt32(dr["StockAmount"]),
+                IsReproducible = dr.GetBoolOrDefault("IsReproducible"),
+                MaxMadeToOrderQty = dr.GetIntOrDefault("MaxMadeToOrderQty", 10),
                 AvailableForSale = Convert.ToBoolean(dr["AvailableForSale"]),
                 CurrencyCode = dr["CurrencyCode"].ToString(),
                 CurrencySymbol = dr["CurrencySymbol"].ToString()
             };
         }
+
+        if (product == null)
+            return null; // ürün bulunamadı
 
         if (product.SelectedCategoryIds == null)
             product.SelectedCategoryIds = new List<int>();
@@ -144,6 +152,8 @@ public class ProductService : IProductService
         cmd.Parameters.AddWithValue("@CurrencyId", product.CurrencyId);
         cmd.Parameters.AddWithValue("@AvailableForSale", product.AvailableForSale);
         cmd.Parameters.AddWithValue("@StockAmount", product.StockAmount);
+        cmd.Parameters.AddWithValue("@IsReproducible", product.IsReproducible);
+        cmd.Parameters.AddWithValue("@MaxMadeToOrderQty", product.MaxMadeToOrderQty);
 
         con.Open();
         return Convert.ToInt32(cmd.ExecuteScalar());
@@ -163,6 +173,8 @@ public class ProductService : IProductService
         cmd.Parameters.AddWithValue("@CurrencyId", product.CurrencyId);
         cmd.Parameters.AddWithValue("@AvailableForSale", product.AvailableForSale);
         cmd.Parameters.AddWithValue("@StockAmount", product.StockAmount);
+        cmd.Parameters.AddWithValue("@IsReproducible", product.IsReproducible);
+        cmd.Parameters.AddWithValue("@MaxMadeToOrderQty", product.MaxMadeToOrderQty);
 
         con.Open();
         return Convert.ToInt32(cmd.ExecuteScalar());

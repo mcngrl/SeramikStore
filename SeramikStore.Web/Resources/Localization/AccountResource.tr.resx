@@ -696,4 +696,73 @@
   <data name="Gün" xml:space="preserve">
     <value>Gün</value>
   </data>
+  <data name="Sipariş üzerine üretilir" xml:space="preserve">
+    <value>Sipariş üzerine üretilir</value>
+  </data>
+  <data name="Benim için Üret" xml:space="preserve">
+    <value>Benim için Üret</value>
+  </data>
+  <data name="Bu üründen en fazla {0} adet üretim siparişi verebilirsiniz. Daha fazlası için teklif isteyin." xml:space="preserve">
+    <value>Bu üründen en fazla {0} adet üretim siparişi verebilirsiniz. Daha fazlası için teklif isteyin.</value>
+  </data>
+  <data name="Bu ürün sizin için üretilecek. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
+    <value>Bu ürün sizin için üretilecek. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.</value>
+  </data>
+  <data name="MadeToOrderNotAvailable" xml:space="preserve">
+    <value>Bu ürün şu anda üretim siparişine açık değil.</value>
+  </data>
+  <data name="MADE_TO_ORDER_LIMIT" xml:space="preserve">
+    <value>{0} için en fazla {2} adet üretim siparişi verilebilir. Sepetteki adet: {1}. Daha fazlası için teklif isteyin.</value>
+  </data>
+  <data name="MADE_TO_ORDER_UNAVAILABLE" xml:space="preserve">
+    <value>{0} artık üretim siparişine açık değil. Lütfen sepetinizden çıkarın.</value>
+  </data>
+  <data name="Adet en az 1 olmalıdır" xml:space="preserve">
+    <value>Adet en az 1 olmalıdır</value>
+  </data>
+  <data name="Teklif İste" xml:space="preserve">
+    <value>Teklif İste</value>
+  </data>
+  <data name="Yüksek adetli üretim siparişleri için size özel fiyat ve teslim süresiyle e-posta ile dönüş yapalım." xml:space="preserve">
+    <value>Yüksek adetli üretim siparişleri için size özel fiyat ve teslim süresiyle e-posta ile dönüş yapalım.</value>
+  </data>
+  <data name="Ürün Kodu" xml:space="preserve">
+    <value>Ürün Kodu</value>
+  </data>
+  <data name="Sitede tek seferde en fazla {0} adet üretim siparişi verilebilir." xml:space="preserve">
+    <value>Sitede tek seferde en fazla {0} adet üretim siparişi verilebilir.</value>
+  </data>
+  <data name="Adet" xml:space="preserve">
+    <value>Adet</value>
+  </data>
+  <data name="Ad Soyad" xml:space="preserve">
+    <value>Ad Soyad</value>
+  </data>
+  <data name="isteğe bağlı" xml:space="preserve">
+    <value>isteğe bağlı</value>
+  </data>
+  <data name="Notunuz" xml:space="preserve">
+    <value>Notunuz</value>
+  </data>
+  <data name="Renk, desen, teslim tarihi gibi isteklerinizi yazabilirsiniz." xml:space="preserve">
+    <value>Renk, desen, teslim tarihi gibi isteklerinizi yazabilirsiniz.</value>
+  </data>
+  <data name="Ürüne geri dön" xml:space="preserve">
+    <value>Ürüne geri dön</value>
+  </data>
+  <data name="Teklif isteğiniz alındı" xml:space="preserve">
+    <value>Teklif isteğiniz alındı</value>
+  </data>
+  <data name="En kısa sürede e-posta adresinize dönüş yapacağız. Teşekkür ederiz." xml:space="preserve">
+    <value>En kısa sürede e-posta adresinize dönüş yapacağız. Teşekkür ederiz.</value>
+  </data>
+  <data name="Alışverişe Devam Et" xml:space="preserve">
+    <value>Alışverişe Devam Et</value>
+  </data>
+  <data name="Az önce bir teklif isteği gönderdiniz. Lütfen biraz sonra tekrar deneyin." xml:space="preserve">
+    <value>Az önce bir teklif isteği gönderdiniz. Lütfen biraz sonra tekrar deneyin.</value>
+  </data>
+  <data name="Teklif isteğiniz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin." xml:space="preserve">
+    <value>Teklif isteğiniz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin.</value>
+  </data>
 </root>
