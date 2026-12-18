@@ -822,4 +822,31 @@
   <data name="Geçerli bir telefon numarası girin" xml:space="preserve">
     <value>Въведете валиден телефонен номер</value>
   </data>
+  <data name="Hoş geldiniz" xml:space="preserve">
+    <value>Добре дошли</value>
+  </data>
+  <data name="Siparişinizi tamamlamak için size uygun yolu seçin." xml:space="preserve">
+    <value>Изберете удобния за вас начин, за да завършите поръчката си.</value>
+  </data>
+  <data name="Hesabınıza giriş yapın veya size uygun yolla devam edin." xml:space="preserve">
+    <value>Влезте в профила си или продължете по удобния за вас начин.</value>
+  </data>
+  <data name="Şifre gerekmez, tek tıkla giriş veya üyelik." xml:space="preserve">
+    <value>Не е нужна парола: вход или регистрация с едно щракване.</value>
+  </data>
+  <data name="E-posta ve şifre ile üye ol" xml:space="preserve">
+    <value>Регистрация с имейл и парола</value>
+  </data>
+  <data name="DibuCeramic hesabı oluşturun, siparişlerinizi kolayca takip edin." xml:space="preserve">
+    <value>Създайте профил в DibuCeramic и следете лесно поръчките си.</value>
+  </data>
+  <data name="E-postanıza gelen 6 haneli kodla doğrulayın, şifre gerekmez." xml:space="preserve">
+    <value>Потвърдете с 6-цифрения код, изпратен на имейла ви, без парола.</value>
+  </data>
+  <data name="Zaten üye misiniz?" xml:space="preserve">
+    <value>Вече сте член?</value>
+  </data>
+  <data name="Bilgileriniz güvenli bağlantı ile korunur." xml:space="preserve">
+    <value>Вашите данни са защитени чрез сигурна връзка.</value>
+  </data>
 </root>
