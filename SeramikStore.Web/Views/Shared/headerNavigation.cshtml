@@ -12,6 +12,8 @@
 }
 @{
     var userName = Context.Session.GetString("session_UserFullName");
+    // Misafir (üye olmadan sipariş): hesap sayfası yok
+    var isGuest = SeramikStore.Web.Infrastructure.UserSession.IsGuest(Context.Session);
 }
 @* <nav class="navbar navbar-expand-lg navbar-dark bg-primary"> *@
 <nav class="navbar navbar-expand-lg bg-light" data-bs-theme="light">
@@ -117,6 +119,8 @@
                                     @C["Adreslerim"]
                                 </a>
                             </li>
+                            @if (!isGuest)
+                            {
                             <li>
                                 @if (isConfirmed)
                                 {
@@ -131,6 +135,15 @@
                                     </a>
                                 }
                             </li>
+                            }
+                            else
+                            {
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Register">
+                                    <i class="bi bi-person-plus"></i>@C["Üye Ol"]
+                                </a>
+                            </li>
+                            }
                             <li>
                                 <a class="dropdown-item" asp-controller="Cart" asp-action="Summary">
                                     <i class="fas fa-shopping-cart"></i>@C["Sepetim"] @await Component.InvokeAsync("Cart")

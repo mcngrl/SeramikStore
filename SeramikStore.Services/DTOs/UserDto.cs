@@ -39,6 +39,9 @@ namespace SeramikStore.Services.DTOs
             // Google ile açılan hesapta şifre yoktur
             public bool HasPassword => !string.IsNullOrEmpty(PasswordHash);
             public bool IsGoogleLinked => !string.IsNullOrEmpty(GoogleId);
+
+            // Misafir (üye olmadan, e-posta kodla doğrulanarak sipariş veren) kayıt: giriş yapamaz
+            public bool IsGuest { get; set; }
     }
 
 

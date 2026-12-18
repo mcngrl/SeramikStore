@@ -10,6 +10,7 @@ using SeramikStore.Entities;
 using SeramikStore.Services;
 using SeramikStore.Services.DTOs;
 using SeramikStore.Services.Email;
+using SeramikStore.Web.Infrastructure;
 using SeramikStore.Web.Localization;
 using SeramikStore.Web.Options;
 using SeramikStore.Web.ViewModels;
@@ -312,7 +313,9 @@ public class AccountController : Controller
         if (userId is null)
             return RedirectToAction("Index", "Home");
 
-
+        // Misafirin hesap sayfası yok (şifre belirleyip giriş yapabilir hale gelmesin)
+        if (UserSession.IsGuest(HttpContext.Session))
+            return RedirectToAction("OrderList", "Order");
 
         var user = _userService.GetById(userId.Value);
 
@@ -347,6 +350,9 @@ public class AccountController : Controller
 
         if (userId is null)
             return RedirectToAction("Index", "Home");
+
+        if (UserSession.IsGuest(HttpContext.Session))
+            return RedirectToAction("OrderList", "Order");
 
         var currentUser = _userService.GetById(userId.Value);
         vm.HasPassword = currentUser.HasPassword;
@@ -458,23 +464,18 @@ public class AccountController : Controller
 
     private void SetSessionVariables(UserDto user)
     {
-        HttpContext.Session.SetInt32("session_UserId", user.Id);
-        HttpContext.Session.SetString("session_UserFullName", user.FullName);
-        HttpContext.Session.SetString("session_Email", user.Email);
-        HttpContext.Session.SetString("session_Avatar", user.Avatar);
-        HttpContext.Session.SetString("session_IsEmailConfirmed", user.IsEmailConfirmed.ToString());
-        HttpContext.Session.SetString("session_RoleName", user.RoleName);
+        UserSession.Set(HttpContext.Session, user);
     }
 
     [HttpGet]
-    public IActionResult Login(int? externalError = null)
+    public IActionResult Login(int? externalError = null, string? returnUrl = null)
     {
         if (externalError.HasValue)
         {
             ModelState.AddModelError("kullanicisifrehatasi",
                 _L["Google ile giriş tamamlanamadı. Lütfen tekrar deneyin."].Value);
         }
-        return View();
+        return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
 
     /// <summary>
@@ -737,9 +738,8 @@ public class AccountController : Controller
             );
         }
 
-
-        return RedirectToAction("Index", "Home");
-
+        // Sepetten gelindiyse (returnUrl) oraya dön
+        return RedirectToLocal(vm.ReturnUrl);
     }
 
     public IActionResult Logout()

@@ -5,6 +5,9 @@
 @model LoginViewModel
 @{
     ViewData["Title"] = L["Giriş Yap"];
+    // Google butonu ve misafir bağlantısı aynı returnUrl'i kullansın (POST sonrası hata ekranında da)
+    ViewData["ReturnUrl"] = Model?.ReturnUrl;
+    var fromCheckout = !string.IsNullOrEmpty(Model?.ReturnUrl);
 }
 
 <div class="container mt-5 d-flex align-items-center justify-content: center">
@@ -17,6 +20,7 @@
                 </div>
 
                 <form asp-action="Login" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
                     <div class="card-body p-4">
 
                         @{
@@ -97,6 +101,32 @@
                 </div>
 
             </div>
+
+            @if (fromCheckout)
+            {
+                @* Sepetten gelindi: üye olmadan, e-postayı kodla doğrulayarak devam *@
+                <div class="card shadow-sm border-0 rounded-4 mt-3">
+                    <div class="card-body p-4 text-center">
+                        <h6 class="fw-semibold mb-1">@L["Üye olmadan devam et"]</h6>
+                        <p class="small text-muted mb-3">
+                            @L["E-posta adresinize gönderilecek kodla doğrulayıp siparişinizi tamamlayabilirsiniz."]
+                        </p>
+                        <a asp-controller="Guest" asp-action="Start" asp-route-returnUrl="@Model!.ReturnUrl"
+                           class="btn btn-outline-dark w-100">
+                            <i class="bi bi-envelope-check me-1"></i>@L["Üye olmadan devam et"]
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="text-center small mt-3">
+                    <a asp-controller="Guest" asp-action="Start" asp-route-returnUrl="/Order/OrderList"
+                       class="text-muted">
+                        <i class="bi bi-bag-check me-1"></i>@L["Üye olmadan verdiğiniz siparişleri görüntüleyin"]
+                    </a>
+                </p>
+            }
 
         </div>
     </div>

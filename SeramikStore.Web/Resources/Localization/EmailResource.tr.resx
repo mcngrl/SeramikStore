@@ -162,4 +162,16 @@
   <data name="ResetPasswordIgnore" xml:space="preserve">
     <value>Eğer bu isteği siz yapmadıysanız bu emaili yok sayabilirsiniz.</value>
   </data>
+  <data name="GuestCodeTitle" xml:space="preserve">
+    <value>Sipariş Doğrulama</value>
+  </data>
+  <data name="GuestCodeSubject" xml:space="preserve">
+    <value>Sipariş doğrulama kodunuz: {0}</value>
+  </data>
+  <data name="GuestCodeIntro" xml:space="preserve">
+    <value>Siparişinize devam etmek için doğrulama kodunuz</value>
+  </data>
+  <data name="GuestCodeInfo" xml:space="preserve">
+    <value>Bu kod yalnızca bir kez kullanılabilir ve 10 dakika geçerlidir. Kodu kimseyle paylaşmayın.</value>
+  </data>
 </root>

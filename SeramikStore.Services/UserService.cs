@@ -190,7 +190,8 @@ public class UserService : IUserService
             RememberMeToken = dr["RememberMeToken"].ToString(),
             RememberMeExpire = dr["RememberMeExpire"] as DateTime?,
             // Migration çalıştırılmadan önce de uygulama çökmesin diye kolon kontrolü
-            GoogleId = HasColumn(dr, "GoogleId") ? dr["GoogleId"] as string : null
+            GoogleId = HasColumn(dr, "GoogleId") ? dr["GoogleId"] as string : null,
+            IsGuest = HasColumn(dr, "IsGuest") && dr["IsGuest"] is bool g && g
         };
     }
 
@@ -222,14 +223,21 @@ public class UserService : IUserService
 
     public void LinkGoogle(int userId, string googleId)
     {
-        using SqlConnection con = new(_connectionString);
-        using SqlCommand cmd = new("sp_User_LinkGoogle", con);
-        cmd.CommandType = CommandType.StoredProcedure;
-        cmd.Parameters.AddWithValue("@UserId", userId);
-        cmd.Parameters.AddWithValue("@GoogleId", googleId);
+        using (SqlConnection con = new(_connectionString))
+        using (SqlCommand cmd = new("sp_User_LinkGoogle", con))
+        {
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@UserId", userId);
+            cmd.Parameters.AddWithValue("@GoogleId", googleId);
 
-        con.Open();
-        cmd.ExecuteNonQuery();
+            con.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        // LinkGoogle e-postayı doğrulanmış yapar: misafir siparişlerini bağla
+        var user = GetById(userId);
+        if (user != null)
+            MergeGuestIntoMember(user.Email);
     }
 
     /// <summary>
@@ -261,6 +269,10 @@ public class UserService : IUserService
 
         con.Open();
         cmd.ExecuteNonQuery();
+        con.Close();
+
+        // Google e-postayı doğrulanmış verdi: aynı e-postanın misafir siparişlerini bağla
+        MergeGuestIntoMember(user.Email);
     }
 
     public bool IsEmailExists(string email)
@@ -311,13 +323,62 @@ public class UserService : IUserService
 
     public void ConfirmEmail(int userId)
     {
-        using SqlConnection con = new(_connectionString);
-        using SqlCommand cmd = new("sp_User_ConfirmEmail", con);
-        cmd.CommandType = CommandType.StoredProcedure;
-        cmd.Parameters.AddWithValue("@UserId", userId);
+        using (SqlConnection con = new(_connectionString))
+        using (SqlCommand cmd = new("sp_User_ConfirmEmail", con))
+        {
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@UserId", userId);
 
-        con.Open();
-        cmd.ExecuteNonQuery();
+            con.Open();
+            cmd.ExecuteNonQuery();
+        }
+
+        // E-posta artık doğrulandı: aynı e-postayla verilmiş misafir siparişleri bu üyeye geçer
+        var user = GetById(userId);
+        if (user != null)
+            MergeGuestIntoMember(user.Email);
+    }
+
+    // =====================
+    // MİSAFİR (ÜYE OLMADAN SİPARİŞ)
+    // =====================
+
+    public UserDto GetOrCreateGuest(string email, string? ip)
+    {
+        int id;
+        using (SqlConnection con = new(_connectionString))
+        using (SqlCommand cmd = new("sp_User_GetOrCreateGuest", con))
+        {
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@Email", email);
+            cmd.Parameters.AddWithValue("@Ip", (object?)ip ?? DBNull.Value);
+
+            con.Open();
+            id = Convert.ToInt32(cmd.ExecuteScalar());
+        }
+        return GetById(id);
+    }
+
+    public int MergeGuestIntoMember(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return 0;
+
+        using SqlConnection con = new(_connectionString);
+        using SqlCommand cmd = new("sp_User_MergeGuestIntoMember", con);
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@Email", email);
+
+        try
+        {
+            con.Open();
+            return Convert.ToInt32(cmd.ExecuteScalar() ?? 0);
+        }
+        catch (SqlException ex) when (ex.Number == 2812)
+        {
+            // SP henüz yok (migration çalıştırılmamış): e-posta doğrulama/Google girişi bozulmasın
+            return 0;
+        }
     }
 
 

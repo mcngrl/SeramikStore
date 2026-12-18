@@ -7,7 +7,7 @@
 @{
     // appsettings'te Authentication:Google ayarı yoksa buton gösterilmez
     var googleEnabled = await Schemes.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) != null;
-    var returnUrl = Context.Request.Query["returnUrl"].ToString();
+    var returnUrl = ViewData["ReturnUrl"] as string ?? Context.Request.Query["returnUrl"].ToString();
     // Kayıt sayfasında buton formun üstünde: "veya" ayıracı butonun altına gelir
     var dividerBelow = ViewData["DividerBelow"] as bool? == true;
 }

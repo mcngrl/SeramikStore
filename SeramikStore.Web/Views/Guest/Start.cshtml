@@ -1,0 +1,75 @@
+@using Microsoft.Extensions.Localization
+@using SeramikStore.Web.Localization
+@inject IStringLocalizer<AccountResource> L
+@model SeramikStore.Web.ViewModels.Guest.GuestStartViewModel
+@{
+    ViewData["Title"] = L["Üye olmadan devam et"];
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-sm-8">
+            <div class="card shadow-lg border-0 rounded-4">
+
+                <div class="card-header text-center bg-dark text-white rounded-top-4 py-1">
+                    <h6 class="mb-0">@L["Üye olmadan devam et"]</h6>
+                </div>
+
+                <div class="card-body p-4">
+
+                    @if (Model.MemberExists)
+                    {
+                        <div class="alert alert-info small">
+                            <i class="bi bi-person-check me-1"></i>@L["Bu e-posta adresiyle üyeliğiniz var. Lütfen giriş yapın."]
+                            <div class="mt-2 d-flex gap-2">
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl"
+                                   class="btn btn-primary btn-sm">@L["Giriş Yap"]</a>
+                                <a asp-controller="Account" asp-action="ForgotPassword"
+                                   class="btn btn-outline-secondary btn-sm">@L["Şifremi Unuttum"]</a>
+                            </div>
+                        </div>
+                    }
+
+                    <p class="small text-muted">
+                        @L["E-posta adresinize 6 haneli bir doğrulama kodu göndereceğiz. Siparişlerinizi daha sonra aynı adresle tekrar görüntüleyebilirsiniz."]
+                    </p>
+
+                    <form asp-action="Start" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label small fw-semibold"></label>
+                            <input asp-for="Email" type="email" class="form-control" autocomplete="email"
+                                   placeholder="@L["E-Posta Adresiniz"]" autofocus />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 py-2">
+                            <i class="bi bi-envelope me-1"></i>@L["Kod Gönder"]
+                        </button>
+                    </form>
+
+                    <p class="small text-muted mt-3 mb-0">
+                        @L["Kişisel verileriniz siparişinizi tamamlamak amacıyla işlenir."]
+                        <a asp-controller="Home" asp-action="KVKK" target="_blank" rel="noopener noreferrer">@L["KVKK Aydınlatma Metni"]</a>
+                    </p>
+                </div>
+
+                <div class="card-footer text-center py-3 bg-light rounded-bottom-4">
+                    <p class="mb-2 small text-muted">@L["Üye misiniz?"]</p>
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl"
+                       class="btn btn-outline-primary w-100">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>@L["Giriş Yap"]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

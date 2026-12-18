@@ -23,6 +23,11 @@ public interface IUserService
     void LinkGoogle(int userId, string googleId);
     void InsertGoogleUser(UserDto user);
 
+    // Misafir sipariş
+    UserDto GetOrCreateGuest(string email, string? ip);
+    /// <summary>Aynı e-postayı doğrulamış üyeye misafir siparişlerini taşır; taşınan sipariş sayısını döner.</summary>
+    int MergeGuestIntoMember(string email);
+
     void ResendConfirmationEmail(string Email, string ConfirmCode, DateTime CodeExpire, int AttemptCount, DateTime LastSentAt);
 
 }

@@ -231,4 +231,7 @@
   <data name="Orijinal Boyut" xml:space="preserve">
     <value>Оригинален размер</value>
   </data>
+  <data name="Üye Ol" xml:space="preserve">
+    <value>Регистрация</value>
+  </data>
 </root>

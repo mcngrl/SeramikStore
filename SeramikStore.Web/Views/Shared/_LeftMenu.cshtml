@@ -22,9 +22,12 @@
             <a class="btn btn-outline-info w-100 mb-2" asp-controller="UserAddress" asp-action="Index">
                 @C["Adreslerim"]
             </a>
-            <a class="btn btn-outline-info w-100 mb-2" asp-controller="Account" asp-action="Profile">
-                @C["Hesabım"]
-            </a>
+            @if (!SeramikStore.Web.Infrastructure.UserSession.IsGuest(Context.Session))
+            {
+                <a class="btn btn-outline-info w-100 mb-2" asp-controller="Account" asp-action="Profile">
+                    @C["Hesabım"]
+                </a>
+            }
             <a class="btn btn-outline-info w-100 mb-2" asp-controller="Cart" asp-action="Summary">
                 <i class="fas fa-shopping-cart"></i>@C["Sepetim"] @await Component.InvokeAsync("Cart")
             </a>

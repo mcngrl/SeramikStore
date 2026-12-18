@@ -744,4 +744,82 @@
   <data name="Sipariş ve teslimat bilgilendirmeleri için gereklidir." xml:space="preserve">
     <value>Необходим за известия относно поръчки и доставки.</value>
   </data>
+  <data name="Üye olmadan devam et" xml:space="preserve">
+    <value>Продължете без регистрация</value>
+  </data>
+  <data name="E-posta adresinize gönderilecek kodla doğrulayıp siparişinizi tamamlayabilirsiniz." xml:space="preserve">
+    <value>Потвърдете с код, изпратен на имейла ви, и завършете поръчката си.</value>
+  </data>
+  <data name="Üye olmadan verdiğiniz siparişleri görüntüleyin" xml:space="preserve">
+    <value>Вижте поръчките, направени без регистрация</value>
+  </data>
+  <data name="Bu e-posta adresiyle üyeliğiniz var. Lütfen giriş yapın." xml:space="preserve">
+    <value>Вече имате акаунт с този имейл адрес. Моля, влезте.</value>
+  </data>
+  <data name="E-posta adresinize 6 haneli bir doğrulama kodu göndereceğiz. Siparişlerinizi daha sonra aynı adresle tekrar görüntüleyebilirsiniz." xml:space="preserve">
+    <value>Ще изпратим 6-цифрен код за потвърждение на имейла ви. По-късно можете да видите поръчките си със същия адрес.</value>
+  </data>
+  <data name="Kod Gönder" xml:space="preserve">
+    <value>Изпрати код</value>
+  </data>
+  <data name="Kişisel verileriniz siparişinizi tamamlamak amacıyla işlenir." xml:space="preserve">
+    <value>Личните ви данни се обработват с цел изпълнение на поръчката.</value>
+  </data>
+  <data name="Üye misiniz?" xml:space="preserve">
+    <value>Вече сте регистрирани?</value>
+  </data>
+  <data name="E-posta Doğrulama" xml:space="preserve">
+    <value>Потвърждение на имейл</value>
+  </data>
+  <data name="Kodu şu adrese gönderdik:" xml:space="preserve">
+    <value>Изпратихме кода на:</value>
+  </data>
+  <data name="Değiştir" xml:space="preserve">
+    <value>Промяна</value>
+  </data>
+  <data name="Doğrulama Kodu" xml:space="preserve">
+    <value>Код за потвърждение</value>
+  </data>
+  <data name="Doğrula ve Devam Et" xml:space="preserve">
+    <value>Потвърди и продължи</value>
+  </data>
+  <data name="Kod 10 dakika geçerlidir. Gelen kutunuzda göremiyorsanız Spam / Gereksiz klasörüne bakın." xml:space="preserve">
+    <value>Кодът е валиден 10 минути. Ако не го виждате във входящата поща, проверете папка Спам.</value>
+  </data>
+  <data name="Kodu tekrar gönder" xml:space="preserve">
+    <value>Изпрати кода отново</value>
+  </data>
+  <data name="Kod 6 haneli olmalıdır" xml:space="preserve">
+    <value>Кодът трябва да е 6 цифри</value>
+  </data>
+  <data name="Kod hatalı. {0} deneme hakkınız kaldı." xml:space="preserve">
+    <value>Грешен код. Остават {0} опита.</value>
+  </data>
+  <data name="Çok fazla hatalı deneme yapıldı. Lütfen yeni kod isteyin." xml:space="preserve">
+    <value>Твърде много грешни опити. Моля, поискайте нов код.</value>
+  </data>
+  <data name="Kodun süresi doldu. Lütfen yeni kod isteyin." xml:space="preserve">
+    <value>Кодът е изтекъл. Моля, поискайте нов код.</value>
+  </data>
+  <data name="Geçerli bir kod bulunamadı. Lütfen yeni kod isteyin." xml:space="preserve">
+    <value>Не е намерен валиден код. Моля, поискайте нов код.</value>
+  </data>
+  <data name="E-posta adresiniz doğrulandı." xml:space="preserve">
+    <value>Имейл адресът ви е потвърден.</value>
+  </data>
+  <data name="Kod gönderilemedi. Lütfen biraz sonra tekrar deneyin." xml:space="preserve">
+    <value>Кодът не можа да бъде изпратен. Моля, опитайте отново след малко.</value>
+  </data>
+  <data name="{0} adresine 6 haneli bir kod gönderdik." xml:space="preserve">
+    <value>Изпратихме 6-цифрен код на {0}.</value>
+  </data>
+  <data name="Kod az önce gönderildi. Yeni kod için {0} saniye bekleyin." xml:space="preserve">
+    <value>Току-що беше изпратен код. Изчакайте {0} секунди за нов.</value>
+  </data>
+  <data name="Çok fazla kod istendi. Lütfen bir saat sonra tekrar deneyin." xml:space="preserve">
+    <value>Поискани са твърде много кодове. Моля, опитайте отново след час.</value>
+  </data>
+  <data name="Geçerli bir telefon numarası girin" xml:space="preserve">
+    <value>Въведете валиден телефонен номер</value>
+  </data>
 </root>

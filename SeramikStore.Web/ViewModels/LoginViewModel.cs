@@ -10,6 +10,9 @@ namespace SeramikStore.Web.ViewModels
         [DataType(DataType.Password)]
         public string Password { get; set; }
 
-        public bool RememberMe { get; set; } 
+        public bool RememberMe { get; set; }
+
+        // Girişten sonra dönülecek yerel adres (ör. sepetten gelindiyse /Cart/AddressDetail)
+        public string? ReturnUrl { get; set; }
     }
 }

@@ -744,4 +744,82 @@
   <data name="Sipariş ve teslimat bilgilendirmeleri için gereklidir." xml:space="preserve">
     <value>Required for order and delivery notifications.</value>
   </data>
+  <data name="Üye olmadan devam et" xml:space="preserve">
+    <value>Continue without an account</value>
+  </data>
+  <data name="E-posta adresinize gönderilecek kodla doğrulayıp siparişinizi tamamlayabilirsiniz." xml:space="preserve">
+    <value>Verify with a code sent to your email and complete your order.</value>
+  </data>
+  <data name="Üye olmadan verdiğiniz siparişleri görüntüleyin" xml:space="preserve">
+    <value>View orders placed without an account</value>
+  </data>
+  <data name="Bu e-posta adresiyle üyeliğiniz var. Lütfen giriş yapın." xml:space="preserve">
+    <value>You already have an account with this email address. Please sign in.</value>
+  </data>
+  <data name="E-posta adresinize 6 haneli bir doğrulama kodu göndereceğiz. Siparişlerinizi daha sonra aynı adresle tekrar görüntüleyebilirsiniz." xml:space="preserve">
+    <value>We will send a 6-digit verification code to your email. You can view your orders later with the same address.</value>
+  </data>
+  <data name="Kod Gönder" xml:space="preserve">
+    <value>Send Code</value>
+  </data>
+  <data name="Kişisel verileriniz siparişinizi tamamlamak amacıyla işlenir." xml:space="preserve">
+    <value>Your personal data is processed to complete your order.</value>
+  </data>
+  <data name="Üye misiniz?" xml:space="preserve">
+    <value>Already a member?</value>
+  </data>
+  <data name="E-posta Doğrulama" xml:space="preserve">
+    <value>Email Verification</value>
+  </data>
+  <data name="Kodu şu adrese gönderdik:" xml:space="preserve">
+    <value>We sent the code to:</value>
+  </data>
+  <data name="Değiştir" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Doğrulama Kodu" xml:space="preserve">
+    <value>Verification Code</value>
+  </data>
+  <data name="Doğrula ve Devam Et" xml:space="preserve">
+    <value>Verify and Continue</value>
+  </data>
+  <data name="Kod 10 dakika geçerlidir. Gelen kutunuzda göremiyorsanız Spam / Gereksiz klasörüne bakın." xml:space="preserve">
+    <value>The code is valid for 10 minutes. If you cannot see it in your inbox, check your Spam / Junk folder.</value>
+  </data>
+  <data name="Kodu tekrar gönder" xml:space="preserve">
+    <value>Resend code</value>
+  </data>
+  <data name="Kod 6 haneli olmalıdır" xml:space="preserve">
+    <value>The code must be 6 digits</value>
+  </data>
+  <data name="Kod hatalı. {0} deneme hakkınız kaldı." xml:space="preserve">
+    <value>Incorrect code. {0} attempts left.</value>
+  </data>
+  <data name="Çok fazla hatalı deneme yapıldı. Lütfen yeni kod isteyin." xml:space="preserve">
+    <value>Too many incorrect attempts. Please request a new code.</value>
+  </data>
+  <data name="Kodun süresi doldu. Lütfen yeni kod isteyin." xml:space="preserve">
+    <value>The code has expired. Please request a new code.</value>
+  </data>
+  <data name="Geçerli bir kod bulunamadı. Lütfen yeni kod isteyin." xml:space="preserve">
+    <value>No valid code found. Please request a new code.</value>
+  </data>
+  <data name="E-posta adresiniz doğrulandı." xml:space="preserve">
+    <value>Your email address has been verified.</value>
+  </data>
+  <data name="Kod gönderilemedi. Lütfen biraz sonra tekrar deneyin." xml:space="preserve">
+    <value>The code could not be sent. Please try again shortly.</value>
+  </data>
+  <data name="{0} adresine 6 haneli bir kod gönderdik." xml:space="preserve">
+    <value>We sent a 6-digit code to {0}.</value>
+  </data>
+  <data name="Kod az önce gönderildi. Yeni kod için {0} saniye bekleyin." xml:space="preserve">
+    <value>A code was just sent. Please wait {0} seconds for a new one.</value>
+  </data>
+  <data name="Çok fazla kod istendi. Lütfen bir saat sonra tekrar deneyin." xml:space="preserve">
+    <value>Too many codes requested. Please try again in an hour.</value>
+  </data>
+  <data name="Geçerli bir telefon numarası girin" xml:space="preserve">
+    <value>Enter a valid phone number</value>
+  </data>
 </root>

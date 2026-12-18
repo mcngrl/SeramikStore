@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -161,5 +161,17 @@
   </data>
   <data name="ResetPasswordIgnore" xml:space="preserve">
     <value>Ако не сте направили тази заявка, моля игнорирайте този имейл.</value>
+  </data>
+  <data name="GuestCodeTitle" xml:space="preserve">
+    <value>Потвърждение на поръчка</value>
+  </data>
+  <data name="GuestCodeSubject" xml:space="preserve">
+    <value>Вашият код за потвърждение: {0}</value>
+  </data>
+  <data name="GuestCodeIntro" xml:space="preserve">
+    <value>Вашият код за потвърждение, за да продължите с поръчката</value>
+  </data>
+  <data name="GuestCodeInfo" xml:space="preserve">
+    <value>Този код може да се използва само веднъж и е валиден 10 минути. Не го споделяйте с никого.</value>
   </data>
 </root>

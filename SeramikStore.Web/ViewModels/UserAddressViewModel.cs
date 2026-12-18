@@ -15,6 +15,11 @@ namespace SeramikStore.Web.ViewModels
         [Required]
         public string Soyad { get; set; }
 
+        // Ödeme (iyzico) alıcı telefonu buradan alınır; misafir siparişte tek telefon kaynağı budur
+        [Required]
+        [Display(Name = "Telefon")]
+        [RegularExpression(@"^[\d\s\(\)\+\-]{10,20}$",
+            ErrorMessage = "Geçerli bir telefon numarası girin")]
         public string Telefon { get; set; }
 
         [Required]
