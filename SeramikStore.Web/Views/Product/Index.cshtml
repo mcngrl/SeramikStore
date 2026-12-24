@@ -1,8 +1,13 @@
-﻿@model IEnumerable<SeramikStore.Services.DTOs.ProductListForAdminDto>
+@model IEnumerable<SeramikStore.Services.DTOs.ProductListForAdminDto>
 
 @{
     ViewData["Title"] = "Ürün Listesi";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var highlightId = ViewBag.HighlightId as int?;
+
+    string StockState(int stock) => stock <= 0 ? "out" : stock <= 5 ? "low" : "in";
+    string StockBadge(int stock) => stock <= 0 ? "bg-danger" : stock <= 5 ? "bg-warning text-dark" : "bg-success";
 }
 
 <div class="container mt-4">
@@ -12,7 +17,7 @@
             <h6 class="mb-3 d-flex align-items-center gap-2">
                 <i class="bi bi-box-seam me-1"></i>
                 Ürün Listesi
-                <span class="badge bg-secondary fw-normal">@Model.Count() ürün</span>
+                <span class="badge bg-secondary fw-normal" id="productCount" data-total="@Model.Count()">@Model.Count() ürün</span>
             </h6>
 
             <div class="d-flex flex-wrap gap-2 mb-3">
@@ -28,18 +33,73 @@
                 </a>
             </div>
 
+            @* FİLTRELER *@
+            <div class="row g-2 mb-3 align-items-end" id="productFilters">
+                <div class="col-12 col-md-4">
+                    <label for="fText" class="form-label small text-muted mb-1">Ara (kod veya ad)</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="search" id="fText" class="form-control" placeholder="ör. Hayal" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="fSale" class="form-label small text-muted mb-1">Satış</label>
+                    <select id="fSale" class="form-select form-select-sm">
+                        <option value="">Tümü</option>
+                        <option value="1">Satışta</option>
+                        <option value="0">Satışta değil</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="fStock" class="form-label small text-muted mb-1">Stok</label>
+                    <select id="fStock" class="form-select form-select-sm">
+                        <option value="">Tümü</option>
+                        <option value="in">Stokta (5+)</option>
+                        <option value="low">Az (1–5)</option>
+                        <option value="out">Tükendi</option>
+                        <option value="any">Stokta olan (1+)</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="fImages" class="form-label small text-muted mb-1">Resim</label>
+                    <select id="fImages" class="form-select form-select-sm">
+                        <option value="">Tümü</option>
+                        <option value="1">Resmi var</option>
+                        <option value="0">Resmi yok</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="fRepro" class="form-label small text-muted mb-1">Üretilebilir</label>
+                    <select id="fRepro" class="form-select form-select-sm">
+                        <option value="">Tümü</option>
+                        <option value="1">Evet</option>
+                        <option value="0">Hayır</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex justify-content-end">
+                    <button type="button" id="btnClearFilters" class="btn btn-sm btn-link text-decoration-none d-none">
+                        <i class="bi bi-x-circle me-1"></i>Filtreleri temizle
+                    </button>
+                </div>
+            </div>
+
+            <div id="noResults" class="alert alert-light border text-center small d-none">
+                Filtrelere uyan ürün yok.
+            </div>
+
             @* MASAÜSTÜ TABLO *@
             <div class="d-none d-lg-block table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th style="width:30px;"></th>
+                            <th></th>
                             <th>@Html.DisplayNameFor(model => model.Id)</th>
                             <th>@Html.DisplayNameFor(model => model.ProductCode)</th>
                             <th>@Html.DisplayNameFor(model => model.ProductName)</th>
                             <th class="text-end">@Html.DisplayNameFor(model => model.UnitPrice)</th>
                             <th class="text-center">@Html.DisplayNameFor(model => model.AvailableForSale)</th>
                             <th class="text-center">@Html.DisplayNameFor(model => model.StockAmount)</th>
+                            <th class="text-center">@Html.DisplayNameFor(model => model.IsReproducible)</th>
                             <th>@Html.DisplayNameFor(model => model.MainImageThumbPath)</th>
                             <th class="text-center">@Html.DisplayNameFor(model => model.ImageCount)</th>
                             <th></th>
@@ -48,14 +108,18 @@
                     <tbody id="sortable-products">
                         @foreach (var item in Model)
                         {
-                            <tr data-id="@item.Id">
-                                <td class="drag-handle text-muted" style="cursor:grab;">☰</td>
-                                <td class="small text-muted">@Html.DisplayFor(modelItem => item.Id)</td>
-                                <td class="small">@Html.DisplayFor(modelItem => item.ProductCode)</td>
-                                <td>@Html.DisplayFor(modelItem => item.ProductName)</td>
-                                <td class="text-end small" style="font-family:monospace;">
-                                    @item.UnitPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR"))
-                                    @Html.DisplayFor(modelItem => item.CurrencyCode)
+                            <tr data-id="@item.Id" id="product-row-@item.Id" class="js-product-item"
+                                data-search="@($"{item.ProductCode} {item.ProductName}")"
+                                data-sale="@(item.AvailableForSale ? 1 : 0)"
+                                data-stock="@StockState(item.StockAmount)"
+                                data-images="@(item.ImageCount > 0 ? 1 : 0)"
+                                data-repro="@(item.IsReproducible ? 1 : 0)">
+                                <td class="drag-handle text-muted">☰</td>
+                                <td class="small text-muted">@item.Id</td>
+                                <td class="small">@item.ProductCode</td>
+                                <td>@item.ProductName</td>
+                                <td class="text-end small font-monospace">
+                                    @item.UnitPrice.ToString("N2", tr) @item.CurrencyCode
                                 </td>
                                 <td class="text-center">
                                     @if (item.AvailableForSale)
@@ -68,56 +132,27 @@
                                     }
                                 </td>
                                 <td class="text-center">
-                                    @if (item.StockAmount <= 0)
+                                    <span class="badge @StockBadge(item.StockAmount)">@item.StockAmount</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.IsReproducible)
                                     {
-                                        <span class="badge bg-danger">@item.StockAmount</span>
-                                    }
-                                    else if (item.StockAmount <= 5)
-                                    {
-                                        <span class="badge bg-warning text-dark">@item.StockAmount</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-success">@item.StockAmount</span>
+                                        <i class="bi bi-hammer text-success" title="Yeniden üretilebilir"></i>
                                     }
                                 </td>
                                 <td>
                                     @if (!string.IsNullOrEmpty(item.MainImageThumbPath))
                                     {
-                                        <img src="@item.MainImageThumbPath" alt="Ürün Resmi"
-                                             style="width:50px;height:50px;object-fit:cover;border-radius:4px;" />
+                                        <img src="@item.MainImageThumbPath" alt="Ürün Resmi" class="product-thumb" loading="lazy" />
                                     }
                                     else
                                     {
                                         <span class="text-muted small">Resim yok</span>
                                     }
                                 </td>
-                                <td class="text-center small">@Html.DisplayFor(modelItem => item.ImageCount)</td>
+                                <td class="text-center small">@item.ImageCount</td>
                                 <td>
-                                    <div class="d-flex gap-1">
-                                        <a asp-action="Edit" asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-warning">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
-                                        @if (item.ImageCount > 0)
-                                        {
-                                            <button class="btn btn-sm btn-danger" disabled>
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <a asp-action="Delete" asp-route-id="@item.Id"
-                                               class="btn btn-sm btn-danger">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
-                                        }
-                                        <a asp-controller="ProductImage" asp-action="Index"
-                                           asp-route-productId="@item.Id"
-                                           class="btn btn-sm btn-info">
-                                            <i class="bi bi-images"></i>
-                                        </a>
-                                    </div>
+                                    <partial name="_ProductRowActions" model="item" />
                                 </td>
                             </tr>
                         }
@@ -129,88 +164,58 @@
             <div class="d-lg-none" id="sortable-products-mobile">
                 @foreach (var item in Model)
                 {
-                    <div class="card mb-2 border" data-id="@item.Id">
+                    <div class="card mb-2 border js-product-item" data-id="@item.Id" id="product-card-@item.Id"
+                         data-search="@($"{item.ProductCode} {item.ProductName}")"
+                         data-sale="@(item.AvailableForSale ? 1 : 0)"
+                         data-stock="@StockState(item.StockAmount)"
+                         data-images="@(item.ImageCount > 0 ? 1 : 0)"
+                         data-repro="@(item.IsReproducible ? 1 : 0)">
                         <div class="card-body p-3">
                             <div class="d-flex gap-3 align-items-start">
 
-                                @* Resim *@
-                                <div style="flex-shrink:0;">
+                                <div class="flex-shrink-0">
                                     @if (!string.IsNullOrEmpty(item.MainImageThumbPath))
                                     {
-                                        <img src="@item.MainImageThumbPath" alt="Ürün Resmi"
-                                             style="width:60px;height:60px;object-fit:cover;border-radius:6px;" />
+                                        <img src="@item.MainImageThumbPath" alt="Ürün Resmi" class="product-thumb product-thumb-lg" loading="lazy" />
                                     }
                                     else
                                     {
-                                        <div style="width:60px;height:60px;border-radius:6px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;">
+                                        <div class="product-thumb product-thumb-lg bg-light d-flex align-items-center justify-content-center">
                                             <i class="bi bi-image text-muted"></i>
                                         </div>
                                     }
                                 </div>
 
-                                @* Bilgiler *@
-                                <div style="flex:1;min-width:0;">
+                                <div class="flex-grow-1 min-w-0">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
-                                            <p class="fw-semibold mb-0" style="font-size:14px;">@item.ProductName</p>
-                                            <p class="text-muted mb-1" style="font-size:12px;">@item.ProductCode</p>
+                                            <p class="fw-semibold mb-0 small">@item.ProductName</p>
+                                            <p class="text-muted mb-1 small">@item.ProductCode</p>
                                         </div>
-                                        <span class="drag-handle text-muted ms-2" style="cursor:grab;">☰</span>
+                                        <span class="drag-handle text-muted ms-2">☰</span>
                                     </div>
 
                                     <div class="d-flex flex-wrap gap-1 mb-2">
-                                        <span class="badge bg-primary" style="font-size:11px;">
-                                            @item.UnitPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) @item.CurrencyCode
-                                        </span>
-                                        @if (item.StockAmount <= 0)
-                                        {
-                                            <span class="badge bg-danger" style="font-size:11px;">Stok: @item.StockAmount</span>
-                                        }
-                                        else if (item.StockAmount <= 5)
-                                        {
-                                            <span class="badge bg-warning text-dark" style="font-size:11px;">Stok: @item.StockAmount</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-success" style="font-size:11px;">Stok: @item.StockAmount</span>
-                                        }
+                                        <span class="badge bg-primary">@item.UnitPrice.ToString("N2", tr) @item.CurrencyCode</span>
+                                        <span class="badge @StockBadge(item.StockAmount)">Stok: @item.StockAmount</span>
                                         @if (item.AvailableForSale)
                                         {
-                                            <span class="badge bg-success" style="font-size:11px;">Satışta</span>
+                                            <span class="badge bg-success">Satışta</span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary" style="font-size:11px;">Pasif</span>
+                                            <span class="badge bg-secondary">Pasif</span>
                                         }
-                                        <span class="badge bg-light text-dark border" style="font-size:11px;">
+                                        @if (item.IsReproducible)
+                                        {
+                                            <span class="badge bg-light text-success border"><i class="bi bi-hammer"></i> Üretilebilir</span>
+                                        }
+                                        <span class="badge bg-light text-dark border">
                                             <i class="bi bi-images"></i> @item.ImageCount resim
                                         </span>
                                     </div>
 
-                                    <div class="d-flex gap-1">
-                                        <a asp-action="Edit" asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-warning">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
-                                        @if (item.ImageCount > 0)
-                                        {
-                                            <button class="btn btn-sm btn-danger" disabled>
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <a asp-action="Delete" asp-route-id="@item.Id"
-                                               class="btn btn-sm btn-danger">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
-                                        }
-                                        <a asp-controller="ProductImage" asp-action="Index"
-                                           asp-route-productId="@item.Id"
-                                           class="btn btn-sm btn-info">
-                                            <i class="bi bi-images"></i>
-                                        </a>
-                                    </div>
+                                    <partial name="_ProductRowActions" model="item" />
                                 </div>
                             </div>
                         </div>
@@ -225,5 +230,6 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script src="~/js/product-order.js"></script>
-
+    <script src="~/js/product-list-filter.js" asp-append-version="true"
+            data-highlight-id="@(highlightId?.ToString() ?? "")"></script>
 }

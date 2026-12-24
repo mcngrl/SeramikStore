@@ -6,10 +6,12 @@ using SeramikStore.Entities;
 using SeramikStore.Services;
 using SeramikStore.Services.DTOs;
 using SeramikStore.Web.Filters;
+using SeramikStore.Web.Infrastructure;
 using SeramikStore.Web.ViewModels;
 using System.Collections.Generic;
 using System.Globalization;
 
+[RoleAuthorize("Admin")]
 public class ProductController : Controller
 {
     private readonly IProductService _productService;
@@ -19,10 +21,13 @@ public class ProductController : Controller
     private readonly IFcmService _fcmService;
     private readonly ICartService _cartService;
     private readonly IOrderService _orderService;
+    private readonly IProductImageProcessor _imageProcessor;
 
     public ProductController(IProductService productService, ICurrencyService currencyService,
-        IProductImageService productImageService, ICategoryService categoryService, IFcmService fcmService, ICartService cartService, IOrderService orderService)
+        IProductImageService productImageService, ICategoryService categoryService, IFcmService fcmService, ICartService cartService, IOrderService orderService,
+        IProductImageProcessor imageProcessor)
     {
+        _imageProcessor = imageProcessor;
         _productService = productService;
         _currencyService = currencyService;
         _productImageService = productImageService;
@@ -33,9 +38,10 @@ public class ProductController : Controller
     }
 
     [RoleAuthorize("Admin")]
-    public IActionResult Index()
+    public IActionResult Index(int? highlight)
     {
-        
+        // Yeni eklenen / düzenlenen ürünün satırına odaklanmak için
+        ViewBag.HighlightId = highlight;
         return View(_productService.ProductListForAdmin());
     }
 
@@ -80,10 +86,18 @@ public class ProductController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(ProductImageLimits.MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = ProductImageLimits.MaxRequestBytes)]
     public IActionResult Create(ProductCreateViewModel model)
     {
+        if (model.Images != null && model.Images.Count > ProductImageLimits.MaxFilesPerRequest)
+            ModelState.AddModelError(nameof(model.Images), $"Tek seferde en fazla {ProductImageLimits.MaxFilesPerRequest} resim yükleyebilirsiniz.");
+
         if (!ModelState.IsValid)
         {
+            if (model.Images is { Count: > 0 })
+                ModelState.AddModelError(nameof(model.Images), "Güvenlik nedeniyle tarayıcı seçtiğiniz resimleri tekrar gösteremez; lütfen resimleri yeniden seçin.");
+
             model.Currencies = _currencyService.CurrencyList()
                 .Select(x => new SelectListItem
                 {
@@ -125,7 +139,18 @@ public class ProductController : Controller
 
         _productService.SaveProductCategories(newProductId, model.SelectedCategoryIds);
 
-        return RedirectToAction(nameof(Index));
+        // Resimler: seçilen ana resim yoksa ilk resim ana resim olur
+        var imageCount = model.Images?.Count ?? 0;
+        var mainIndex = model.MainImageIndex is int m && m >= 0 && m < imageCount ? m : 0;
+        var upload = _imageProcessor.AddImages(newProductId, model.Images, imageCount > 0 ? mainIndex : null);
+
+        TempData["Success"] = upload.Skipped > 0
+            ? $"Ürün kaydedildi. {upload.Uploaded} resim yüklendi, {upload.Skipped} dosya resim olarak okunamadığı veya 20 MB'tan büyük olduğu için atlandı."
+            : upload.Uploaded > 0
+                ? $"Ürün {upload.Uploaded} resimle birlikte kaydedildi."
+                : "Ürün kaydedildi.";
+
+        return RedirectToAction(nameof(Index), new { highlight = newProductId });
     }
 
 
@@ -167,17 +192,39 @@ public class ProductController : Controller
                             Text = x.Name.ToString()
                         }).ToList(),
 
-            SelectedCategoryIds = product.SelectedCategoryIds
+            SelectedCategoryIds = product.SelectedCategoryIds,
+            ExistingImages = LoadImageItems(product.Id)
         };
         return View(model);
     }
 
+    private List<ProductImageItemViewModel> LoadImageItems(int productId) =>
+        _productImageService.GetByProductId(productId)
+            .Select(x => new ProductImageItemViewModel
+            {
+                Id = x.Id,
+                ImagePath = x.ImagePath,
+                ThumbPath = x.ThumbPath,
+                IsMain = x.IsMain
+            }).ToList();
+
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(ProductImageLimits.MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = ProductImageLimits.MaxRequestBytes)]
     public IActionResult Edit(ProductEditViewModel model)
     {
+        if (model.Images != null && model.Images.Count > ProductImageLimits.MaxFilesPerRequest)
+            ModelState.AddModelError(nameof(model.Images), $"Tek seferde en fazla {ProductImageLimits.MaxFilesPerRequest} resim yükleyebilirsiniz.");
+
         if (!ModelState.IsValid)
         {
+            if (model.Images is { Count: > 0 })
+                ModelState.AddModelError(nameof(model.Images), "Güvenlik nedeniyle tarayıcı seçtiğiniz yeni resimleri tekrar gösteremez; lütfen yeni resimleri yeniden seçin.");
+
+            // Mevcut resimler veritabanından yeniden okunur (silme işaretleri sıfırlanır)
+            model.ExistingImages = LoadImageItems(model.Id);
+
             model.Currencies = _currencyService.CurrencyList()
                 .Select(x => new SelectListItem
                 {
@@ -218,7 +265,16 @@ public class ProductController : Controller
 
         _productService.SaveProductCategories(model.Id, model.SelectedCategoryIds);
 
-        return RedirectToAction("Index");
+        // Resimler: sil, sırala, yenileri ekle, ana resmi ayarla
+        var images = _imageProcessor.UpdateImages(model.Id, model.DeleteImageIds, model.ImageOrder, model.Images, model.MainImageKey);
+
+        var parts = new List<string> { "Ürün güncellendi." };
+        if (images.Uploaded > 0) parts.Add($"{images.Uploaded} resim eklendi.");
+        if (images.Deleted > 0) parts.Add($"{images.Deleted} resim silindi.");
+        if (images.Skipped > 0) parts.Add($"{images.Skipped} dosya resim olarak okunamadığı veya 20 MB'tan büyük olduğu için atlandı.");
+        TempData["Success"] = string.Join(" ", parts);
+
+        return RedirectToAction("Index", new { highlight = model.Id });
     }
 
 

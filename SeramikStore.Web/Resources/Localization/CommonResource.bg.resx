@@ -261,4 +261,7 @@
   <data name="Stoktakini al, kalanını üret" xml:space="preserve">
     <value>Вземи наличните, изработи останалите</value>
   </data>
+  <data name="Sepete git" xml:space="preserve">
+    <value>Към количката</value>
+  </data>
 </root>

@@ -34,6 +34,9 @@ namespace SeramikStore.Services.DTOs
         [Display(Name = "Satış")]
         public bool AvailableForSale { get; set; }
 
+        [Display(Name = "Üretilebilir")]
+        public bool IsReproducible { get; set; }
+
         [Display(Name = "Stok Miktarı")]
         public int StockAmount { get; set; }
 

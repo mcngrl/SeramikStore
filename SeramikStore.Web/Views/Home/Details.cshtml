@@ -69,6 +69,7 @@
                 @{
                     var inStock = Model.StockAmount > 0;
                     var canMto = Model.CanMakeToOrder;
+                    var highlightMto = TempData["StockNoticeMto"] is bool hm && hm;
                     var canOrder = inStock || canMto;
                     // Stokta olan ve üretilebilen üründe: stok + üretim sınırı (fazlası bölünerek eklenir)
                     var maxQty = inStock && canMto ? Model.StockAmount + Model.MaxMadeToOrderQty
@@ -172,6 +173,17 @@
                             </div>
                         }
 
+                        @if (TempData["StockNotice"] is string stockNotice)
+                        {
+                            <div class="ship-note @(highlightMto ? "ship-note-mto" : "") mb-3" role="status">
+                                <i class="bi bi-info-circle"></i>
+                                <div>
+                                    <div>@stockNotice</div>
+                                    <a asp-controller="Cart" asp-action="Summary" class="small">@L["Sepete git"]</a>
+                                </div>
+                            </div>
+                        }
+
                         <div class="d-flex flex-wrap gap-2">
                             @if (inStock)
                             {
@@ -181,7 +193,7 @@
                             }
                             @if (canMto)
                             {
-                                <button type="submit" name="MadeToOrder" value="true" class="btn @(inStock ? "btn-outline-success" : "btn-success")" id="madeToOrderBtn">
+                                <button type="submit" name="MadeToOrder" value="true" class="btn @(inStock && !highlightMto ? "btn-outline-success" : "btn-success")" id="madeToOrderBtn">
                                     <i class="bi bi-hammer"></i> @L["Benim için Üret"]
                                 </button>
                             }

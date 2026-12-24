@@ -6,6 +6,7 @@ namespace SeramikStore.Web.Controllers.Api
 {
     [Route("api/product-order")]
     [ApiController]
+    [SeramikStore.Web.Filters.RoleAuthorize("Admin")]
     public class ProductOrderApiController : ControllerBase
     {
         private readonly IProductService _productService;

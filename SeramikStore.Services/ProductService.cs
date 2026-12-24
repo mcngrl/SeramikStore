@@ -80,7 +80,8 @@ public class ProductService : IProductService
                 CurrencySymbol = dr["CurrencySymbol"].ToString(),
                 MainImagePath = dr["MainImagePath"].ToString(),
                 ImageCount = Convert.ToInt32(dr["ImageCount"]),
-                StockAmount = Convert.ToInt32(dr["StockAmount"])
+                StockAmount = Convert.ToInt32(dr["StockAmount"]),
+                IsReproducible = dr.GetBoolOrDefault("IsReproducible")
             });
         }
 

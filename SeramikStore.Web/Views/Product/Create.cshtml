@@ -5,7 +5,7 @@
 
 <h2>Yeni Ürün</h2>
 
-<form asp-action="Create" method="post" novalidate>
+<form asp-action="Create" method="post" enctype="multipart/form-data" novalidate id="productCreateForm">
     @Html.AntiForgeryToken()
 
     @if (!ViewData.ModelState.IsValid)
@@ -101,10 +101,33 @@
                 </div>
             </div>
 
+            <!-- RESİMLER -->
+            <div class="mb-1" id="imageManager">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-images me-1"></i>Ürün Resimleri
+                </label>
+
+                <label for="imageInput" class="img-drop-zone" id="imageDropZone">
+                    <i class="bi bi-cloud-arrow-up fs-2 d-block mb-1"></i>
+                    <span class="fw-semibold">Resim seçmek için tıklayın veya buraya sürükleyin</span>
+                    <span class="d-block small text-muted">Birden fazla resim seçebilirsiniz · JPG, PNG, WEBP · En fazla 20 resim, her biri en fazla 20 MB</span>
+                </label>
+                <input type="file" id="imageInput" name="Images" accept="image/*" multiple class="d-none" />
+                <input type="hidden" asp-for="MainImageIndex" id="mainImageIndex" value="0" />
+                <span asp-validation-for="Images" class="text-danger small"></span>
+
+                <div id="imagePreview" class="img-preview-grid mt-2"></div>
+                <div id="imageHint" class="form-text d-none">
+                    <i class="bi bi-star-fill text-warning"></i> işaretli resim ana resimdir; değiştirmek için başka bir resme tıklayın.
+                </div>
+            </div>
+
         </div>
 
         <div class="card-footer text-end">
-            <button class="btn btn-primary">Kaydet</button>
+            <button class="btn btn-primary" id="btnSaveProduct">
+                <span class="spinner-border spinner-border-sm me-1 d-none" id="saveSpinner"></span>Kaydet
+            </button>
             <a asp-action="Index" class="btn btn-secondary">İptal</a>
         </div>
     </div>
@@ -136,3 +159,5 @@
             quill.root.innerHTML;
     });
 </script>
+
+<script src="~/js/product-image-picker.js" asp-append-version="true"></script>

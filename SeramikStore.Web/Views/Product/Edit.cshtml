@@ -4,7 +4,7 @@
 
 <h2 class="mb-4">Ürün Güncelleme</h2>
 
-<form asp-action="Edit" method="post" novalidate>
+<form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="Id" />
 
@@ -110,17 +110,47 @@
                 </div>
             </div>
 
+            <!-- RESİMLER -->
+            @{
+                var existingJson = System.Text.Json.JsonSerializer.Serialize(
+                    Model.ExistingImages.Select(x => new { id = x.Id, path = x.ImagePath, thumb = x.ThumbPath, isMain = x.IsMain }));
+            }
+            <div class="mb-1" id="imageManager" data-existing="@existingJson">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-images me-1"></i>Ürün Resimleri
+                </label>
+
+                <div id="existingImages" class="img-preview-grid"></div>
+                <div id="existingEmpty" class="text-muted small d-none">Bu ürünün henüz resmi yok.</div>
+
+                <div id="newImagesTitle" class="small fw-semibold text-muted mt-3 mb-1 d-none">
+                    <i class="bi bi-plus-circle me-1"></i>Kaydedince eklenecek yeni resimler
+                </div>
+                <div id="imagePreview" class="img-preview-grid"></div>
+
+                <label for="imageInput" class="img-drop-zone mt-2" id="imageDropZone">
+                    <i class="bi bi-cloud-arrow-up fs-2 d-block mb-1"></i>
+                    <span class="fw-semibold">Yeni resim eklemek için tıklayın veya buraya sürükleyin</span>
+                    <span class="d-block small text-muted">Birden fazla resim seçebilirsiniz · JPG, PNG, WEBP · Tek seferde en fazla 20 resim, her biri en fazla 20 MB</span>
+                </label>
+                <input type="file" id="imageInput" name="Images" accept="image/*" multiple class="d-none" />
+                <span asp-validation-for="Images" class="text-danger small"></span>
+                <div id="imageHiddenFields"></div>
+
+                <div id="imageHint" class="form-text d-none">
+                    <i class="bi bi-star-fill text-warning"></i> işaretli resim ana resimdir; değiştirmek için başka bir resme tıklayın.
+                    <i class="bi bi-arrows-move ms-1"></i> Mevcut resimlerin sırasını sürükleyerek değiştirebilirsiniz.
+                    <i class="bi bi-x-lg ms-1"></i> ile silmek üzere işaretlenen resimler, Kaydet'e basınca silinir.
+                </div>
+            </div>
+
         </div>
 
         <div class="card-footer text-end">
-            <button class="btn btn-primary">Kaydet</button>
-            <a asp-action="Index" class="btn btn-secondary">İptal</a>
-            <a asp-controller="ProductImage"
-               asp-action="Index"
-               asp-route-productId="@Model.Id"
-               class="btn btn-info">
-                Ürün Resimleri
-            </a>
+            <button class="btn btn-primary" id="btnSaveProduct">
+                <span class="spinner-border spinner-border-sm me-1 d-none" id="saveSpinner"></span>Kaydet
+            </button>
+            <a asp-action="Index" asp-route-highlight="@Model.Id" class="btn btn-secondary">İptal</a>
         </div>
     </div>
 </form>
@@ -145,3 +175,12 @@
             quill.root.innerHTML;
     });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="~/js/product-image-picker.js" asp-append-version="true"></script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

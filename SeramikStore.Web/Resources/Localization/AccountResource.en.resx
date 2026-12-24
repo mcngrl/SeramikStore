@@ -939,4 +939,16 @@
   <data name="1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
     <value>1 more item to be made for you was added to your cart. Your whole order will ship together once production is finished, within {0} business days.</value>
   </data>
+  <data name="Stoktaki {0} adedin tamamı zaten sepetinizde. Bu ürünü sizin için yeniden üretebiliriz; &quot;Benim için Üret&quot; düğmesine basmanız yeterli." xml:space="preserve">
+    <value>All {0} items in stock are already in your cart. We can make this product again for you; just press &quot;Make it for me&quot;.</value>
+  </data>
+  <data name="Stokta {0} adet var. Daha fazlasını sizin için yeniden üretebiliriz; &quot;Benim için Üret&quot; düğmesine basmanız yeterli." xml:space="preserve">
+    <value>There are {0} items in stock. We can make more for you; just press &quot;Make it for me&quot;.</value>
+  </data>
+  <data name="Stoktaki {0} adedin tamamı zaten sepetinizde." xml:space="preserve">
+    <value>All {0} items in stock are already in your cart.</value>
+  </data>
+  <data name="Stokta {0} adet var. En fazla bu kadar ekleyebilirsiniz." xml:space="preserve">
+    <value>There are {0} items in stock. You can add up to this amount.</value>
+  </data>
 </root>

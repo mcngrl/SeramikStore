@@ -9,10 +9,12 @@ namespace SeramikStore.Web.ViewModels
     {
         public int Id { get; set; }    
 
+        [Required(ErrorMessage = "Ürün kodu zorunludur")]
         [Display(Name = "Ürün Kodu")]
         [MaxLength(50)]
         public string ProductCode { get; set; }     // Product code (nvarchar(50))
 
+        [Required(ErrorMessage = "Ürün tanımı zorunludur")]
         [Display(Name = "Ürün Tanımı")]
         [MaxLength(255)]
         public string ProductName { get; set; }     // Product name (nvarchar(50))
@@ -52,6 +54,28 @@ namespace SeramikStore.Web.ViewModels
 
         [ValidateNever]
         public List<int> SelectedCategoryIds { get; set; } // 🔥 kritik
+
+        // ---- Resimler (tek ekranda düzenleme) ----
+
+        // Ekranda gösterilen mevcut resimler
+        [ValidateNever]
+        public List<ProductImageItemViewModel> ExistingImages { get; set; } = new();
+
+        // Yeni yüklenecek resimler
+        [ValidateNever]
+        public List<IFormFile>? Images { get; set; }
+
+        // Silinmek üzere işaretlenen mevcut resimler
+        [ValidateNever]
+        public List<int>? DeleteImageIds { get; set; }
+
+        // Mevcut resimlerin ekrandaki sırası (Id listesi)
+        [ValidateNever]
+        public List<int>? ImageOrder { get; set; }
+
+        // Ana resim: "e:{resimId}" mevcut, "n:{sıra}" yeni yüklenen
+        [ValidateNever]
+        public string? MainImageKey { get; set; }
 
 
 

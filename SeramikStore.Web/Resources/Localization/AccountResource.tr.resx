@@ -774,4 +774,16 @@
   <data name="1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
     <value>1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir.</value>
   </data>
+  <data name="Stoktaki {0} adedin tamamı zaten sepetinizde. Bu ürünü sizin için yeniden üretebiliriz; &quot;Benim için Üret&quot; düğmesine basmanız yeterli." xml:space="preserve">
+    <value>Stoktaki {0} adedin tamamı zaten sepetinizde. Bu ürünü sizin için yeniden üretebiliriz; &quot;Benim için Üret&quot; düğmesine basmanız yeterli.</value>
+  </data>
+  <data name="Stokta {0} adet var. Daha fazlasını sizin için yeniden üretebiliriz; &quot;Benim için Üret&quot; düğmesine basmanız yeterli." xml:space="preserve">
+    <value>Stokta {0} adet var. Daha fazlasını sizin için yeniden üretebiliriz; &quot;Benim için Üret&quot; düğmesine basmanız yeterli.</value>
+  </data>
+  <data name="Stoktaki {0} adedin tamamı zaten sepetinizde." xml:space="preserve">
+    <value>Stoktaki {0} adedin tamamı zaten sepetinizde.</value>
+  </data>
+  <data name="Stokta {0} adet var. En fazla bu kadar ekleyebilirsiniz." xml:space="preserve">
+    <value>Stokta {0} adet var. En fazla bu kadar ekleyebilirsiniz.</value>
+  </data>
 </root>

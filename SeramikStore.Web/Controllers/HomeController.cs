@@ -187,6 +187,22 @@ namespace SeramikStore.Web.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
+        private string BuildStockNotice(ProductDetailDto product, int stock, int alreadyInCart)
+        {
+            var allInCart = alreadyInCart > 0 && alreadyInCart >= stock;
+
+            if (product.CanMakeToOrder)
+            {
+                return allInCart
+                    ? _localizer["Stoktaki {0} adedin tamamı zaten sepetinizde. Bu ürünü sizin için yeniden üretebiliriz; \"Benim için Üret\" düğmesine basmanız yeterli.", stock].Value
+                    : _localizer["Stokta {0} adet var. Daha fazlasını sizin için yeniden üretebiliriz; \"Benim için Üret\" düğmesine basmanız yeterli.", Math.Max(0, stock - alreadyInCart)].Value;
+            }
+
+            return allInCart
+                ? _localizer["Stoktaki {0} adedin tamamı zaten sepetinizde.", stock].Value
+                : _localizer["Stokta {0} adet var. En fazla bu kadar ekleyebilirsiniz.", Math.Max(0, stock - alreadyInCart)].Value;
+        }
+
         [HttpPost]
         public async Task<IActionResult> Cart(ProductDetail vm)
         {
@@ -209,7 +225,10 @@ namespace SeramikStore.Web.Controllers
                         return RedirectToAction("Details", "Home", new { id = vm.Id });
 
                     case AddToCartStatus.NotEnoughStock:
-                        TempData["Error"] = "NotEnoughStock";
+                        // Kırmızı hata yerine ürün sayfasında yol gösteren bir not göster
+                        TempData["StockNotice"] = BuildStockNotice(product!, result.Limit, result.AlreadyInCart);
+                        if (product!.CanMakeToOrder)
+                            TempData["StockNoticeMto"] = true;
                         return RedirectToAction("Details", "Home", new { id = vm.Id });
 
                     case AddToCartStatus.MadeToOrderNotAvailable:
