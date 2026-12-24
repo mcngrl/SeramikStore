@@ -378,4 +378,7 @@
   <data name="Daha fazla mı istiyorsunuz? 1 adet de sizin için üretelim" xml:space="preserve">
     <value>Искате още? Нека изработим още 1 бр. за вас</value>
   </data>
+  <data name="Alışverişe Devam Et" xml:space="preserve">
+    <value>Продължете пазаруването</value>
+  </data>
 </root>

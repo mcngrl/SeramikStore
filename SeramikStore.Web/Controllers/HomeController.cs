@@ -268,6 +268,8 @@ namespace SeramikStore.Web.Controllers
                     await _appLogService.ErrorAsync("Home", "Cart", @"Sepeye Ekleme Bildirim Hatası", ex);
                 }
 
+                // Added successfully: the cart's "Continue shopping" returns to the page the product was added from
+                SeramikStore.Web.Infrastructure.CartReturnUrl.RememberReferer(HttpContext, vm.Id);
                 return RedirectToAction("Summary", "Cart");
             }
             catch (Exception ex)

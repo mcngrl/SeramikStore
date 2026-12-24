@@ -89,6 +89,10 @@ namespace SeramikStore.Web.Controllers
             cartResult.InStockShipDays = shipping.InStockShipDays;
             cartResult.MadeToOrderShipDays = shipping.MadeToOrderShipDays;
 
+            // Opened from the header's cart link: remember that page for "Continue shopping"
+            SeramikStore.Web.Infrastructure.CartReturnUrl.RememberRefererForCartPage(HttpContext);
+            ViewBag.ContinueShoppingUrl = SeramikStore.Web.Infrastructure.CartReturnUrl.Get(HttpContext);
+
             return View(cartResult);
         }
 

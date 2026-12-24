@@ -753,3 +753,8 @@ body {
 .img-preview-item.is-new {
     border-style: dashed;
 }
+
+/* Cart 'Continue shopping' jumps to #p-{id}: keep the card below the header */
+.product-card[id] {
+    scroll-margin-top: 120px;
+}
