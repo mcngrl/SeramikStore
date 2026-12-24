@@ -165,4 +165,13 @@
   <data name="Ürün Açıklaması" xml:space="preserve">
     <value>Описание на продукта</value>
   </data>
+<data name="DisplayOrderNo" xml:space="preserve">
+  <value>Пореден номер</value>
+</data>
+<data name="DisplayOrderNoPlaceholder" xml:space="preserve">
+  <value>Оставете празно, за да се добави накрая</value>
+</data>
+<data name="DisplayOrderNoHint" xml:space="preserve">
+  <value>По-малките номера се показват първи в менютата.</value>
+</data>
 </root>
