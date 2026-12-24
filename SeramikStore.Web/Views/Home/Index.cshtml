@@ -3,63 +3,43 @@
 
 
 @await Component.InvokeAsync("Carousel")
-<section class="py-5 bg-light">
+<section class="bg-light border-bottom">
     <div class="container">
 
-        <div class="text-center mb-5">
-            <h2 class="fw-bold">@L["Her Detayında El Emeği Saklı"]</h2>
-            <p class="text-muted">
-                @L["Her parça; ustalık, sabır ve yüksek sıcaklıkta şekillenen gerçek bir el işçiliği ürünüdür."]
-            </p>
+        <div class="text-center d-none d-md-block pt-4 pb-1">
+            <h2 class="h4 fw-bold mb-1">@L["Her Detayında El Emeği Saklı"]</h2>
+            <p class="text-muted small mb-0">@L["Ustalık ve sabırla, yüksek sıcaklıkta şekillenen gerçek el işçiliği"]</p>
         </div>
 
-        <div class="row g-4 mb-2">
-
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                     <div class="mb-3 text-primary">
-                        <i class="bi bi-hand-index-thumb fs-1"></i>
+        <div class="row g-0 text-center text-md-start py-3">
+            <div class="col-4">
+                <div class="feature-item">
+                    <i class="bi bi-hand-index-thumb feature-icon text-primary"></i>
+                    <div>
+                        <div class="feature-title">@L["El Yapımı"]</div>
+                        <div class="feature-desc d-none d-md-block">@L["Her parça tek tek elde şekillenir"]</div>
                     </div>
-
-                    <h4 class="fw-bold">@L["El Yapımı"]</h4>
-
-                    <p class="text-muted mb-0">
-                        @L["Her parça ellerimizde tek tek şekillendirilir, bu yüzden her ürün kendine özgü bir karakter taşır."]
-                    </p>
-
                 </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="mb-3 text-danger">
-                        <i class="bi bi-fire fs-1"></i>
+            <div class="col-4">
+                <div class="feature-item">
+                    <i class="bi bi-fire feature-icon text-danger"></i>
+                    <div>
+                        <div class="feature-title">@L["Yüksek Fırınlama"]</div>
+                        <div class="feature-desc d-none d-md-block">@L["Yüksek ısıda pişirilir, dayanıklıdır"]</div>
                     </div>
-
-                    <h4 class="fw-bold">@L["Yüksek Fırınlama"]</h4>
-
-                    <p class="text-muted">
-                        @L["Yüksek sıcaklıkta pişirilerek ekstra dayanıklılık ve uzun ömürlü kullanım elde edilir."]
-                    </p>
                 </div>
             </div>
-
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm h-100 text-center p-4">
-                    <div class="mb-3">
-                        <i class="bi bi-shield-check fs-1"></i>
+            <div class="col-4">
+                <div class="feature-item">
+                    <i class="bi bi-shield-check feature-icon text-success"></i>
+                    <div>
+                        <div class="feature-title">@L["Mikrodalga Uyumlu"]</div>
+                        <div class="feature-desc d-none d-md-block">@L["Günlük kullanıma ve mikrodalgaya uygun"]</div>
                     </div>
-
-                    <h4 class="fw-bold">@L["Mikrodalga Uyumlu"]</h4>
-
-                    <p class="text-muted">
-                        @L["Günlük kullanım için tasarlanmıştır. Güvenle mikrodalgada kullanılabilir."]
-                    </p>
                 </div>
             </div>
-
         </div>
-
 
     </div>
 </section>

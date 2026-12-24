@@ -918,4 +918,16 @@
   <data name="Teklif isteğiniz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin." xml:space="preserve">
     <value>Заявката ви за оферта не можа да бъде изпратена в момента. Моля, опитайте по-късно.</value>
   </data>
+  <data name="Ustalık ve sabırla, yüksek sıcaklıkta şekillenen gerçek el işçiliği" xml:space="preserve">
+    <value>Истинска ръчна изработка, оформена с майсторство и търпение при висока температура</value>
+  </data>
+  <data name="Her parça tek tek elde şekillenir" xml:space="preserve">
+    <value>Всяко изделие се оформя на ръка</value>
+  </data>
+  <data name="Yüksek ısıda pişirilir, dayanıklıdır" xml:space="preserve">
+    <value>Изпечено при висока температура, издръжливо</value>
+  </data>
+  <data name="Günlük kullanıma ve mikrodalgaya uygun" xml:space="preserve">
+    <value>За ежедневна употреба и микровълнова</value>
+  </data>
 </root>

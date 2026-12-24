@@ -918,4 +918,16 @@
   <data name="Teklif isteğiniz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin." xml:space="preserve">
     <value>Your quote request could not be sent right now. Please try again later.</value>
   </data>
+  <data name="Ustalık ve sabırla, yüksek sıcaklıkta şekillenen gerçek el işçiliği" xml:space="preserve">
+    <value>Genuine handcraft, shaped with skill and patience at high temperatures</value>
+  </data>
+  <data name="Her parça tek tek elde şekillenir" xml:space="preserve">
+    <value>Every piece is shaped by hand</value>
+  </data>
+  <data name="Yüksek ısıda pişirilir, dayanıklıdır" xml:space="preserve">
+    <value>High-fired for lasting durability</value>
+  </data>
+  <data name="Günlük kullanıma ve mikrodalgaya uygun" xml:space="preserve">
+    <value>For everyday use, microwave safe</value>
+  </data>
 </root>
