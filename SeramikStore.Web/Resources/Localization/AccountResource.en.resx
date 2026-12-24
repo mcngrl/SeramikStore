@@ -930,4 +930,13 @@
   <data name="Günlük kullanıma ve mikrodalgaya uygun" xml:space="preserve">
     <value>For everyday use, microwave safe</value>
   </data>
+  <data name="{0} adet stoktan, {1} adet sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {2} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
+    <value>{0} item(s) from stock and {1} item(s) to be made for you were added to your cart. Your whole order will ship together once production is finished, within {2} business days.</value>
+  </data>
+  <data name="Sipariş üzerine de üretilir" xml:space="preserve">
+    <value>Also made to order</value>
+  </data>
+  <data name="1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
+    <value>1 more item to be made for you was added to your cart. Your whole order will ship together once production is finished, within {0} business days.</value>
+  </data>
 </root>

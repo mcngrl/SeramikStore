@@ -252,4 +252,13 @@
   <data name="Benim için Üret" xml:space="preserve">
     <value>Изработете за мен</value>
   </data>
+  <data name="Siparişinizde üretilecek ürün varsa, tüm ürünler üretim bitince birlikte kargoya verilir." xml:space="preserve">
+    <value>Ако поръчката ви съдържа изделия за изработка, всичко се изпраща заедно след завършване на изработката.</value>
+  </data>
+  <data name="Stokta {0} adet var. Stoktaki {0} adedi alıp kalan {1} adedi sizin için üretebiliriz." xml:space="preserve">
+    <value>В наличност има {0} бр. Можете да вземете наличните {0} бр., а останалите {1} бр. ще изработим за вас.</value>
+  </data>
+  <data name="Stoktakini al, kalanını üret" xml:space="preserve">
+    <value>Вземи наличните, изработи останалите</value>
+  </data>
 </root>

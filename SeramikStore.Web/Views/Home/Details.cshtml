@@ -68,8 +68,12 @@
                 <!-- STOK DURUMU -->
                 @{
                     var inStock = Model.StockAmount > 0;
-                    var canOrder = inStock || Model.CanMakeToOrder;
-                    var maxQty = inStock ? Model.StockAmount : Model.MaxMadeToOrderQty;
+                    var canMto = Model.CanMakeToOrder;
+                    var canOrder = inStock || canMto;
+                    // Stokta olan ve üretilebilen üründe: stok + üretim sınırı (fazlası bölünerek eklenir)
+                    var maxQty = inStock && canMto ? Model.StockAmount + Model.MaxMadeToOrderQty
+                               : inStock ? Model.StockAmount
+                               : Model.MaxMadeToOrderQty;
                 }
                 <div class="mb-3">
                     @if (!inStock)
@@ -102,13 +106,17 @@
                         <span>@L["Siparişiniz {0} iş günü içinde kargoya verilir.", Model.InStockShipDays]</span>
                     </div>
                 }
-                else if (Model.CanMakeToOrder)
+                @if (canMto)
                 {
                     <div class="ship-note ship-note-mto mb-3">
                         <i class="bi bi-hammer"></i>
                         <div>
                             <div class="fw-semibold">@L["Bu ürünü sizin için yeniden üretebiliriz."]</div>
                             <div>@L["Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.", Model.MadeToOrderShipDays]</div>
+                            @if (inStock)
+                            {
+                                <div class="small text-muted mt-1">@L["Siparişinizde üretilecek ürün varsa, tüm ürünler üretim bitince birlikte kargoya verilir."]</div>
+                            }
                             <div class="small text-muted mt-1">
                                 @L["Tek seferde en fazla {0} adet üretim siparişi verebilirsiniz.", Model.MaxMadeToOrderQty]
                                 <a asp-controller="Quote" asp-action="Request" asp-route-productId="@Model.Id">@L["Daha fazlası için teklif isteyin"]</a>
@@ -122,7 +130,6 @@
                 {
                     <form asp-action="Cart" method="post" class="mt-3" id="addToCartForm">
                         <input type="hidden" asp-for="Id" />
-                        <input type="hidden" name="MadeToOrder" value="@(inStock ? "false" : "true")" />
                         <div class="mb-3">
                             <label class="form-label">@L["Adet"]</label>
                             <div class="d-flex align-items-center gap-2">
@@ -135,7 +142,8 @@
                                        value="1"
                                        class="form-control text-center"
                                        style="width:80px"
-                                       onchange="validateQty()" />
+                                       onchange="validateQty()"
+                                       oninput="updateOrderButtons()" />
                                 <button type="button" class="btn btn-outline-secondary" onclick="changeQty(1)">+</button>
                                 <span class="text-muted small">@L["Max"] @maxQty @L["adetmiktar"]</span>
                             </div>
@@ -143,24 +151,41 @@
                             <div id="stockWarning" class="text-danger small mt-1 d-none">
                                 <i class="bi bi-exclamation-circle"></i>
                                 @L["Maksimum"] <strong>@maxQty</strong> @L["adet ekleyebilirsiniz."]
-                                @if (!inStock)
+                                @if (canMto)
                                 {
                                     <a asp-controller="Quote" asp-action="Request" asp-route-productId="@Model.Id" id="quoteLink">@L["Daha fazlası için teklif isteyin"]</a>
                                 }
                             </div>
                         </div>
-                        @if (inStock)
+
+                        @if (inStock && canMto)
                         {
-                            <button type="submit" class="btn btn-primary" id="addToCartBtn">
-                                <i class="bi bi-cart-plus"></i> @L["Sepete Ekle"]
-                            </button>
+                            @* Stoktan fazlası istenince: stoktakini al, kalanını üret *@
+                            <div id="splitBox" class="ship-note ship-note-mto mb-3 d-none">
+                                <i class="bi bi-boxes"></i>
+                                <div>
+                                    <div id="splitText" data-template="@L["Stokta {0} adet var. Stoktaki {0} adedi alıp kalan {1} adedi sizin için üretebiliriz.", "{s}", "{r}"]"></div>
+                                    <button type="submit" name="SplitOrder" value="true" class="btn btn-success btn-sm mt-2" id="splitBtn">
+                                        <i class="bi bi-hammer"></i> @L["Stoktakini al, kalanını üret"]
+                                    </button>
+                                </div>
+                            </div>
                         }
-                        else
-                        {
-                            <button type="submit" class="btn btn-success" id="addToCartBtn">
-                                <i class="bi bi-hammer"></i> @L["Benim için Üret"]
-                            </button>
-                        }
+
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (inStock)
+                            {
+                                <button type="submit" class="btn btn-primary" id="addToCartBtn">
+                                    <i class="bi bi-cart-plus"></i> @L["Sepete Ekle"]
+                                </button>
+                            }
+                            @if (canMto)
+                            {
+                                <button type="submit" name="MadeToOrder" value="true" class="btn @(inStock ? "btn-outline-success" : "btn-success")" id="madeToOrderBtn">
+                                    <i class="bi bi-hammer"></i> @L["Benim için Üret"]
+                                </button>
+                            }
+                        </div>
                     </form>
                 }
                 else
@@ -223,7 +248,9 @@
 <!-- JS -->
 <script>
     const images   = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ImagePaths ?? new List<string>()));
-    const maxStock = @(Model.StockAmount > 0 ? Model.StockAmount : Model.MaxMadeToOrderQty);
+    const stockQty  = @Math.Max(0, Model.StockAmount);
+    const mtoMax    = @(Model.CanMakeToOrder ? Model.MaxMadeToOrderQty : 0);
+    const maxStock  = stockQty > 0 && mtoMax > 0 ? stockQty + mtoMax : (stockQty > 0 ? stockQty : mtoMax);
     let currentIndex = 0;
 
     // --- Galeri ---
@@ -297,6 +324,7 @@
         if (requested > maxStock) {
             input.value = maxStock;
             showLimitWarning(requested);
+            updateOrderButtons();
             return;
         }
         input.value = Math.max(1, requested);
@@ -315,6 +343,29 @@
             showLimitWarning(val);
         } else {
             warning.classList.add("d-none");
+        }
+        updateOrderButtons();
+    }
+
+    // Stoktan fazlası seçilince "Sepete Ekle" kapanır, "stoktakini al, kalanını üret" seçeneği açılır
+    function updateOrderButtons() {
+        const qty      = parseInt(document.getElementById("quantityInput")?.value) || 1;
+        const stockBtn = document.getElementById("addToCartBtn");
+        const mtoBtn   = document.getElementById("madeToOrderBtn");
+        const splitBox = document.getElementById("splitBox");
+
+        if (stockBtn) stockBtn.disabled = qty > stockQty;
+        if (mtoBtn)   mtoBtn.disabled   = qty > mtoMax;
+
+        if (splitBox) {
+            const showSplit = qty > stockQty;
+            splitBox.classList.toggle("d-none", !showSplit);
+            if (showSplit) {
+                const text = document.getElementById("splitText");
+                text.textContent = text.dataset.template
+                    .replaceAll("{s}", stockQty)
+                    .replaceAll("{r}", qty - stockQty);
+            }
         }
     }
 

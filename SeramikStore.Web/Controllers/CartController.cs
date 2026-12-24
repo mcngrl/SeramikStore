@@ -10,7 +10,9 @@
 #nullable enable
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using SeramikStore.Contracts.Cart;
+using SeramikStore.Web.Localization;
 using SeramikStore.Entities;
 using SeramikStore.Services;
 using SeramikStore.Services.DTOs;
@@ -27,17 +29,20 @@ namespace SeramikStore.Web.Controllers
         private readonly ICartService _cartService;
         private readonly IProductService _productService;
         private readonly IFulfillmentSettingService _fulfillmentSettingService;
+        private readonly IStringLocalizer<AccountResource> _localizer;
 
         public CartController(
             IUserAddressService userAddressService,
             ICartService cartService,
             IProductService productService,
-            IFulfillmentSettingService fulfillmentSettingService)
+            IFulfillmentSettingService fulfillmentSettingService,
+            IStringLocalizer<AccountResource> localizer)
         {
             _userAddressService = userAddressService;
             _cartService = cartService;
             _productService = productService;
             _fulfillmentSettingService = fulfillmentSettingService;
+            _localizer = localizer;
         }
         private CartResultDto GetCurrentCart()
         {
@@ -193,6 +198,45 @@ namespace SeramikStore.Web.Controllers
 
 
             _cartService.IncreaseQuantity(id);
+            return RedirectToAction("Summary");
+        }
+
+        /// <summary>
+        /// Stok satırı stok sınırına ulaştığında: aynı üründen 1 adet de "Benim için Üret" olarak ekler
+        /// (sepette üretim satırı varsa onun adedi artar).
+        /// </summary>
+        public IActionResult AddMadeToOrder(int id)
+        {
+            var cart = _cartService.CartGetById(id);
+            if (cart == null)
+                return RedirectToAction("Summary");
+
+            var userId = HttpContext.Session.GetInt32("session_UserId");
+            var cartToken = Request.Cookies["cart_id"];
+
+            if (userId.HasValue ? cart.UserId != userId.Value : cart.cart_id_token != cartToken)
+                return Unauthorized();
+
+            var product = _productService.ProductGetById(cart.ProductId);
+            var result = _cartService.AddToCart(product, 1, madeToOrder: true, userId, cartToken);
+
+            switch (result.Status)
+            {
+                case AddToCartStatus.AddedMadeToOrder:
+                    var days = _fulfillmentSettingService.Get().MadeToOrderShipDays;
+                    TempData["Info"] = _localizer["1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir.", days].Value;
+                    break;
+
+                case AddToCartStatus.MadeToOrderLimitExceeded:
+                    TempData["Info"] = _localizer["Bu üründen en fazla {0} adet üretim siparişi verebilirsiniz. Daha fazlası için teklif isteyin.", result.Limit].Value;
+                    return RedirectToAction("Request", "Quote",
+                        new { productId = cart.ProductId, quantity = result.AlreadyInCart + 1 });
+
+                case AddToCartStatus.MadeToOrderNotAvailable:
+                    TempData["Error"] = "MadeToOrderNotAvailable";
+                    break;
+            }
+
             return RedirectToAction("Summary");
         }
 

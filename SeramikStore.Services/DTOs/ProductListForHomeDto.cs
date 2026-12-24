@@ -23,7 +23,8 @@ namespace SeramikStore.Services.DTOs
         public int MaxMadeToOrderQty { get; set; }
 
         // Stok yok ama yeniden üretilebilir: "Benim için Üret" ile sipariş verilebilir
-        public bool CanMakeToOrder => StockAmount <= 0 && IsReproducible && MaxMadeToOrderQty > 0;
+        // Made-to-order is offered whenever the product is reproducible, even while it is in stock
+        public bool CanMakeToOrder => IsReproducible && MaxMadeToOrderQty > 0;
         public string MainImagePath { get; set; }
 
         public string MainImageThumbPath

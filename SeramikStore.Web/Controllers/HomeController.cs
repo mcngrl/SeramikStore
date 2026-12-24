@@ -195,7 +195,9 @@ namespace SeramikStore.Web.Controllers
                 var product = _productservices.ProductGetById(vm.Id);
                 var userId = HttpContext.Session.GetInt32("session_UserId");
 
-                var result = _cartservices.AddToCart(product, vm.Quantity, vm.MadeToOrder, userId, GetOrCreateCartId());
+                var result = vm.SplitOrder
+                    ? _cartservices.AddToCartSplit(product, vm.Quantity, userId, GetOrCreateCartId())
+                    : _cartservices.AddToCart(product, vm.Quantity, vm.MadeToOrder, userId, GetOrCreateCartId());
 
                 switch (result.Status)
                 {
@@ -218,7 +220,7 @@ namespace SeramikStore.Web.Controllers
                         // Ürün başına üretim üst sınırı aşıldı: teklif isteğine yönlendir
                         TempData["Info"] = _localizer["Bu üründen en fazla {0} adet üretim siparişi verebilirsiniz. Daha fazlası için teklif isteyin.", result.Limit].Value;
                         return RedirectToAction("Request", "Quote",
-                            new { productId = vm.Id, quantity = result.AlreadyInCart + vm.Quantity });
+                            new { productId = vm.Id, quantity = result.AlreadyInCart + (result.MadeToOrderQuantity > 0 ? result.MadeToOrderQuantity : vm.Quantity) });
                 }
 
                 if (result.Status == AddToCartStatus.AddedMadeToOrder)
@@ -226,12 +228,17 @@ namespace SeramikStore.Web.Controllers
                     var days = _fulfillmentSettingService.Get().MadeToOrderShipDays;
                     TempData["Info"] = _localizer["Bu ürün sizin için üretilecek. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.", days].Value;
                 }
+                else if (result.Status == AddToCartStatus.AddedSplit)
+                {
+                    var days = _fulfillmentSettingService.Get().MadeToOrderShipDays;
+                    TempData["Info"] = _localizer["{0} adet stoktan, {1} adet sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {2} iş günü içinde birlikte kargoya verilir.", result.StockQuantity, result.MadeToOrderQuantity, days].Value;
+                }
 
                 try
                 {
                     var userName = HttpContext.Session.GetString("session_UserFullName");
                     var displayName = string.IsNullOrEmpty(userName) ? "Misafir" : userName;
-                    var title = result.Status == AddToCartStatus.AddedMadeToOrder ? "🛠️ Benim için Üret" : "🧺 Sepete Eklendi";
+                    var title = result.Status is AddToCartStatus.AddedMadeToOrder or AddToCartStatus.AddedSplit ?"🛠️ Benim için Üret" : "🧺 Sepete Eklendi";
                     await _notificationService.SendToAdmin(
                         title,
                         $"{displayName} sepetine {product!.ProductName} ekledi."

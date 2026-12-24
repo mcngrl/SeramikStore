@@ -765,4 +765,13 @@
   <data name="Teklif isteğiniz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin." xml:space="preserve">
     <value>Teklif isteğiniz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin.</value>
   </data>
+  <data name="{0} adet stoktan, {1} adet sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {2} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
+    <value>{0} adet stoktan, {1} adet sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {2} iş günü içinde birlikte kargoya verilir.</value>
+  </data>
+  <data name="Sipariş üzerine de üretilir" xml:space="preserve">
+    <value>Sipariş üzerine de üretilir</value>
+  </data>
+  <data name="1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
+    <value>1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir.</value>
+  </data>
 </root>

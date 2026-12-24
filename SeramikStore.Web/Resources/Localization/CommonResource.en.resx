@@ -252,4 +252,13 @@
   <data name="Benim için Üret" xml:space="preserve">
     <value>Make it for me</value>
   </data>
+  <data name="Siparişinizde üretilecek ürün varsa, tüm ürünler üretim bitince birlikte kargoya verilir." xml:space="preserve">
+    <value>If your order includes made-to-order items, everything ships together once production is finished.</value>
+  </data>
+  <data name="Stokta {0} adet var. Stoktaki {0} adedi alıp kalan {1} adedi sizin için üretebiliriz." xml:space="preserve">
+    <value>There are {0} in stock. You can take the {0} in stock and we will make the remaining {1} for you.</value>
+  </data>
+  <data name="Stoktakini al, kalanını üret" xml:space="preserve">
+    <value>Take the stock, make the rest</value>
+  </data>
 </root>

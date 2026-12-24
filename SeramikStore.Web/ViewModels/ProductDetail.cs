@@ -18,8 +18,11 @@ namespace SeramikStore.Web.ViewModels
         public int StockAmount { get; set; }
         public bool AvailableForSale { get; set; }  // Available for sale (bit)
 
-        // "Benim için Üret": stok bittiyse ve ürün yeniden üretilebilirse
+        // "Benim için Üret": ürün yeniden üretilebilirse (stokta olsa da olmasa da)
         public bool MadeToOrder { get; set; }
+
+        // Stoktakini al, kalanını üret
+        public bool SplitOrder { get; set; }
         public bool CanMakeToOrder { get; set; }
         public int MaxMadeToOrderQty { get; set; }
 

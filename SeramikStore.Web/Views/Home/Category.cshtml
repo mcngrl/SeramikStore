@@ -66,6 +66,10 @@
                                                 @L["Stokta: {0} adet", item.StockAmount]
                                             </span>
                                         }
+                                        @if (item.StockAmount > 0 && item.CanMakeToOrder)
+                                        {
+                                            <span class="stock-badge stock-mto">@L["Sipariş üzerine de üretilir"]</span>
+                                        }
                                     </div>
                                 </div>
                             </a>

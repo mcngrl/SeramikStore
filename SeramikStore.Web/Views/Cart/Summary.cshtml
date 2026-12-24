@@ -63,6 +63,18 @@
                         {
                             <span class="badge bg-success" style="font-size:0.65rem;"> @L["Stokta"] @item.StockAmount @L["adet"]</span>
                         }
+
+                        @* Stok satırı stok sınırında ve ürün üretilebilir: bölme seçeneği *@
+                        @if (!item.IsMadeToOrder && item.StockAmount > 0 && item.Quantity >= item.StockAmount
+                             && item.IsReproducible && item.MaxMadeToOrderQty > 0
+                             && !Model.Items.Any(x => x.ProductId == item.ProductId && x.IsMadeToOrder))
+                        {
+                            <div class="small mt-1">
+                                <a asp-action="AddMadeToOrder" asp-route-id="@item.Id" class="text-success text-decoration-none">
+                                    <i class="bi bi-hammer me-1"></i>@L["Daha fazla mı istiyorsunuz? 1 adet de sizin için üretelim"]
+                                </a>
+                            </div>
+                        }
                     </div>
  
 
@@ -77,6 +89,12 @@
                                 <a asp-controller="Quote" asp-action="Request"
                                    asp-route-productId="@item.ProductId" asp-route-quantity="@(item.Quantity + 1)"
                                    class="btn btn-light btn-sm px-2" title="@L["Daha fazlası için teklif isteyin"]">+</a>
+                            }
+                            else if (item.Quantity >= item.MaxQuantity && item.IsReproducible && item.MaxMadeToOrderQty > 0)
+                            {
+                                @* Stok bitti ama ürün üretilebilir: + ile 1 adet de üretim siparişi eklenir *@
+                                <a asp-action="AddMadeToOrder" asp-route-id="@item.Id"
+                                   class="btn btn-light btn-sm px-2" title="@L["Stokta başka yok. Eklediğiniz adet sizin için üretilir."]">+</a>
                             }
                             else if (item.Quantity >= item.MaxQuantity)
                             {

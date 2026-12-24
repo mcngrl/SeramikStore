@@ -930,4 +930,13 @@
   <data name="Günlük kullanıma ve mikrodalgaya uygun" xml:space="preserve">
     <value>За ежедневна употреба и микровълнова</value>
   </data>
+  <data name="{0} adet stoktan, {1} adet sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {2} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
+    <value>{0} бр. от наличността и {1} бр. за изработка специално за вас бяха добавени в количката. Цялата поръчка ще бъде изпратена заедно след завършване на изработката, в рамките на {2} работни дни.</value>
+  </data>
+  <data name="Sipariş üzerine de üretilir" xml:space="preserve">
+    <value>Изработва се и по поръчка</value>
+  </data>
+  <data name="1 adet daha sizin için üretilmek üzere sepete eklendi. Siparişinizin tamamı üretim bitince, {0} iş günü içinde birlikte kargoya verilir." xml:space="preserve">
+    <value>Още 1 бр. за изработка специално за вас беше добавен в количката. Цялата поръчка ще бъде изпратена заедно след завършване на изработката, в рамките на {0} работни дни.</value>
+  </data>
 </root>

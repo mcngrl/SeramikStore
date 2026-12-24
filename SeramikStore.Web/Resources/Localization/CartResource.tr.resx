@@ -372,4 +372,10 @@
   <data name="Sepetinizde sizin için üretilecek ürün var. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür." xml:space="preserve">
     <value>Sepetinizde sizin için üretilecek ürün var. Yeniden üretim siparişlerinde kargoya verilme süresi {0} iş günüdür.</value>
   </data>
+  <data name="Stokta başka yok. Eklediğiniz adet sizin için üretilir." xml:space="preserve">
+    <value>Stokta başka yok. Eklediğiniz adet sizin için üretilir.</value>
+  </data>
+  <data name="Daha fazla mı istiyorsunuz? 1 adet de sizin için üretelim" xml:space="preserve">
+    <value>Daha fazla mı istiyorsunuz? 1 adet de sizin için üretelim</value>
+  </data>
 </root>
