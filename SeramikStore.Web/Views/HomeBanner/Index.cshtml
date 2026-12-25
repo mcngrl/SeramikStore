@@ -1,0 +1,170 @@
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@model List<HomeBannerListItemViewModel>
+@{
+    ViewData["Title"] = L["Ana Sayfa Banner'ları"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-images"></i>
+                    @L["Ana Sayfa Banner'ları"]
+                </h6>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> @L["Yönetim Paneli"]
+                    </a>
+                    <a asp-action="Create" class="btn btn-sm btn-success">
+                        <i class="bi bi-plus-lg"></i> @L["Yeni Banner"]
+                    </a>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success py-2 small">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger py-2 small">@TempData["Error"]</div>
+            }
+
+            <p class="text-muted small mb-3">
+                @L["Ana sayfadaki kayan görseller bu sırayla gösterilir. Sadece yayında olanlar sitede görünür: aktif olmalı ve bugünün tarihi yayın aralığında olmalıdır. Değişiklikler kaydedildiği anda siteye yansır. Türkçe dışındaki bir dilde metin girilmemişse o dilde Türkçe metin gösterilir."]
+            </p>
+
+            <div class="table-responsive">
+                <table class="table align-middle small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>@L["Sıra"]</th>
+                            <th>@L["Görsel"]</th>
+                            <th>@L["Başlık"]</th>
+                            <th>@L["Yayın"]</th>
+                            <th>@L["Durum"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var b = Model[i];
+                            var (statusText, statusClass) = b.Status switch
+                            {
+                                HomeBannerStatus.Live => (L["Yayında"], "bg-success"),
+                                HomeBannerStatus.Scheduled => (L["Planlandı"], "bg-info text-dark"),
+                                HomeBannerStatus.Expired => (L["Süresi doldu"], "bg-warning text-dark"),
+                                _ => (L["Pasif"], "bg-secondary")
+                            };
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex flex-column gap-1">
+                                        <form asp-action="Move" method="post">
+                                            <input type="hidden" name="id" value="@b.Id" />
+                                            <input type="hidden" name="direction" value="-1" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary py-0"
+                                                    title="@L["Yukarı taşı"]" disabled="@(i == 0)">
+                                                <i class="bi bi-chevron-up"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-action="Move" method="post">
+                                            <input type="hidden" name="id" value="@b.Id" />
+                                            <input type="hidden" name="direction" value="1" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary py-0"
+                                                    title="@L["Aşağı taşı"]" disabled="@(i == Model.Count - 1)">
+                                                <i class="bi bi-chevron-down"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td>
+                                    <img src="@b.ImagePath" alt="" loading="lazy" class="banner-thumb rounded border" />
+                                    @if (b.HasMobileImage)
+                                    {
+                                        <div class="text-muted mt-1"><i class="bi bi-phone"></i> @L["Mobil resim var"]</div>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@b.Title</div>
+                                    @if (!string.IsNullOrEmpty(b.LinkUrl))
+                                    {
+                                        <div class="text-muted text-break"><i class="bi bi-link-45deg"></i> @b.LinkUrl</div>
+                                    }
+                                    <div class="mt-1">
+                                        <span class="badge bg-light text-dark border">TR</span>
+                                        @foreach (var c in b.TranslatedCultures)
+                                        {
+                                            <span class="badge bg-light text-dark border">@c.ToUpperInvariant()</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="text-muted text-nowrap">
+                                    @if (!b.StartDate.HasValue && !b.EndDate.HasValue)
+                                    {
+                                        <span>@L["Süresiz"]</span>
+                                    }
+                                    else
+                                    {
+                                        <div>@L["Başlangıç"]: @(b.StartDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</div>
+                                        <div>@L["Bitiş"]: @(b.EndDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")</div>
+                                    }
+                                </td>
+                                <td><span class="badge @statusClass">@statusText</span></td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                        <a asp-action="Edit" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i> @L["Düzenle"]
+                                        </a>
+                                        <form asp-action="ToggleActive" method="post">
+                                            <input type="hidden" name="id" value="@b.Id" />
+                                            <button type="submit" class="btn btn-sm @(b.IsActive ? "btn-outline-warning" : "btn-outline-success")">
+                                                @(b.IsActive ? L["Pasif yap"] : L["Aktif yap"])
+                                            </button>
+                                        </form>
+                                        <form asp-action="Delete" method="post" class="js-confirm-delete">
+                                            <input type="hidden" name="id" value="@b.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="@L["Sil"]">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-muted">
+                                    @L["Henüz banner yok. Ana sayfada kayan görsel alanı gösterilmez."]
+                                    <a asp-action="Create">@L["İlk banner'ı ekleyin."]</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const message = @Json.Serialize(L["Bu banner ve resimleri silinsin mi? Bu işlem geri alınamaz."].Value);
+            document.querySelectorAll('.js-confirm-delete').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    if (!confirm(message)) e.preventDefault();
+                });
+            });
+        })();
+    </script>
+}

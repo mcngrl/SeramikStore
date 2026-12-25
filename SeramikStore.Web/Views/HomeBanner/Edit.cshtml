@@ -1,0 +1,228 @@
+@using System.Globalization
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@model HomeBannerEditViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? L["Yeni Banner"] : L["Banner Düzenle"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    static string DateInputValue(DateTime? value) =>
+        value?.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture) ?? "";
+
+    static string LanguageName(string code)
+    {
+        try
+        {
+            var name = new CultureInfo(code).NativeName;
+            return name.Length > 0 ? char.ToUpper(name[0], new CultureInfo(code)) + name[1..] : code;
+        }
+        catch (CultureNotFoundException)
+        {
+            return code.ToUpperInvariant();
+        }
+    }
+}
+
+<div class="container mt-4 mb-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-image"></i>
+                    @(isNew ? L["Yeni Banner"] : L["Banner Düzenle"])
+                </h6>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> @L["Banner listesi"]
+                </a>
+            </div>
+
+            @if (ViewData["Error"] != null)
+            {
+                <div class="alert alert-danger py-2 small">@ViewData["Error"]</div>
+            }
+
+            <form asp-action="Save" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+
+                <!-- RESİMLER -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-7">
+                        <label asp-for="Image" class="form-label small fw-semibold">
+                            @L["Masaüstü resmi"] @if (isNew) { <span class="text-danger">*</span> }
+                        </label>
+                        <input asp-for="Image" type="file" accept="image/*" class="form-control form-control-sm js-image-input"
+                               data-preview="previewDesktop" required="@isNew" />
+                        <div class="form-text">
+                            @L["Geniş bir yatay resim seçin (önerilen 1920×600 piksel ya da daha büyük). Resim WebP'ye çevrilir ve kenarlardan kırpılarak gösterilir; önemli kısmı ortada tutun."]
+                        </div>
+                        <img id="previewDesktop" src="@Model.CurrentImagePath" alt=""
+                             class="banner-preview rounded border mt-2 @(string.IsNullOrEmpty(Model.CurrentImagePath) ? "d-none" : "")" />
+                    </div>
+
+                    <div class="col-md-5">
+                        <label asp-for="MobileImage" class="form-label small fw-semibold">
+                            @L["Mobil resmi"] <span class="text-muted fw-normal">(@L["isteğe bağlı"])</span>
+                        </label>
+                        <input asp-for="MobileImage" type="file" accept="image/*" class="form-control form-control-sm js-image-input"
+                               data-preview="previewMobile" />
+                        <div class="form-text">
+                            @L["Telefonlarda bu resim gösterilir (önerilen 800×600 piksel). Seçilmezse masaüstü resmi kullanılır."]
+                        </div>
+                        <img id="previewMobile" src="@Model.CurrentMobileImagePath" alt=""
+                             class="banner-preview-mobile rounded border mt-2 @(string.IsNullOrEmpty(Model.CurrentMobileImagePath) ? "d-none" : "")" />
+                        @if (!string.IsNullOrEmpty(Model.CurrentMobileImagePath))
+                        {
+                            <div class="form-check mt-2">
+                                <input asp-for="RemoveMobileImage" class="form-check-input" />
+                                <label asp-for="RemoveMobileImage" class="form-check-label small">@L["Mobil resmi kaldır"]</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- METİNLER -->
+                <h6 class="small fw-semibold mb-2">@L["Metinler"]</h6>
+                <p class="text-muted small mb-2">
+                    @L["Türkçe başlık zorunludur. Bir dilde boş bırakılan alanlar sitede Türkçe gösterilir."]
+                </p>
+
+                <ul class="nav nav-tabs" role="tablist">
+                    @for (int i = 0; i < Model.Translations.Count; i++)
+                    {
+                        var code = Model.Translations[i].CultureCode ?? "";
+                        var filled = !string.IsNullOrWhiteSpace(Model.Translations[i].Title);
+                        <li class="nav-item" role="presentation">
+                            <button type="button" class="nav-link @(i == 0 ? "active" : "")" role="tab"
+                                    data-bs-toggle="tab" data-bs-target="#lang-@code"
+                                    aria-controls="lang-@code" aria-selected="@(i == 0 ? "true" : "false")">
+                                <img src="/images/flags/@(code).svg" alt="" width="20" height="14" class="me-1 align-baseline" />
+                                @code.ToUpperInvariant()
+                                @if (filled)
+                                {
+                                    <i class="bi bi-check-circle-fill text-success ms-1"></i>
+                                }
+                            </button>
+                        </li>
+                    }
+                </ul>
+
+                <div class="tab-content border border-top-0 rounded-bottom p-3 mb-4">
+                    @for (int i = 0; i < Model.Translations.Count; i++)
+                    {
+                        var code = Model.Translations[i].CultureCode ?? "";
+                        var isDefault = i == 0;
+                        <div class="tab-pane fade @(isDefault ? "show active" : "")" id="lang-@code" role="tabpanel">
+                            <input type="hidden" asp-for="Translations[i].CultureCode" />
+
+                            <div class="small text-muted mb-2">@LanguageName(code)</div>
+
+                            <div class="mb-3">
+                                <label asp-for="Translations[i].Title" class="form-label small fw-semibold">
+                                    @L["Başlık"] @if (isDefault) { <span class="text-danger">*</span> }
+                                </label>
+                                <input asp-for="Translations[i].Title" class="form-control form-control-sm"
+                                       maxlength="@SeramikStore.Services.HomeBannerService.MaxTitleLength" required="@isDefault" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Translations[i].Description" class="form-label small fw-semibold">@L["Açıklama"]</label>
+                                <textarea asp-for="Translations[i].Description" rows="2" class="form-control form-control-sm"
+                                          maxlength="@SeramikStore.Services.HomeBannerService.MaxDescriptionLength"></textarea>
+                            </div>
+
+                            <div>
+                                <label asp-for="Translations[i].ButtonText" class="form-label small fw-semibold">@L["Buton metni"]</label>
+                                <input asp-for="Translations[i].ButtonText" class="form-control form-control-sm"
+                                       maxlength="@SeramikStore.Services.HomeBannerService.MaxButtonTextLength"
+                                       placeholder="@L["Örn. Keşfet"]" />
+                                @if (isDefault)
+                                {
+                                    <div class="form-text">@L["Link girilmişse resmin üzerinde bu metinle bir buton gösterilir."]</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- LİNK VE YAYIN -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label asp-for="LinkUrl" class="form-label small fw-semibold">
+                            @L["Link"] <span class="text-muted fw-normal">(@L["isteğe bağlı"])</span>
+                        </label>
+                        <input asp-for="LinkUrl" class="form-control form-control-sm"
+                               maxlength="@SeramikStore.Services.HomeBannerService.MaxLinkUrlLength"
+                               placeholder="/Home/Category/3" />
+                        <div class="form-text">
+                            @L["Banner'a tıklanınca gidilecek adres. Site içi sayfalar için / ile başlayın (örn. /Home/Category/3 ya da /Home/Details/12); başka bir site için https:// ile başlayın."]
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-md-4">
+                        <label asp-for="StartDate" class="form-label small fw-semibold">@L["Yayın başlangıcı"]</label>
+                        <input type="datetime-local" id="StartDate" name="StartDate" class="form-control form-control-sm"
+                               value="@DateInputValue(Model.StartDate)" />
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <label asp-for="EndDate" class="form-label small fw-semibold">@L["Yayın bitişi"]</label>
+                        <input type="datetime-local" id="EndDate" name="EndDate" class="form-control form-control-sm"
+                               value="@DateInputValue(Model.EndDate)" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check form-switch mb-1">
+                            <input asp-for="IsActive" class="form-check-input" role="switch" />
+                            <label asp-for="IsActive" class="form-check-label small">@L["Aktif"]</label>
+                        </div>
+                    </div>
+                    <div class="col-12 form-text mt-0">
+                        @L["Tarihleri boş bırakırsanız banner aktif olduğu sürece gösterilir."]
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-success">
+                        <i class="bi bi-check-lg"></i> @L["Kaydet"]
+                    </button>
+                    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Vazgeç"]</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            // Seçilen resmi kaydetmeden önce göster
+            document.querySelectorAll('.js-image-input').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    const preview = document.getElementById(input.dataset.preview);
+                    const file = input.files && input.files[0];
+                    if (!preview || !file) return;
+                    preview.src = URL.createObjectURL(file);
+                    preview.classList.remove('d-none');
+                });
+            });
+
+            // Bitiş, başlangıçtan önce seçilemesin
+            const start = document.getElementById('StartDate');
+            const end = document.getElementById('EndDate');
+            function syncMin() { end.min = start.value || ''; }
+            start.addEventListener('change', syncMin);
+            syncMin();
+
+            // Zorunlu Türkçe başlık başka sekmedeyken boş bırakılırsa o sekmeyi aç
+            document.querySelector('form').addEventListener('invalid', function (e) {
+                const pane = e.target.closest('.tab-pane');
+                if (pane && !pane.classList.contains('active')) {
+                    const tab = document.querySelector('[data-bs-target="#' + pane.id + '"]');
+                    if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+                }
+            }, true);
+        })();
+    </script>
+}

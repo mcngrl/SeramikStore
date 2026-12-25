@@ -215,7 +215,7 @@ namespace SeramikStore.Web.Infrastructure
         }
 
         // EXIF yön bilgisini düzelt
-        private static SKBitmap LoadOrientedBitmap(Stream stream)
+        internal static SKBitmap LoadOrientedBitmap(Stream stream)
         {
             using var memory = new MemoryStream();
             stream.CopyTo(memory);
@@ -330,7 +330,7 @@ namespace SeramikStore.Web.Infrastructure
         }
     
         // WebP dönüştürme ve kaydetme
-        private static void SaveWebp(
+        internal static void SaveWebp(
             SKBitmap source,
             string filePath,
             int targetWidth,

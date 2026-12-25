@@ -1,133 +1,102 @@
-﻿@using SeramikStore.Web.Localization
+﻿@using SeramikStore.Contracts.HomeBanner
+@using SeramikStore.Web.Localization
 @inject IStringLocalizer<AccountResource> L
+@model List<HomeBannerSlideDto>
+@{
+    static bool IsExternal(string? url) =>
+        url != null && (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                        || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
 
-<style>
-    .carousel-item img {
-        height: 500px;
-        object-fit: cover;
-    }
-
-    .carousel-caption-custom {
-        position: absolute;
-        top: 25%;
-        left: 10%;
-        right: auto;
-        bottom: auto;
-        max-width: 600px;
-        text-align: left;
-        color: white;
-        text-shadow: 0 1px 4px rgba(0,0,0,0.6); /* okunabilirlik için opsiyonel */
-    }
-
-        .carousel-caption-custom h1 {
-            font-size: 2rem;
-            font-weight: 700;
-        }
-
-        .carousel-caption-custom p {
-            font-size: 1rem;
-        }
-
-    @@media (max-width: 768px) {
-        .carousel-item img {
-            height: 260px;
-        }
-
-        .carousel-caption-custom {
-            top: 10%;
-            left: 5%;
-            max-width: 90%;
-        }
-
-            .carousel-caption-custom h1 {
-                font-size: 1rem;
-            }
-
-            .carousel-caption-custom p {
-                font-size: 0.75rem;
-                margin-bottom: 0;
-            }
-    }
-
-    @@media (max-width: 480px) {
-        .carousel-item img {
-            height: 200px;
-        }
-
-        .carousel-caption-custom h1 {
-            font-size: 0.85rem;
-        }
-
-        .carousel-caption-custom p {
-            display: none;
-        }
-    }
-
-    .carousel-control-prev:hover span,
-    .carousel-control-next:hover span {
-        background: rgba(255,255,255,0.65);
-    }
-</style>
-
-<div id="myCarousel" class="carousel slide mb-3" data-bs-ride="false">
-    <div class="carousel-inner rounded shadow-sm">
-        @{
-            var carouselItems = new[]
+    // Mobil resim varsa telefonlarda o gösterilir. İlk banner hemen, diğerleri tembel yüklenir
+    // (site.js sayfa yüklendikten sonra onları da indirir, geçişte boş görünmesin).
+    void SlideImage(HomeBannerSlideDto slide, bool isFirst)
+    {
+        <picture>
+            @if (!string.IsNullOrEmpty(slide.MobileImagePath))
             {
-                new { Image = "sunumluk",   Title = "El Yapımı Stoneware Ürünler",     Desc = "şimdi keşfedin, özel tasarımlar sizi bekliyor" },
-                new { Image = "sunumluk2",  Title = "Her Parça Bir Hikaye",            Desc = "El işçiliği ile üretilen benzersiz stoneware koleksiyonu" },
-                new { Image = "limonluk",  Title = "Her Damlasında El Emeği",          Desc = "El yapımı seramik limon sıkacağıyla doğallığı ve işlevselliği mutfağınıza taşıyın." },
-                new { Image = "zeytin",     Title = "Her Parça Eşsizdir",              Desc = "El yapımı olduğu için her ürün kendine özgü bir karakter taşır" },
-                new { Image = "denizati",   Title = "Sofranıza Değer Katın",           Desc = "Özgün tasarımlar ile fark yaratan sunumlar" },
-                new { Image = "kabuk2",     Title = "Doğadan İlham Alan Tasarımlar",   Desc = "Doğal dokular ve formlar ile tasarlanmış özel stoneware ürünler" },
-                new { Image = "kopekli",    Title = "El İşçiliğinin Zarafeti",         Desc = "Her biri ustalıkla elde şekillendirilen benzersiz parçalar" },
-                new { Image = "mavikuyruk", Title = "Minimal ve Şık",                  Desc = "Sade tasarım anlayışıyla modern sofralara uyum sağlar" },
-                new { Image = "salyangoz",  Title = "Dayanıklılık ve Estetik",         Desc = "Yüksek ısıda üretilen uzun ömürlü stoneware ürünler" },
-                new { Image = "yengec",     Title = "Günlük Kullanıma Uygun",          Desc = "Hem şık hem pratik ürünlerle her gün keyifli kullanım" },
-                };
-        }
-        @for (int i = 0; i < carouselItems.Length; i++)
-        {
-            var item = carouselItems[i];
-            <div class="carousel-item @(i == 0 ? "active" : "")">
-                <img src="/images/banner/@(item.Image).webp"
-                     class="d-block w-100" />
-                <div class="carousel-caption-custom">
-                    <h1>@L[item.Title]</h1>
-                    <p>@L[item.Desc]</p>
-                </div>
-            </div>
-        }
-    </div>
+                <source media="(max-width: 768px)" srcset="@slide.MobileImagePath" />
+            }
+            <img src="@slide.ImagePath" alt="@slide.Title" class="d-block w-100"
+                 loading="@(isFirst ? "eager" : "lazy")" fetchpriority="@(isFirst ? "high" : null)" />
+        </picture>
+    }
+}
 
-    <div class="carousel-indicators">
-        @for (int i = 0; i < carouselItems.Length; i++)
+@if (Model.Count > 0)
+{
+    var many = Model.Count > 1;
+
+    <div id="myCarousel" class="carousel slide home-carousel mb-3" data-bs-ride="false">
+        <div class="carousel-inner rounded shadow-sm">
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var item = Model[i];
+                var hasLink = !string.IsNullOrEmpty(item.LinkUrl);
+                var target = IsExternal(item.LinkUrl) ? "_blank" : null;
+                var rel = target != null ? "noopener" : null;
+
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    @if (hasLink)
+                    {
+                        <a href="@item.LinkUrl" target="@target" rel="@rel" class="d-block" aria-label="@item.Title">
+                            @{ SlideImage(item, i == 0); }
+                        </a>
+                    }
+                    else
+                    {
+                        SlideImage(item, i == 0);
+                    }
+
+                    @if (hasLink || !string.IsNullOrEmpty(item.Title) || !string.IsNullOrEmpty(item.Description))
+                    {
+                        <div class="carousel-caption-custom">
+                            @if (!string.IsNullOrEmpty(item.Title))
+                            {
+                                <h1>@item.Title</h1>
+                            }
+                            @if (!string.IsNullOrEmpty(item.Description))
+                            {
+                                <p>@item.Description</p>
+                            }
+                            @* Linkli banner'da her zaman görünür bir buton olsun; metin girilmemişse varsayılan metin *@
+                            @if (hasLink)
+                            {
+                                <a href="@item.LinkUrl" target="@target" rel="@rel" class="btn btn-light carousel-cta mt-2">
+                                    @(string.IsNullOrWhiteSpace(item.ButtonText) ? L["İncele"] : item.ButtonText)
+                                    <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (many)
         {
-            <button type="button"
-                    data-bs-target="#myCarousel"
-                    data-bs-slide-to="@i"
-                    class="@(i == 0 ? "active" : "")"
-                    aria-label="Slide @(i + 1)"
-                    @(i == 0 ? "aria-current=true" : "")>
+            <div class="carousel-indicators">
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    <button type="button"
+                            data-bs-target="#myCarousel"
+                            data-bs-slide-to="@i"
+                            class="@(i == 0 ? "active" : "")"
+                            aria-label="@L["Banner {0}", i + 1]"
+                            aria-current="@(i == 0 ? "true" : null)">
+                    </button>
+                }
+            </div>
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#myCarousel" data-bs-slide="prev"
+                    aria-label="@L["Önceki"]">
+                <span class="carousel-arrow"><i class="bi bi-chevron-left"></i></span>
+            </button>
+
+            <button class="carousel-control-next" type="button" data-bs-target="#myCarousel" data-bs-slide="next"
+                    aria-label="@L["Sonraki"]">
+                <span class="carousel-arrow"><i class="bi bi-chevron-right"></i></span>
             </button>
         }
     </div>
 
-    <!-- SOL OK -->
-    <button class="carousel-control-prev" type="button" data-bs-target="#myCarousel" data-bs-slide="prev">
-        <span style="background:rgba(255,255,255,0.45); border: 2px solid rgba(255,255,255,0.95); border-radius:50%; width:52px; height:52px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">
-            <svg width="22" height="22" fill="white" viewBox="0 0 16 16">
-                <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
-            </svg>
-        </span>
-    </button>
-
-    <!-- SAÐ OK -->
-    <button class="carousel-control-next" type="button" data-bs-target="#myCarousel" data-bs-slide="next">
-        <span style="background:rgba(255,255,255,0.45); border: 2px solid rgba(255,255,255,0.95); border-radius:50%; width:52px; height:52px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); transition: background 0.2s;">
-            <svg width="22" height="22" fill="white" viewBox="0 0 16 16">
-                <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
-            </svg>
-        </span>
-    </button>
-</div>
+}

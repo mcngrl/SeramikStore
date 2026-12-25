@@ -101,6 +101,8 @@ builder.Services.AddScoped<IOrderPaymentService, OrderPaymentService>();
 builder.Services.AddScoped<IShippingSettingService, ShippingSettingService>();
 builder.Services.AddScoped<IFulfillmentSettingService, FulfillmentSettingService>();
 builder.Services.AddScoped<IQuoteRequestService, QuoteRequestService>();
+builder.Services.AddScoped<IHomeBannerService, HomeBannerService>();
+builder.Services.AddScoped<SeramikStore.Web.Infrastructure.IBannerImageProcessor, SeramikStore.Web.Infrastructure.BannerImageProcessor>();
 
 
 builder.Services.Configure<EmailSettings>(
