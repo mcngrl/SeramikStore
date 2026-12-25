@@ -165,4 +165,13 @@
 <data name="Ürün Açıklaması" xml:space="preserve">
   <value>Product Description</value>
 </data>
+<data name="DisplayOrderNo" xml:space="preserve">
+  <value>Display Order</value>
+</data>
+<data name="DisplayOrderNoPlaceholder" xml:space="preserve">
+  <value>Leave empty to add at the end</value>
+</data>
+<data name="DisplayOrderNoHint" xml:space="preserve">
+  <value>Lower numbers are shown first in menus.</value>
+</data>
 </root>

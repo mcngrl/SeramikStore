@@ -29,6 +29,17 @@
                               class="text-danger small"></span>
                     </div>
 
+                    <!-- DISPLAY ORDER -->
+                    <div class="mb-3">
+                        <label asp-for="DisplayOrderNo" class="form-label fw-semibold">@L["DisplayOrderNo"]</label>
+                        <input asp-for="DisplayOrderNo"
+                               type="number" min="0" max="9999"
+                               class="form-control"
+                               placeholder="@L["DisplayOrderNoPlaceholder"]" />
+                        <span asp-validation-for="DisplayOrderNo"
+                              class="text-danger small"></span>
+                    </div>
+
                     <!-- BUTTONS -->
                     <div class="d-flex justify-content-end gap-2 mt-4">
                         <a asp-action="Index"

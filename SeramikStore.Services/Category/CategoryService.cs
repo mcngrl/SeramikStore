@@ -27,7 +27,8 @@ namespace SeramikStore.Services
                 {
                     Id = Convert.ToInt32(dr["Id"]),
                     Name = dr["Name"].ToString(),
-                    IsActive = Convert.ToBoolean(dr["IsActive"])
+                    IsActive = Convert.ToBoolean(dr["IsActive"]),
+                    DisplayOrderNo = Convert.ToInt32(dr["DisplayOrderNo"])
                 });
             }
 
@@ -54,7 +55,8 @@ namespace SeramikStore.Services
                 {
                     Id = Convert.ToInt32(dr["Id"]),
                     Name = dr["Name"].ToString(),
-                    IsActive = Convert.ToBoolean(dr["IsActive"])
+                    IsActive = Convert.ToBoolean(dr["IsActive"]),
+                    DisplayOrderNo = Convert.ToInt32(dr["DisplayOrderNo"])
                 };
             }
 
@@ -69,6 +71,7 @@ namespace SeramikStore.Services
 
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@Name", category.Name);
+            cmd.Parameters.AddWithValue("@DisplayOrderNo", category.DisplayOrderNo);
 
             con.Open();
             return Convert.ToInt32(cmd.ExecuteScalar());
@@ -83,6 +86,7 @@ namespace SeramikStore.Services
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@Id", category.Id);
             cmd.Parameters.AddWithValue("@Name", category.Name);
+            cmd.Parameters.AddWithValue("@DisplayOrderNo", category.DisplayOrderNo);
 
             con.Open();
             return Convert.ToInt32(cmd.ExecuteScalar());

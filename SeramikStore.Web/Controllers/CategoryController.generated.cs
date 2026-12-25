@@ -31,7 +31,8 @@ namespace SeramikStore.Web.Controllers
             {
                 Id = x.Id,
                 Name = x.Name,
-                IsActive = x.IsActive
+                IsActive = x.IsActive,
+                DisplayOrderNo = x.DisplayOrderNo
             }).ToList();
 
             return View(vm);
@@ -53,7 +54,8 @@ namespace SeramikStore.Web.Controllers
 
             _categoryService.Create(new CategoryCreateDto
             {
-                Name = vm.Name
+                Name = vm.Name,
+                DisplayOrderNo = vm.DisplayOrderNo
             });
 
             return RedirectToAction(nameof(Index));
@@ -70,7 +72,8 @@ namespace SeramikStore.Web.Controllers
             {
                 Id = item.Id,
                 Name = item.Name,
-                IsActive = item.IsActive
+                IsActive = item.IsActive,
+                DisplayOrderNo = item.DisplayOrderNo
             });
         }
 
@@ -86,7 +89,8 @@ namespace SeramikStore.Web.Controllers
             {
                 Id = vm.Id,
                 Name = vm.Name,
-                IsActive = vm.IsActive
+                IsActive = vm.IsActive,
+                DisplayOrderNo = vm.DisplayOrderNo
             });
 
             return RedirectToAction(nameof(Index));
@@ -103,7 +107,8 @@ namespace SeramikStore.Web.Controllers
             {
                 Id = dto.Id,
                 Name = dto.Name,
-                IsActive = dto.IsActive
+                IsActive = dto.IsActive,
+                DisplayOrderNo = dto.DisplayOrderNo
             };
 
             return View(vm);

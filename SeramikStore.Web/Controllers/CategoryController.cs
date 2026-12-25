@@ -20,7 +20,8 @@ namespace SeramikStore.Web.Controllers
             {
                 Id = dto.Id,
                 Name = dto.Name,
-                IsActive = dto.IsActive
+                IsActive = dto.IsActive,
+                DisplayOrderNo = dto.DisplayOrderNo
             };
 
             return View(vm);

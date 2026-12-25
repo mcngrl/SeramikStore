@@ -18,5 +18,9 @@ namespace SeramikStore.Web.ViewModels.Category
         [Display(Name = "Name")]
         public string Name { get; set; }
 
+        [Range(0, 9999)]
+        [Display(Name = "DisplayOrderNo")]
+        public int? DisplayOrderNo { get; set; }
+
     }
 }

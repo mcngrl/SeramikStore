@@ -32,6 +32,7 @@ namespace SeramikStore.Services
             using var cmd = new SqlCommand("sp_Category_Insert", conn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@Name", dto.Name);
+            cmd.Parameters.AddWithValue("@DisplayOrderNo", (object?)dto.DisplayOrderNo ?? DBNull.Value);
             conn.Open();
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
@@ -44,6 +45,7 @@ namespace SeramikStore.Services
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@Id", dto.Id);
             cmd.Parameters.AddWithValue("@Name", dto.Name);
+            cmd.Parameters.AddWithValue("@DisplayOrderNo", dto.DisplayOrderNo);
             conn.Open();
             cmd.ExecuteNonQuery();
         }
@@ -84,6 +86,7 @@ namespace SeramikStore.Services
                 Id = (int)rdr["Id"],
                 Name = (string)rdr["Name"],
                 IsActive = (bool)rdr["IsActive"],
+                DisplayOrderNo = Convert.ToInt32(rdr["DisplayOrderNo"]),
             };
         }
         
@@ -103,6 +106,7 @@ namespace SeramikStore.Services
                     Id = (int)rdr["Id"],
                     Name = (string)rdr["Name"],
                     IsActive = (bool)rdr["IsActive"],
+                    DisplayOrderNo = Convert.ToInt32(rdr["DisplayOrderNo"]),
                 });
             }
             return list;
@@ -126,6 +130,7 @@ namespace SeramikStore.Services
                     Id = (int)rdr["Id"],
                     Name = (string)rdr["Name"],
                     IsActive = (bool)rdr["IsActive"],
+                    DisplayOrderNo = Convert.ToInt32(rdr["DisplayOrderNo"]),
                 });
             }
         

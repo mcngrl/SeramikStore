@@ -24,6 +24,7 @@ Object Name: ViewWriter
 <table class="table table-bordered table-hover align-middle">
     <thead class="table-light">
         <tr>
+            <th class="text-center text-nowrap">@L["DisplayOrderNo"]</th>
             <th>@L["Name"]</th>
             <th style="width:200px"></th>
         </tr>
@@ -32,6 +33,7 @@ Object Name: ViewWriter
     @foreach (var item in Model)
     {
         <tr class="clickable-row" data-edit-url="@Url.Action("Edit", "Category", new { id = item.Id })">
+            <td class="text-center">@item.DisplayOrderNo</td>
             <td>@item.Name</td>
             <td class="text-nowrap action-cell">
                 <a class="btn btn-sm btn-outline-warning rounded-pill px-3 me-1"

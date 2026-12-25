@@ -24,5 +24,8 @@ namespace SeramikStore.Web.ViewModels.Category
         [Display(Name = "IsActive")]
         public bool IsActive { get; set; }
 
+        [Display(Name = "DisplayOrderNo")]
+        public int DisplayOrderNo { get; set; }
+
     }
 }
