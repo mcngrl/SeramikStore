@@ -193,26 +193,44 @@ public class ProductService : IProductService
         return Convert.ToInt32(cmd.ExecuteScalar());
     }
 
-    public void UpdateDisplayOrder(List<ProductOrderDto> list)
+    public List<ProductSortItemDto> ProductListForSort(int categoryId)
     {
-        try
+        List<ProductSortItemDto> list = new();
+
+        using SqlConnection con = new(_connectionString);
+        using SqlCommand cmd = new("sp_Product_ListForSort", con);
+
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@CategoryId", categoryId);
+        con.Open();
+
+        using SqlDataReader dr = cmd.ExecuteReader();
+        while (dr.Read())
         {
-            var json = JsonConvert.SerializeObject(list);
-
-            using SqlConnection con = new(_connectionString);
-            using SqlCommand cmd = new("sp_Product_UpdateDisplayOrder", con);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@JsonData", json);
-
-            con.Open();
-            cmd.ExecuteNonQuery();
-        }
-        catch (Exception e)
-        {
-
-            string msg = e.Message;
+            list.Add(new ProductSortItemDto
+            {
+                Id = Convert.ToInt32(dr["Id"]),
+                ProductCode = dr["ProductCode"].ToString() ?? "",
+                ProductName = dr["ProductName"].ToString() ?? "",
+                AvailableForSale = Convert.ToBoolean(dr["AvailableForSale"]),
+                MainImagePath = dr["MainImagePath"].ToString() ?? ""
+            });
         }
 
+        return list;
+    }
+
+    public void SaveSort(int categoryId, List<int> productIds)
+    {
+        using SqlConnection con = new(_connectionString);
+        using SqlCommand cmd = new("sp_Product_SaveSort", con);
+
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@CategoryId", categoryId);
+        cmd.Parameters.AddWithValue("@ProductIdsJson", JsonConvert.SerializeObject(productIds));
+
+        con.Open();
+        cmd.ExecuteNonQuery();
     }
 
     public void SaveProductCategories(int productId, List<int> categoryIds)

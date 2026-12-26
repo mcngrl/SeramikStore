@@ -24,9 +24,9 @@
                 <a asp-action="Create" class="btn btn-sm btn-primary">
                     <i class="bi bi-plus-lg me-1"></i> Yeni Ürün
                 </a>
-                <button id="btnSaveOrder" class="btn btn-sm btn-success">
-                    <i class="bi bi-save me-1"></i> Sıralamayı Kaydet
-                </button>
+                <a asp-action="Sort" class="btn btn-sm btn-success">
+                    <i class="bi bi-sort-numeric-down me-1"></i> Ürünleri Sırala
+                </a>
 
                 <a asp-controller="Admin" asp-action="Index" class="btn btn-sm btn-outline-secondary ms-auto">
                     <i class="bi bi-speedometer2 me-1"></i> Yönetim Paneli
@@ -92,7 +92,6 @@
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th></th>
                             <th>@Html.DisplayNameFor(model => model.Id)</th>
                             <th>@Html.DisplayNameFor(model => model.ProductCode)</th>
                             <th>@Html.DisplayNameFor(model => model.ProductName)</th>
@@ -105,7 +104,7 @@
                             <th></th>
                         </tr>
                     </thead>
-                    <tbody id="sortable-products">
+                    <tbody>
                         @foreach (var item in Model)
                         {
                             <tr data-id="@item.Id" id="product-row-@item.Id" class="js-product-item"
@@ -114,7 +113,6 @@
                                 data-stock="@StockState(item.StockAmount)"
                                 data-images="@(item.ImageCount > 0 ? 1 : 0)"
                                 data-repro="@(item.IsReproducible ? 1 : 0)">
-                                <td class="drag-handle text-muted">☰</td>
                                 <td class="small text-muted">@item.Id</td>
                                 <td class="small">@item.ProductCode</td>
                                 <td>@item.ProductName</td>
@@ -161,7 +159,7 @@
             </div>
 
             @* MOBİL KARTLAR *@
-            <div class="d-lg-none" id="sortable-products-mobile">
+            <div class="d-lg-none">
                 @foreach (var item in Model)
                 {
                     <div class="card mb-2 border js-product-item" data-id="@item.Id" id="product-card-@item.Id"
@@ -187,13 +185,8 @@
                                 </div>
 
                                 <div class="flex-grow-1 min-w-0">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div>
-                                            <p class="fw-semibold mb-0 small">@item.ProductName</p>
-                                            <p class="text-muted mb-1 small">@item.ProductCode</p>
-                                        </div>
-                                        <span class="drag-handle text-muted ms-2">☰</span>
-                                    </div>
+                                    <p class="fw-semibold mb-0 small">@item.ProductName</p>
+                                    <p class="text-muted mb-1 small">@item.ProductCode</p>
 
                                     <div class="d-flex flex-wrap gap-1 mb-2">
                                         <span class="badge bg-primary">@item.UnitPrice.ToString("N2", tr) @item.CurrencyCode</span>
@@ -228,8 +221,6 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="~/js/product-order.js"></script>
     <script src="~/js/product-list-filter.js" asp-append-version="true"
             data-highlight-id="@(highlightId?.ToString() ?? "")"></script>
 }

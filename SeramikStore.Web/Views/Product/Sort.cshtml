@@ -1,0 +1,143 @@
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model ProductSortViewModel
+@{
+    ViewData["Title"] = L["Ürün Sıralama"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var position = 0;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="mb-0"><i class="bi bi-sort-numeric-down me-1"></i> @L["Ürün Sıralama"]</h6>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> @L["Ürün Listesi"]
+                </a>
+            </div>
+
+            <form method="get" asp-action="Sort" class="mb-3">
+                <label for="sortCategory" class="form-label small text-muted mb-1">@L["Hangi listeyi sıralıyorsunuz?"]</label>
+                <select id="sortCategory" name="categoryId" asp-for="CategoryId" asp-items="Model.Categories"
+                        class="form-select" autocomplete="off">
+                    <option value="0">@L["Tüm Ürünler"]</option>
+                </select>
+                <div class="form-text">
+                    @(Model.CategoryId == 0
+                        ? L["Bu sıra ana sayfada ve Tüm Ürünler menüsünde kullanılır. Kategorilerin sırasını değiştirmez."]
+                        : L["Bu sıra yalnızca bu kategoride kullanılır. Diğer kategorileri ve Tüm Ürünler sırasını değiştirmez."])
+                </div>
+            </form>
+
+            @if (Model.Products.Count == 0)
+            {
+                <div class="alert alert-light border text-center small">@L["Bu kategoride ürün yok."]</div>
+            }
+            else
+            {
+                <p class="small text-muted mb-2">
+                    <i class="bi bi-hand-index-thumb"></i>
+                    @L["Ürünlere istediğiniz sırayla dokunun, sonra alttaki düğmelerle taşıyın. Dilerseniz basılı tutup sürükleyebilirsiniz."]
+                </p>
+
+                <ul class="sort-grid" id="sortGrid" role="listbox" aria-multiselectable="true" aria-label="@L["Ürün Sıralama"]">
+                    @foreach (var p in Model.Products)
+                    {
+                        position++;
+                        <li class="sort-card @(p.IsVisibleOnSite ? "" : "is-hidden-on-site")" data-id="@p.Id"
+                            role="option" aria-selected="false" tabindex="0" title="@p.ProductCode - @p.ProductName">
+                            @if (p.MainImageThumbPath != null)
+                            {
+                                <img src="@p.MainImageThumbPath" alt="" class="sort-card-img" draggable="false" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="sort-card-img"><i class="bi bi-image text-muted fs-3"></i></span>
+                            }
+                            <span class="sort-card-no">@position</span>
+                            <span class="sort-card-pick d-none"></span>
+                            <div class="sort-card-name">
+                                @if (!p.IsVisibleOnSite)
+                                {
+                                    <i class="bi bi-eye-slash text-danger" title="@L["Sitede görünmüyor"]"></i>
+                                }
+                                @p.ProductName
+                            </div>
+                        </li>
+                    }
+                </ul>
+
+                <div class="sort-bar mt-3" id="sortBar">
+                    <div id="sortActions" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1 small">
+                            <span><strong id="sortCount"></strong> @L["ürün seçildi"]</span>
+                            <form id="sortPositionForm" class="input-group input-group-sm sort-position">
+                                <input type="number" id="sortPosition" class="form-control" inputmode="numeric" min="1" max="@Model.Products.Count"
+                                       required placeholder="@L["Sıra no"]" aria-label="@L["Sıra no"]" autocomplete="off" />
+                                <button type="submit" class="btn btn-outline-primary">@L["Taşı"]</button>
+                            </form>
+                            <button type="button" id="btnSortClear" class="btn btn-sm btn-link text-decoration-none px-1">@L["Seçimi kaldır"]</button>
+                        </div>
+                        <div class="row g-1 mb-1">
+                            <div class="col-3">
+                                <button type="button" class="btn btn-sm btn-outline-primary w-100 px-1" data-sort-move="first">
+                                    <i class="bi bi-chevron-double-left"></i> @L["En başa"]
+                                </button>
+                            </div>
+                            <div class="col-3">
+                                <button type="button" class="btn btn-sm btn-outline-primary w-100 px-1" data-sort-move="prev">
+                                    <i class="bi bi-chevron-left"></i> @L["Öne"]
+                                </button>
+                            </div>
+                            <div class="col-3">
+                                <button type="button" class="btn btn-sm btn-outline-primary w-100 px-1" data-sort-move="next">
+                                    @L["Arkaya"] <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="col-3">
+                                <button type="button" class="btn btn-sm btn-outline-primary w-100 px-1" data-sort-move="last">
+                                    @L["En sona"] <i class="bi bi-chevron-double-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="sortStatus" class="small text-muted me-auto" role="status"></span>
+                        <button type="button" id="btnSortReset" class="btn btn-sm btn-outline-secondary" disabled>@L["Vazgeç"]</button>
+                        <button type="button" id="btnSortSave" class="btn btn-sm btn-success" disabled>
+                            <i class="bi bi-save me-1"></i> @L["Kaydet"]
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.Products.Count > 0)
+    {
+        <script>
+            window.productSortConfig = {
+                saveUrl: @Json.Serialize(Url.Action("SaveSort", "Product")),
+                token: @Json.Serialize(Antiforgery.GetAndStoreTokens(Context).RequestToken),
+                categoryId: @Model.CategoryId,
+                texts: {
+                    dirty: @Json.Serialize(L["Kaydedilmemiş değişiklik var"].Value),
+                    saving: @Json.Serialize(L["Kaydediliyor..."].Value),
+                    saved: @Json.Serialize(L["Sıralama kaydedildi"].Value),
+                    failed: @Json.Serialize(L["Kaydedilemedi. Lütfen tekrar deneyin."].Value),
+                    expired: @Json.Serialize(L["Oturumunuz sona ermiş. Başka sekmede giriş yapıp tekrar Kaydet'e basın."].Value),
+                    leave: @Json.Serialize(L["Kaydedilmemiş sıralama kaybolacak. Devam edilsin mi?"].Value)
+                }
+            };
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    }
+    <script src="~/js/product-sort.js" asp-append-version="true"></script>
+}

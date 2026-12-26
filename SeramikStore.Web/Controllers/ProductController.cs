@@ -45,6 +45,35 @@ public class ProductController : Controller
         return View(_productService.ProductListForAdmin());
     }
 
+    /// <summary>Ürün sıralama ekranı. categoryId = 0: "Tüm Ürünler" sırası.</summary>
+    [HttpGet]
+    public IActionResult Sort(int categoryId = 0)
+    {
+        var categories = _categoryService.List();
+        if (categoryId != 0 && categories.All(c => c.Id != categoryId))
+            return RedirectToAction(nameof(Sort), new { categoryId = 0 });
+
+        return View(new ProductSortViewModel
+        {
+            CategoryId = categoryId,
+            Categories = categories
+                .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name })
+                .ToList(),
+            Products = _productService.ProductListForSort(categoryId)
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult SaveSort([FromBody] ProductSortSaveViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        _productService.SaveSort(model.CategoryId, model.ProductIds);
+        return Json(new { success = true });
+    }
+
     [HttpPost]
     [RoleAuthorize("Admin")]
     public IActionResult SaveFcmToken([FromBody] FcmTokenDto dto)
