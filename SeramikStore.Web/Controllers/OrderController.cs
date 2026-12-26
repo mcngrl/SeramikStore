@@ -76,7 +76,7 @@ namespace SeramikStore.Web.Controllers
             var role = HttpContext.Session.GetString("session_RoleName");
 
             if (role != "Admin")
-                RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Home");
 
             {
                 var userId = HttpContext.Session.GetInt32("session_UserId");
@@ -315,12 +315,13 @@ namespace SeramikStore.Web.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult UpdateStatus(int orderId, int selectedStatus)
         {
 
             var userId = HttpContext.Session.GetInt32("session_UserId");
 
-            if (userId is null)
+            if (userId is null || HttpContext.Session.GetString("session_RoleName") != "Admin")
                 return RedirectToAction("Index", "Home");
 
             var rRes = _orderService.UpdateOrderStatus(orderId, selectedStatus, userId.Value);
@@ -338,6 +339,7 @@ namespace SeramikStore.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CancelMyOrder(int orderId)
         {
            
@@ -385,7 +387,7 @@ namespace SeramikStore.Web.Controllers
 
             var userId = HttpContext.Session.GetInt32("session_UserId");
 
-            if (userId is null)
+            if (userId is null || HttpContext.Session.GetString("session_RoleName") != "Admin")
                 return RedirectToAction("Index", "Home");
 
             _orderService.CancelLastStatus(new CancelLastStatusRequestDto

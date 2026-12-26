@@ -48,6 +48,7 @@ public class UserAddressController : Controller
 
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Create(UserAddressViewModel vm, string returnUrl)
     {
         if (!ModelState.IsValid)
@@ -185,6 +186,11 @@ public class UserAddressController : Controller
         var userId = HttpContext.Session.GetInt32("session_UserId");
         if (userId is null)
             return RedirectToAction("Index", "Home");
+
+        // Güvenlik: formdaki Id başka kullanıcının adresi olabilir
+        var existing = _service.GetById(vm.Id);
+        if (existing == null || existing.UserId != userId.Value)
+            return RedirectToAction("Index");
 
         _service.Update(new SeramikStore.Entities.UserAddress
         {

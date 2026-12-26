@@ -10,6 +10,8 @@
         public decimal GrandTotal { get; set; }
 
         public string CurrencyCode { get; set; }
+        /// <summary>"CreditCard" | "Transfer"; null = bilinmiyor (eski sipariş)</summary>
+        public string? PaymentMethod { get; set; }
         public int OrderStatusCode { get; set; }
         public string OrderStatus { get; set; }
 

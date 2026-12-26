@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SeramikStore.Services;
+using SeramikStore.Web.Filters;
 using SeramikStore.Contracts.Category;
 using SeramikStore.Web.ViewModels.Category;
 using System.Linq;
 
 namespace SeramikStore.Web.Controllers
 {
+    [RoleAuthorize("Admin")]
     public partial class CategoryController : Controller
     {
 

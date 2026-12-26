@@ -192,6 +192,7 @@ namespace SeramikStore.Services
                     CargoAmount = Convert.ToDecimal(reader["CargoAmount"]),
                     GrandTotal = Convert.ToDecimal(reader["GrandTotal"]),
                     CurrencyCode = reader["CurrencyCode"]?.ToString(),
+                    PaymentMethod = reader["PaymentMethod"] as string,
                     OrderStatusCode = Convert.ToInt32(reader["OrderStatusCode"]),
                     OrderStatus = reader["OrderStatus"]?.ToString(),
 

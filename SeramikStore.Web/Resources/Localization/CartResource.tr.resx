@@ -417,4 +417,10 @@
   <data name="Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?" xml:space="preserve">
     <value>Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?</value>
   </data>
+  <data name="Ödeme Yöntemi" xml:space="preserve">
+    <value>Ödeme Yöntemi</value>
+  </data>
+  <data name="Kredi Kartı" xml:space="preserve">
+    <value>Kredi Kartı</value>
+  </data>
 </root>

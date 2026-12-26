@@ -11,6 +11,9 @@ namespace SeramikStore.Services
     {
         bool IsOrderReturnable(int orderId, int userId);
 
+        /// <summary>Kalemlerin hepsi kullanıcının bu siparişine ait mi ve adetleri iade edilebilir sınırda mı?</summary>
+        bool CanReturnItems(int orderId, int userId, List<(int OrderDetailId, int Quantity)> items);
+
         void MarkCanceleableReturns(List<ReturnHeaderDto> list);
 
     }

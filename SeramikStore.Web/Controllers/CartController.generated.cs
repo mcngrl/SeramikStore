@@ -12,6 +12,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Linq;
 using SeramikStore.Services;
+using SeramikStore.Web.Filters;
 using SeramikStore.Contracts.Cart;
 using SeramikStore.Web.ViewModels.Cart;
 
@@ -20,6 +21,7 @@ namespace SeramikStore.Web.Controllers
     public partial class CartController : Controller
     {
 
+        [RoleAuthorize("Admin")]
         public IActionResult Index()
         {
             var list = _cartService.List();
@@ -40,6 +42,7 @@ namespace SeramikStore.Web.Controllers
             return View(vm);
         }
 
+        [RoleAuthorize("Admin")]
         public IActionResult Detail(int id)
         {
             var dto = _cartService.GetById(id);
@@ -63,6 +66,7 @@ namespace SeramikStore.Web.Controllers
             return View(vm);
         }
 
+        [RoleAuthorize("Admin")]
         public IActionResult Create()
         {
             return View(new CartCreateViewModel());
@@ -70,6 +74,7 @@ namespace SeramikStore.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RoleAuthorize("Admin")]
         public IActionResult Create(CartCreateViewModel vm)
         {
             if (!ModelState.IsValid)
@@ -95,6 +100,7 @@ namespace SeramikStore.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [RoleAuthorize("Admin")]
         public IActionResult Edit(int id)
         {
             var dto = _cartService.GetById(id);
@@ -118,6 +124,7 @@ namespace SeramikStore.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RoleAuthorize("Admin")]
         public IActionResult Edit(CartUpdateViewModel vm)
         {
             if (!ModelState.IsValid)
@@ -140,6 +147,7 @@ namespace SeramikStore.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [RoleAuthorize("Admin")]
         public IActionResult Delete(int id)
         {
             var dto = _cartService.GetById(id);
@@ -165,6 +173,7 @@ namespace SeramikStore.Web.Controllers
 
         [HttpPost, ActionName("DeleteConfirmed")]
         [ValidateAntiForgeryToken]
+        [RoleAuthorize("Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             _cartService.Delete(id);

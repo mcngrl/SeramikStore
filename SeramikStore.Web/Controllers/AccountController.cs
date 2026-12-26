@@ -19,6 +19,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Mail;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 public class AccountController : Controller
@@ -31,12 +32,14 @@ public class AccountController : Controller
     private readonly CompanyOptions _company;
 
     private readonly EmailSettings _settings;
+    private readonly EmailConfirmAttemptLimiter _confirmAttempts;
 
     public AccountController(IUserService userService, IEmailService emailService,
         IStringLocalizer<AccountResource> L, ICartService cartService,
         IStringLocalizer<EmailResource> emailL, IOptions<CompanyOptions> companyOptions,
-        IOptions<EmailSettings> settings)
+        IOptions<EmailSettings> settings, EmailConfirmAttemptLimiter confirmAttempts)
     {
+        _confirmAttempts = confirmAttempts;
         _userService = userService;
         _emailService = emailService;
         _L = L;
@@ -73,7 +76,7 @@ public class AccountController : Controller
         }
 
 
-        var ConfirmCode = new Random().Next(100000, 999999).ToString();
+        var ConfirmCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
         var user = new UserDto
         {
@@ -166,7 +169,7 @@ public class AccountController : Controller
 
         attemptCount++;
 
-        var ConfirmCode = new Random().Next(100000, 999999).ToString();
+        var ConfirmCode = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         var EmailConfirmCodeExpire = DateTime.UtcNow.AddMinutes(10);
 
 
@@ -243,16 +246,9 @@ public class AccountController : Controller
             return View("VerifyEmail", new VerifyEmailViewModel { Email = model.Email, Code = model.Code });
         }
 
-        if (user.EmailConfirmCode != model.Code)
+        if (GetConfirmCodeError(user, model.Code) is { } error)
         {
-            TempData["Error"] = _L["Geçersiz doğrulama linki"].Value;
-            return View("VerifyEmail", new VerifyEmailViewModel { Email = model.Email, Code = model.Code });
-        }
-
-
-        if (user.EmailConfirmCodeExpire < DateTime.UtcNow)
-        {
-            TempData["Error"] = _L["Doğrulama linkinin süresi dolmuş"].Value;
+            TempData["Error"] = error;
             return View("VerifyEmail", new VerifyEmailViewModel { Email = model.Email, Code = model.Code });
         }
 
@@ -266,6 +262,29 @@ public class AccountController : Controller
         return RedirectToAction("Profile", "Account");
     }
 
+
+    /// <summary>
+    /// Kod doğruysa null, değilse gösterilecek hata. Hatalı denemeler sayılır; sınır aşılınca yeni kod gerekir.
+    /// </summary>
+    private string? GetConfirmCodeError(UserDto user, string? code)
+    {
+        if (string.IsNullOrEmpty(user.EmailConfirmCode) || user.EmailConfirmCodeExpire is null)
+            return _L["Geçersiz doğrulama linki"].Value;
+
+        if (_confirmAttempts.IsBlocked(user.Id, user.EmailConfirmCode))
+            return _L["Çok fazla hatalı deneme yapıldı. Lütfen yeni kod isteyin."].Value;
+
+        if (user.EmailConfirmCode != code)
+        {
+            _confirmAttempts.RegisterFailure(user.Id, user.EmailConfirmCode);
+            return _L["Geçersiz doğrulama linki"].Value;
+        }
+
+        if (user.EmailConfirmCodeExpire < DateTime.UtcNow)
+            return _L["Doğrulama linkinin süresi dolmuş"].Value;
+
+        return null;
+    }
 
     [HttpGet]
     public IActionResult ConfirmEmail(string email, string ConfirmCode)
@@ -291,11 +310,8 @@ public class AccountController : Controller
         if (user.IsEmailConfirmed)
             return View("EmailConfirmResult", _L["Email zaten doğrulanmış"].Value);
 
-        if (user.EmailConfirmCode != ConfirmCode)
-            return View("EmailConfirmResult", _L["Geçersiz doğrulama linki"].Value);
-
-        if (user.EmailConfirmCodeExpire < DateTime.UtcNow)
-            return View("EmailConfirmResult", _L["Doğrulama linkinin süresi dolmuş"].Value);
+        if (GetConfirmCodeError(user, ConfirmCode) is { } error)
+            return View("EmailConfirmResult", error);
 
         _userService.ConfirmEmail(user.Id);
 

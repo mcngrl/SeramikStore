@@ -4,6 +4,7 @@ using SeramikStore.Contracts.Admin;
 using SeramikStore.Contracts.Order;
 using SeramikStore.Entities;
 using SeramikStore.Services;
+using SeramikStore.Web.Filters;
 using SeramikStore.Services.Email;
 using SeramikStore.Web.ViewModels;
 using System.Data;
@@ -11,6 +12,7 @@ using System.Globalization;
 
 namespace SeramikStore.Web.Controllers
 {
+    [RoleAuthorize("Admin")]
     public class AdminController : Controller
     {
 

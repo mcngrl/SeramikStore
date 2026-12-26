@@ -33,6 +33,23 @@ public class OrderReturnManager : IOrderReturnManager
     }
 
 
+    public bool CanReturnItems(int orderId, int userId, List<(int OrderDetailId, int Quantity)> items)
+    {
+        if (!IsOrderReturnable(orderId, userId))
+            return false;
+
+        var available = _returnService.GetOrderForNewReturn(orderId, userId).OrderItems
+            .ToDictionary(x => x.OrderDetailId, x => x.AvaliableQuatityForReturn);
+
+        // Aynı satır iki kez gönderilerek adet sınırı aşılamasın
+        if (items.Select(x => x.OrderDetailId).Distinct().Count() != items.Count)
+            return false;
+
+        return items.All(x => x.Quantity >= 0
+            && available.TryGetValue(x.OrderDetailId, out var max)
+            && x.Quantity <= max);
+    }
+
     public void MarkCanceleableReturns(List<ReturnHeaderDto> list)
     {
         bool hasFinalReturn = list.Any(x => x.IsFinalReturnForOrder);

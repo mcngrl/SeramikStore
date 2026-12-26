@@ -74,6 +74,21 @@ namespace SeramikStore.Web.Controllers
              return cartResult;
         }
 
+        /// <summary>
+        /// Sepet satırı bu ziyaretçinin mi? Giriş yapmamış ziyaretçi yalnızca kendi çerezindeki sepete erişir;
+        /// bir üyeye ait (ya da çerezi boş) satır ona ait sayılmaz.
+        /// </summary>
+        private bool IsOwnedByVisitor(int? cartUserId, string? cartToken)
+        {
+            var userId = HttpContext.Session.GetInt32("session_UserId");
+            if (userId.HasValue)
+                return cartUserId == userId.Value;
+
+            return cartUserId is null
+                && !string.IsNullOrEmpty(cartToken)
+                && cartToken == Request.Cookies["cart_id"];
+        }
+
         public IActionResult EmptyCart()
         {
             return View();
@@ -107,19 +122,8 @@ namespace SeramikStore.Web.Controllers
             if (cart == null)
                 return RedirectToAction("Summary");
 
-            var userId = HttpContext.Session.GetInt32("session_UserId");
-
-            if (userId.HasValue)
-            {
-                if (cart.UserId != userId.Value)
-                    return RedirectToAction("Summary");
-            }
-            else
-            {
-                var cartId = Request.Cookies["cart_id"];
-                if (cart.cart_id_token != cartId)
-                    return RedirectToAction("Summary");
-            }
+            if (!IsOwnedByVisitor(cart.UserId, cart.cart_id_token))
+                return RedirectToAction("Summary");
 
 
             return View(cart);
@@ -135,18 +139,8 @@ namespace SeramikStore.Web.Controllers
             if (dbCart == null)
                 return RedirectToAction("Summary");
 
-            var userId = HttpContext.Session.GetInt32("session_UserId");
-            if (userId.HasValue)
-            {
-                if (dbCart.UserId != userId.Value)
-                    return Unauthorized();
-            }
-            else
-            {
-                var cartId = Request.Cookies["cart_id"];
-                if (dbCart.cart_id_token != cartId)
-                    return Unauthorized();
-            }
+            if (!IsOwnedByVisitor(dbCart.UserId, dbCart.cart_id_token))
+                return Unauthorized();
 
             int result = _cartService.CartDeleteById(cart.Id);
             if (result > 0)
@@ -167,19 +161,8 @@ namespace SeramikStore.Web.Controllers
             if (cart == null)
                 return RedirectToAction("Summary");
 
-            var userId = HttpContext.Session.GetInt32("session_UserId");
-
-            if (userId.HasValue)
-            {
-                if (cart.UserId != userId.Value)
-                    return Unauthorized();
-            }
-            else
-            {
-                var cartId = Request.Cookies["cart_id"];
-                if (cart.cart_id_token != cartId)
-                    return Unauthorized();
-            }
+            if (!IsOwnedByVisitor(cart.UserId, cart.cart_id_token))
+                return Unauthorized();
 
 
             // Backend kontrolü: stok satırı stokla, üretim satırı ürünün üretim üst sınırıyla sınırlı
@@ -219,7 +202,7 @@ namespace SeramikStore.Web.Controllers
             var userId = HttpContext.Session.GetInt32("session_UserId");
             var cartToken = Request.Cookies["cart_id"];
 
-            if (userId.HasValue ? cart.UserId != userId.Value : cart.cart_id_token != cartToken)
+            if (!IsOwnedByVisitor(cart.UserId, cart.cart_id_token))
                 return Unauthorized();
 
             var product = _productService.ProductGetById(cart.ProductId);
@@ -254,19 +237,8 @@ namespace SeramikStore.Web.Controllers
             if (cart == null)
                 return RedirectToAction("Summary");
 
-            var userId = HttpContext.Session.GetInt32("session_UserId");
-
-            if (userId.HasValue)
-            {
-                if (cart.UserId != userId.Value)
-                    return Unauthorized();
-            }
-            else
-            {
-                var cartId = Request.Cookies["cart_id"];
-                if (cart.cart_id_token != cartId)
-                    return Unauthorized();
-            }
+            if (!IsOwnedByVisitor(cart.UserId, cart.cart_id_token))
+                return Unauthorized();
 
             if (cart.Quantity == 1)
             {

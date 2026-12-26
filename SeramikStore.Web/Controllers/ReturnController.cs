@@ -65,6 +65,7 @@ namespace SeramikStore.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CreateReturn(ReturnCreateViewModel model)
         {
             var userId = HttpContext.Session.GetInt32("session_UserId");
@@ -149,6 +150,15 @@ namespace SeramikStore.Web.Controllers
             {
                 model.Reasondesc = string.Empty;
             }
+
+            // Kalemler formdan geliyor: bu müşterinin bu siparişine ait ve iade edilebilir olmalı
+            if (!_orderReturnManager.CanReturnItems(model.OrderId, userId.Value,
+                    model.Items.Select(x => (x.OrderDetailId, x.ReturnQuantity)).ToList()))
+            {
+                TempData["Error"] = "Bu sipariş için iade edilebilecek ürün bulunmamaktadır.";
+                return RedirectToAction("OrderInfo", "Order", new { id = model.OrderId });
+            }
+
             ReturnCreateDto mo = new ReturnCreateDto
             {
                 OrderId = model.OrderId,
@@ -193,6 +203,7 @@ namespace SeramikStore.Web.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CancelMyReturn(int ReturnHeaderid, int OrderId)
         {
 

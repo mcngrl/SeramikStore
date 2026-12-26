@@ -417,4 +417,10 @@
   <data name="Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?" xml:space="preserve">
     <value>Ако вече сте направили банков превод за тази поръчка, моля, не плащайте с карта, защото ще платите два пъти. Искате ли да продължите с плащане с карта?</value>
   </data>
+  <data name="Ödeme Yöntemi" xml:space="preserve">
+    <value>Начин на плащане</value>
+  </data>
+  <data name="Kredi Kartı" xml:space="preserve">
+    <value>Кредитна карта</value>
+  </data>
 </root>

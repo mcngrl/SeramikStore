@@ -34,6 +34,7 @@
                             <th>@L["Müşteri"]</th>
                             <th>@L["E-Posta"]</th>
                             <th class="text-end">@L["Toplam Tutar"]</th>
+                            <th>@L["Ödeme Yöntemi"]</th>
                             <th>@L["Sipariş Durumu"]</th>
                             <th class="text-end">@L["Güncelle"]</th>
                         </tr>
@@ -49,6 +50,9 @@
                                 <td class="text-end fw-semibold">
                                     @item.GrandTotal.ToString("N2", culture)
                                     <small class="text-muted">@item.CurrencyCode</small>
+                                </td>
+                                <td>
+                                    <partial name="_PaymentMethodBadge" model='item.PaymentMethod ?? ""' />
                                 </td>
                                 <td>
                                     <span class="badge bg-secondary">@L[item.OrderStatus]</span>
@@ -87,6 +91,7 @@
                             </div>
                             <p class="mb-1 fw-semibold">@item.FirstName @item.LastName</p>
                             <p class="mb-1 small text-muted">@item.Email</p>
+                            <partial name="_PaymentMethodBadge" model='item.PaymentMethod ?? ""' />
                             <div class="d-flex justify-content-between align-items-center mt-2">
                                 <small class="text-muted">@item.OrderDate.ToString("dd.MM.yyyy HH:mm", culture)</small>
                                 <span class="fw-semibold">

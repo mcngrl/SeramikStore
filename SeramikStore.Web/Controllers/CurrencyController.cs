@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SeramikStore.Entities;
 using SeramikStore.Services;
+using SeramikStore.Web.Filters;
 
 namespace SeramikStore.Web.Controllers
 {
+    [RoleAuthorize("Admin")]
     public class CurrencyController : Controller
     {
         private readonly ICurrencyService _currencyService;

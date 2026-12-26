@@ -258,6 +258,12 @@
                             <strong>@L["Sipariş Tarihi"]:</strong>
                             @Model.OrderDate.ToString("dd.MM.yyyy HH:mm")
                         </div>
+
+                        <!-- Ödeme Yöntemi -->
+                        <div>
+                            <strong>@L["Ödeme Yöntemi"]:</strong>
+                            <partial name="_PaymentMethodBadge" model='Model.PaymentMethod ?? ""' />
+                        </div>
                     
                         <div class="d-flex justify-content align-items-center gap-1"> 
                         
