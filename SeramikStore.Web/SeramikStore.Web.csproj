@@ -85,6 +85,10 @@
   <Content Update="web.config">
     <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
   </Content>
+  <!-- Local development secrets: never publish to the server -->
+  <Content Update="appsettings.Development.local.json">
+    <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+  </Content>
 </ItemGroup>
 
 </Project>
