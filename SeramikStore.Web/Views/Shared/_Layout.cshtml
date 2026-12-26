@@ -41,7 +41,7 @@
 
     @if (TempData["Success"] != null)
     {
-        <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
             <div id="successToast" class="toast text-bg-success" role="alert">
                 <div class="toast-header text-bg-success">
                     <strong class="me-auto">@L["Başarılı"]</strong>
@@ -69,7 +69,7 @@
         var p2 = TempData["P2"];
         var p3 = TempData["P3"];
 
-        <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
             <div id="errorToast" class="toast text-bg-danger" role="alert">
                 <div class="toast-header text-bg-danger">
                     <strong class="me-auto">@L["Hata"]</strong>
@@ -92,7 +92,7 @@
     
     @if (TempData["Info"] != null)
     {
-        <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
             <div id="infoToast" class="toast text-bg-info" role="alert">
                 <div class="toast-header text-bg-info">
                     <strong class="me-auto">@L["Bilgi"]</strong>
@@ -115,7 +115,7 @@
 
     @if (TempData["Required"] != null)
     {
-        <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
             <div id="RequiredToast" class="toast text-bg-danger" role="alert">
                 <div class="toast-header text-bg-danger">
                     <strong class="me-auto">@L["Lütfen kontrol edin"]</strong>

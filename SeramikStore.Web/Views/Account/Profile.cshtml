@@ -1,8 +1,9 @@
 ﻿@using SeramikStore.Web.Localization
-@model SeramikStore.Web.ViewModels.ProfileViewModel
+@model ProfileInfoViewModel
 @inject IStringLocalizer<AccountResource> L
+@inject IStringLocalizer<CommonResource> C
 @{
-    ViewData["Title"] = "Profilim";
+    ViewData["Title"] = C["Kullanıcı Bilgilerim"];
     string currentLang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToUpper();
 }
 
@@ -22,7 +23,7 @@
         <div class="col-md-7">
             <div class="card shadow-sm">
                 <div class="card-body p-3">
-                    <h6 class="mb-2 fw-semibold profile-main-title">@L["Profilim"]</h6>
+                    <h6 class="mb-2 fw-semibold profile-main-title">@C["Kullanıcı Bilgilerim"]</h6>
 
                     @{
                         var isConfirmed = Context.Session.GetString("session_IsEmailConfirmed") == "True";
@@ -65,26 +66,27 @@
                         <div class="card-body py-2 px-3">
                             <form asp-action="Profile" method="post" id="profileForm">
                                 @Html.AntiForgeryToken()
-                                <input type="hidden" name="FormType" value="Profile" />
                                 <div class="row g-2">
                                     <div class="col-md-6">
-                                        <label asp-for="Profile.FirstName" class="form-label mb-0"></label>
-                                        <input asp-for="Profile.FirstName" class="form-control form-control-sm" />
-                                        <span asp-validation-for="Profile.FirstName" class="text-danger small"></span>
+                                        <label asp-for="FirstName" class="form-label mb-0"></label>
+                                        <input asp-for="FirstName" class="form-control form-control-sm" />
+                                        <span asp-validation-for="FirstName" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6">
-                                        <label asp-for="Profile.LastName" class="form-label mb-0"></label>
-                                        <input asp-for="Profile.LastName" class="form-control form-control-sm" />
-                                        <span asp-validation-for="Profile.LastName" class="text-danger small"></span>
+                                        <label asp-for="LastName" class="form-label mb-0"></label>
+                                        <input asp-for="LastName" class="form-control form-control-sm" />
+                                        <span asp-validation-for="LastName" class="text-danger small"></span>
                                     </div>
                                     <div class="col-md-6">
-                                        <label asp-for="Profile.Email" class="form-label mb-0"></label>
-                                        <input asp-for="Profile.Email" class="form-control form-control-sm" />
-                                        <input type="hidden" id="originalEmail" value="@Model.Profile.Email" />
+                                        <label asp-for="Email" class="form-label mb-0"></label>
+                                        <input asp-for="Email" class="form-control form-control-sm" />
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                        <input type="hidden" id="originalEmail" value="@Model.Email" />
                                     </div>
                                     <div class="col-md-6">
-                                        <label asp-for="Profile.PhoneNumber" class="form-label mb-0"></label>
-                                        <input asp-for="Profile.PhoneNumber" class="form-control form-control-sm" />
+                                        <label asp-for="PhoneNumber" class="form-label mb-0"></label>
+                                        <input asp-for="PhoneNumber" class="form-control form-control-sm" />
+                                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
                                     </div>
 
                                     <div class="col-md-10">
@@ -95,7 +97,7 @@
                                                     <option value="">@L["Gün"]</option>
                                                     @for (int d = 1; d <= 31; d++)
                                                     {
-                                                        if (Model.Profile.BirthDay == d)
+                                                        if (Model.BirthDay == d)
                                                         {
                                                             <option value="@d" selected>@d</option>
                                                         }
@@ -120,7 +122,7 @@
 
                                                     @for (int m = 1; m <= 12; m++)
                                                     {
-                                                        if (Model.Profile.BirthMonth == m)
+                                                        if (Model.BirthMonth == m)
                                                         {
                                                             <option value="@m" selected>@months[m - 1]</option>
                                                         }
@@ -137,7 +139,7 @@
                                                     <option value="">@L["Yıl"]</option>
                                                     @for (int y = DateTime.Now.Year; y >= 1924; y--)
                                                     {
-                                                        if (Model.Profile.BirthYear == y)
+                                                        if (Model.BirthYear == y)
                                                         {
                                                             <option value="@y" selected>@y</option>
                                                         }
@@ -150,15 +152,15 @@
                                             </div>
                                         </div>
 
-                                        <input type="hidden" asp-for="Profile.BirthDate" id="BirthDateHidden" />
-                                        <span asp-validation-for="Profile.BirthDate" class="text-danger"></span>
+                                        <input type="hidden" asp-for="BirthDate" id="BirthDateHidden" />
+                                        <span asp-validation-for="BirthDate" class="text-danger"></span>
                                     </div>
 
 
 
 @*                                     <div class="col-md-6">
-                                        <label asp-for="Profile.BirthDate" class="form-label mb-0"></label>
-                                        <input asp-for="Profile.BirthDate"
+                                        <label asp-for="BirthDate" class="form-label mb-0"></label>
+                                        <input asp-for="BirthDate"
                                                class="form-control"
                                                type="text"
                                                id="birthDatePicker"
@@ -169,71 +171,6 @@
                                     <div class="col-md-12 mt-1">
                                         <button type="submit" class="btn btn-outline-info">
                                             @L["Bilgileri Güncelle"]
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    @* ŞİFRE DEĞİŞTİR *@
-                    <div class="card mb-3">
-                        <div class="card-header py-2 px-3">
-                            <strong>@(Model.HasPassword ? L["Şifre Değiştir"] : L["Şifre Belirle"])</strong>
-                        </div>
-                        @if (!Model.HasPassword)
-                        {
-                            <div class="alert alert-info mb-0 py-1 px-3 small">
-                                <i class="bi bi-google me-1"></i>@L["Bu hesap Google ile açıldı. Dilerseniz e-posta ve şifreyle de giriş yapabilmek için bir şifre belirleyebilirsiniz."]
-                            </div>
-                        }
-                        @if (!ViewData.ModelState.IsValid)
-                        {
-                            <div class="alert alert-danger mb-0 py-1 px-3 small">
-                                @Html.ValidationSummary(false)
-                            </div>
-                        }
-                        <div class="card-body py-2 px-3">
-                            <form asp-action="Profile" method="post">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="FormType" value="Password" />
-                                <div class="row g-2">
-                                    @if (Model.HasPassword)
-                                    {
-                                    <div class="col-md-12">
-                                        <label asp-for="Password.CurrentPassword" class="form-label mb-0"></label>
-                                        <div class="input-group input-group-sm">
-                                            <input asp-for="Password.CurrentPassword" class="form-control form-control-sm" type="password" id="currentPasswordInput" />
-                                            <button class="btn btn-outline-secondary" type="button" tabindex="-1" id="toggleCurrentPassword">
-                                                <i class="bi bi-eye" id="toggleCurrentPasswordIcon"></i>
-                                            </button>
-                                        </div>
-                                        <span asp-validation-for="Password.CurrentPassword" class="text-danger small"></span>
-                                    </div>
-                                    }
-                                    <div class="col-md-6">
-                                        <label asp-for="Password.NewPassword" class="form-label mb-0"></label>
-                                        <div class="input-group input-group-sm">
-                                            <input asp-for="Password.NewPassword" class="form-control form-control-sm" type="password" id="newPasswordInput" />
-                                            <button class="btn btn-outline-secondary" type="button" tabindex="-1" id="toggleNewPassword">
-                                                <i class="bi bi-eye" id="toggleNewPasswordIcon"></i>
-                                            </button>
-                                        </div>
-                                        <span asp-validation-for="Password.NewPassword" class="text-danger small"></span>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label asp-for="Password.ConfirmNewPassword" class="form-label mb-0"></label>
-                                        <div class="input-group input-group-sm">
-                                            <input asp-for="Password.ConfirmNewPassword" class="form-control form-control-sm" type="password" id="confirmNewPasswordInput" />
-                                            <button class="btn btn-outline-secondary" type="button" tabindex="-1" id="toggleConfirmNewPassword">
-                                                <i class="bi bi-eye" id="toggleConfirmNewPasswordIcon"></i>
-                                            </button>
-                                        </div>
-                                        <span asp-validation-for="Password.ConfirmNewPassword" class="text-danger small"></span>
-                                    </div>
-                                    <div class="col-md-12 mt-1">
-                                        <button type="submit" class="btn btn-outline-info">
-                                            @(Model.HasPassword ? L["Şifre Değiştir"] : L["Şifre Belirle"])
                                         </button>
                                     </div>
                                 </div>
@@ -278,7 +215,7 @@
 
     form.addEventListener("submit", function (e) {
         if (allowSubmit) return;
-        const newEmail = document.querySelector("input[name='Profile.Email']").value;
+        const newEmail = document.querySelector("input[name='Email']").value;
         if (originalEmail !== newEmail) {
             e.preventDefault();
             const modal = new bootstrap.Modal(document.getElementById('emailConfirmModal'));
@@ -303,28 +240,6 @@
 </script>
 
 <script>
-    function setupHoldToView(buttonId, inputId, iconId) {
-        const btn   = document.getElementById(buttonId);
-        const input = document.getElementById(inputId);
-        const icon  = document.getElementById(iconId);
-        if (!btn || !input || !icon) return; // Şifresiz (Google) hesapta "mevcut şifre" alanı yok
-
-        function show() { input.type = "text";     icon.className = "bi bi-eye-slash"; }
-        function hide() { input.type = "password"; icon.className = "bi bi-eye"; }
-
-        btn.addEventListener("mousedown",  show);
-        btn.addEventListener("mouseup",    hide);
-        btn.addEventListener("mouseleave", hide);
-
-        btn.addEventListener("touchstart",  (e) => { e.preventDefault(); show(); });
-        btn.addEventListener("touchend",    hide);
-        btn.addEventListener("touchcancel", hide);
-    }
-
-    setupHoldToView("toggleCurrentPassword",     "currentPasswordInput",     "toggleCurrentPasswordIcon");
-    setupHoldToView("toggleNewPassword",          "newPasswordInput",         "toggleNewPasswordIcon");
-    setupHoldToView("toggleConfirmNewPassword",   "confirmNewPasswordInput",  "toggleConfirmNewPasswordIcon");
-
     function syncBirthDate() {
     const d = document.getElementById('BirthDay').value;
     const m = document.getElementById('BirthMonth').value;

@@ -303,164 +303,121 @@ public class AccountController : Controller
     }
 
 
-    [HttpGet]
-    public IActionResult Profile()
+    /// <summary>
+    /// Hesap sayfalarına (bilgiler, şifre) girilemiyorsa yönlendirme, girilebiliyorsa null.
+    /// </summary>
+    private IActionResult? RedirectIfNoAccount()
     {
-   
-
-        var userId = HttpContext.Session.GetInt32("session_UserId");
-
-        if (userId is null)
+        if (HttpContext.Session.GetInt32("session_UserId") is null)
             return RedirectToAction("Index", "Home");
 
         // Misafirin hesap sayfası yok (şifre belirleyip giriş yapabilir hale gelmesin)
         if (UserSession.IsGuest(HttpContext.Session))
             return RedirectToAction("OrderList", "Order");
 
-        var user = _userService.GetById(userId.Value);
+        return null;
+    }
 
-        var vm = new ProfileViewModel
+    private int CurrentUserId => HttpContext.Session.GetInt32("session_UserId")!.Value;
+
+    [HttpGet]
+    public IActionResult Profile()
+    {
+        if (RedirectIfNoAccount() is { } redirect)
+            return redirect;
+
+        var user = _userService.GetById(CurrentUserId);
+
+        return View(new ProfileInfoViewModel
         {
-            Profile = new ProfileInfoViewModel
-            {
-                Id = user.Id,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                Email = user.Email,
-                PhoneNumber = user.PhoneNumber,
-                BirthDate = user.BirthDate,
-                BirthDay = user.BirthDate?.Day,
-                BirthMonth = user.BirthDate?.Month,
-                BirthYear = user.BirthDate?.Year,
-
-            },
-            Password = new ChangePasswordViewModel(),
-            HasPassword = user.HasPassword,
-            IsGoogleLinked = user.IsGoogleLinked
-        };
-
-        return View(vm);
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email,
+            PhoneNumber = user.PhoneNumber,
+            BirthDate = user.BirthDate,
+            BirthDay = user.BirthDate?.Day,
+            BirthMonth = user.BirthDate?.Month,
+            BirthYear = user.BirthDate?.Year
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Profile(ProfileViewModel vm, string FormType)
+    public IActionResult Profile(ProfileInfoViewModel vm)
     {
-        var userId = HttpContext.Session.GetInt32("session_UserId");
+        if (RedirectIfNoAccount() is { } redirect)
+            return redirect;
 
-        if (userId is null)
-            return RedirectToAction("Index", "Home");
+        if (!ModelState.IsValid)
+            return View(vm);
 
-        if (UserSession.IsGuest(HttpContext.Session))
-            return RedirectToAction("OrderList", "Order");
-
-        var currentUser = _userService.GetById(userId.Value);
-        vm.HasPassword = currentUser.HasPassword;
-        vm.IsGoogleLinked = currentUser.IsGoogleLinked;
-
-        if (FormType == "Profile")
+        var userToUpdate = new UserDto
         {
-            ModelState.Remove("Password");
+            Id = CurrentUserId,
+            FirstName = vm.FirstName,
+            LastName = vm.LastName,
+            PhoneNumber = vm.PhoneNumber,
+            BirthDate = vm.BirthDate,
+            Email = vm.Email
+        };
 
-            if (!ModelState.IsValid)
-                return View(vm);
+        var result = _userService.Update(userToUpdate);
 
-            UserDto TheUser = new UserDto
-            {
-                Id = userId.Value,
-                FirstName = vm.Profile.FirstName,
-                LastName = vm.Profile.LastName,
-                PhoneNumber = vm.Profile.PhoneNumber,
-                BirthDate = vm.Profile.BirthDate,
-                Email = vm.Profile.Email
-            };
+        SetSessionVariables(_userService.GetById(CurrentUserId));
 
+        if (result.Result == 1 || result.Result == 2)
+            TempData["Success"] = result.Message.ToString();
+        else
+            TempData["Error"] = result.Message.ToString().FormatWith(userToUpdate.Email);
 
-            var result = _userService.Update(TheUser);
-
-            var user = _userService.GetById(userId.Value);
-
-            SetSessionVariables(user);
-
-            if (result.Result == 1 || result.Result == 2)
-            {
-                TempData["Success"] = result.Message.ToString();
-            }
-            else
-            {
-                TempData["Error"] = result.Message.ToString().FormatWith(TheUser.Email);
-            }
-
-            return RedirectToAction("Profile");
-
-        }
-
-        if (FormType == "Password")
-        {
-            ModelState.Remove("Profile");
-
-            // Google ile açılmış şifresiz hesap: mevcut şifre sorulmadan şifre belirlenir
-            if (!vm.HasPassword)
-            {
-                ModelState.Remove("Password.CurrentPassword");
-
-                if (!ModelState.IsValid)
-                {
-                    vm.Profile = ToProfileInfo(currentUser);
-                    return View(vm);
-                }
-
-                _userService.ResetPassword(userId.Value, vm.Password.NewPassword);
-                TempData["Success"] = _L["Şifreniz belirlendi. Artık e-posta ve şifrenizle de giriş yapabilirsiniz."].Value;
-                return RedirectToAction("Profile");
-            }
-
-            if (!ModelState.IsValid)
-                return View(vm);
-
-            bool result = _userService.ChangePassword(
-                userId.Value,
-                vm.Password.CurrentPassword,
-                vm.Password.NewPassword
-            );
-
-            if (!result)
-            {
-                ModelState.AddModelError(
-                    "Password.CurrentPassword",
-                    _L["Şu anki şifre hatalı"].Value    
-                );
-
-                var user = _userService.GetById(userId.Value);
-                vm.Profile = new ProfileInfoViewModel
-                {
-                    Id = user.Id,
-                    FirstName = user.FirstName,
-                    LastName = user.LastName,
-                    Email = user.Email,
-                    PhoneNumber = user.PhoneNumber,
-                    BirthDate = user.BirthDate
-                };
-
-                return View(vm);
-            }
-
-            TempData["Success"] = _L["Şifre başarıyla değiştirildi"].Value;
-            return RedirectToAction("Profile");
-        }
-
-        return View(vm);
+        return RedirectToAction(nameof(Profile));
     }
 
-    private static ProfileInfoViewModel ToProfileInfo(UserDto user) => new()
+    [HttpGet]
+    public IActionResult ChangePassword()
     {
-        Id = user.Id,
-        FirstName = user.FirstName,
-        LastName = user.LastName,
-        Email = user.Email,
-        PhoneNumber = user.PhoneNumber,
-        BirthDate = user.BirthDate
-    };
+        if (RedirectIfNoAccount() is { } redirect)
+            return redirect;
+
+        return View(new ChangePasswordViewModel
+        {
+            HasPassword = _userService.GetById(CurrentUserId).HasPassword
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ChangePassword(ChangePasswordViewModel vm)
+    {
+        if (RedirectIfNoAccount() is { } redirect)
+            return redirect;
+
+        vm.HasPassword = _userService.GetById(CurrentUserId).HasPassword;
+
+        // Google ile açılmış şifresiz hesap: mevcut şifre sorulmadan şifre belirlenir
+        if (!vm.HasPassword)
+            ModelState.Remove(nameof(vm.CurrentPassword));
+
+        if (!ModelState.IsValid)
+            return View(vm);
+
+        if (!vm.HasPassword)
+        {
+            _userService.ResetPassword(CurrentUserId, vm.NewPassword);
+            TempData["Success"] = _L["Şifreniz belirlendi. Artık e-posta ve şifrenizle de giriş yapabilirsiniz."].Value;
+            return RedirectToAction(nameof(ChangePassword));
+        }
+
+        if (!_userService.ChangePassword(CurrentUserId, vm.CurrentPassword, vm.NewPassword))
+        {
+            ModelState.AddModelError(nameof(vm.CurrentPassword), _L["Şu anki şifre hatalı"].Value);
+            return View(vm);
+        }
+
+        TempData["Success"] = _L["Şifre başarıyla değiştirildi"].Value;
+        return RedirectToAction(nameof(ChangePassword));
+    }
 
     private void SetSessionVariables(UserDto user)
     {

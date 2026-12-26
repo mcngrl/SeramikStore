@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.ComponentModel.DataAnnotations;
 
 public class ChangePasswordViewModel
 {
@@ -13,4 +14,9 @@ public class ChangePasswordViewModel
     [Compare("NewPassword")]
     [Display(Name = "Yeni Şifre (Tekrar)")]
     public string ConfirmNewPassword { get; set; }
+
+    // Google ile açılan hesapta şifre yoktur: "Şifre Değiştir" yerine "Şifre Belirle" gösterilir.
+    // Formdan alınmaz, sunucuda doldurulur.
+    [BindNever]
+    public bool HasPassword { get; set; } = true;
 }

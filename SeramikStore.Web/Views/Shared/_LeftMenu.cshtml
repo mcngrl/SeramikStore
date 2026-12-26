@@ -3,6 +3,11 @@
 @{
     var userName = Context.Session.GetString("session_UserFullName");
     var sessionAvatar = Context.Session.GetString("session_Avatar");
+
+    // Bulunulan hesap sayfasının düğmesi vurgulanır
+    string ActiveIf(string action) =>
+        ViewContext.RouteData.Values["controller"] as string == "Account"
+        && ViewContext.RouteData.Values["action"] as string == action ? "active" : "";
 }
 
 
@@ -24,8 +29,11 @@
             </a>
             @if (!SeramikStore.Web.Infrastructure.UserSession.IsGuest(Context.Session))
             {
-                <a class="btn btn-outline-info w-100 mb-2" asp-controller="Account" asp-action="Profile">
-                    @C["Hesabım"]
+                <a class="btn btn-outline-info w-100 mb-2 @ActiveIf("Profile")" asp-controller="Account" asp-action="Profile">
+                    @C["Kullanıcı Bilgilerim"]
+                </a>
+                <a class="btn btn-outline-info w-100 mb-2 @ActiveIf("ChangePassword")" asp-controller="Account" asp-action="ChangePassword">
+                    @C["Şifre Değiştir"]
                 </a>
             }
             <a class="btn btn-outline-info w-100 mb-2" asp-controller="Cart" asp-action="Summary">

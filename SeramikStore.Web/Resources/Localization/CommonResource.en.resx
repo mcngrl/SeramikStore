@@ -264,4 +264,10 @@
   <data name="Sepete git" xml:space="preserve">
     <value>Go to cart</value>
   </data>
+  <data name="Kullanıcı Bilgilerim" xml:space="preserve">
+    <value>My Information</value>
+  </data>
+  <data name="Şifre Değiştir" xml:space="preserve">
+    <value>Change Password</value>
+  </data>
 </root>
