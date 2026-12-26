@@ -14,6 +14,8 @@ namespace SeramikStore.Contracts.Order
         public decimal CargoAmount { get; set; }
         public int UserId { get; set; }
         public string CurrencyCode { get; set; }
+        /// <summary>"CreditCard" | "Transfer"; null = alan eklenmeden önceki sipariş</summary>
+        public string? PaymentMethod { get; set; }
         public decimal ProductTotal { get; set; }
         public decimal GrandTotal { get; set; }
         public string KargoSirketi { get; set; }

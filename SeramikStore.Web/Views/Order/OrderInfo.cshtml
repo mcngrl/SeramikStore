@@ -287,12 +287,6 @@
                                             </form> 
 
                                             }
-                                            <a asp-controller="Payment" asp-action="Start" asp-route-orderId="@Model.Id"
-                                               class="btn btn-success btn-sm mb-2">
-                                                @L["Kartla Öde"]
-                                            </a>
-
-
                                         </div>
 
                                         <span class="badge rounded-pill px-3 py-2 fw-medium bg-warning-subtle text-warning-emphasis">
@@ -422,6 +416,32 @@
                         </div>
                     }
 
+
+                    @if (Model.OrderStatusCode == (int)OrderStatusCode.PaymentPending)
+                    {
+                        <hr />
+
+                        @if (Model.PaymentMethod == SeramikStore.Web.ViewModels.PaymentMethods.CreditCard)
+                        {
+                            <a asp-controller="Payment" asp-action="Start" asp-route-orderId="@Model.Id"
+                               class="btn btn-success">
+                                <i class="bi bi-credit-card me-1"></i>
+                                @L["Kartla Öde"]
+                            </a>
+                        }
+                        else
+                        {
+                            <!-- Havale (veya yöntemi bilinmeyen eski sipariş): mükerrer ödemeye karşı önce uyar -->
+                            <button type="button"
+                                    id="btnPayByCardInstead"
+                                    class="btn btn-link btn-sm p-0 text-start"
+                                    data-url="@Url.Action("Start", "Payment", new { orderId = Model.Id })"
+                                    data-message="@L["Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?"]">
+                                <i class="bi bi-credit-card me-1"></i>
+                                @L["Havale yapmadınız mı? Kartla ödeyin"]
+                            </button>
+                        }
+                    }
 
                     @if (Model.ThisOrderCanBeCanceledByCustomer)
                     {
@@ -702,3 +722,18 @@
 
 
 </script>
+
+@section Scripts {
+    <script>
+        (function () {
+            const button = document.getElementById("btnPayByCardInstead");
+            if (!button) return;
+
+            button.addEventListener("click", function () {
+                showConfirm(button.dataset.message, function () {
+                    window.location.href = button.dataset.url;
+                });
+            });
+        })();
+    </script>
+}

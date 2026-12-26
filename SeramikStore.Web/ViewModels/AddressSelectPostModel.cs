@@ -7,7 +7,8 @@ namespace SeramikStore.Web.ViewModels
     public class AddressSelectPostModel
     {
 
-        public string PaymentMethod { get; set; } = "Transfer";   // "CreditCard" | "Transfer"
+        [RegularExpression(PaymentMethods.Pattern)]
+        public string PaymentMethod { get; set; } = PaymentMethods.Transfer;
 
         [Required(ErrorMessage = "Adres seçmek zorunludur")]
         public int? SelectedAddressId { get; set; }

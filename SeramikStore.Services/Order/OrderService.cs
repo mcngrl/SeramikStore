@@ -29,6 +29,7 @@ namespace SeramikStore.Services
             cmd.Parameters.AddWithValue("@UserId", orderInfo.UserId);
             cmd.Parameters.AddWithValue("@AddressId", orderInfo.AddressId);
             cmd.Parameters.AddWithValue("@CargoAmount", orderInfo.CargoAmount);
+            cmd.Parameters.AddWithValue("@PaymentMethod", (object?)orderInfo.PaymentMethod ?? DBNull.Value);
 
             conn.Open();
 
@@ -72,6 +73,7 @@ namespace SeramikStore.Services
                             CargoAmount = reader.GetDecimal(reader.GetOrdinal("CargoAmount")),
                             UserId = reader.GetInt32(reader.GetOrdinal("UserId")),
                             CurrencyCode = reader["CurrencyCode"]?.ToString(),
+                            PaymentMethod = reader["PaymentMethod"] as string,
                             ProductTotal = reader.GetDecimal(reader.GetOrdinal("ProductTotal")),
                             GrandTotal = reader.GetDecimal(reader.GetOrdinal("GrandTotal")),
                             KargoSirketi = reader["KargoSirketi"]?.ToString(),

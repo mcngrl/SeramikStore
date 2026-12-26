@@ -27,6 +27,9 @@ namespace SeramikStore.Services
 
         StockCheckResult CheckStockByCartId(int cartId);
 
+        /// <summary>Sepette stok / üretim sınırını aşan ilk satırın sonucu; sorun yoksa null.</summary>
+        StockCheckResult? FindStockProblem(CartResultDto cart);
+
         List<CartByProductDto> GetByProductId(int productId);
         bool IsProductInCart(int productId);  // mevcut metod
     }

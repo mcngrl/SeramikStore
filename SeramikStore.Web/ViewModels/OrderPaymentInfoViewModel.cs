@@ -10,6 +10,9 @@ namespace SeramikStore.Web.ViewModels
         public decimal GrandTotal { get; set; }
         public string CurrencyCode { get; set; }
 
+        public string PaymentMethod { get; set; } = PaymentMethods.Transfer;
+        public bool IsCardPayment => PaymentMethod == PaymentMethods.CreditCard;
+
 
         public string Iban { get; set; }
         public string BankName { get; set; }

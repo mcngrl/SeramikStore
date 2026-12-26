@@ -8,6 +8,7 @@ using SeramikStore.Contracts.Return;
 using SeramikStore.Entities;
 using SeramikStore.Entities.Enums;
 using SeramikStore.Services;
+using SeramikStore.Web.Infrastructure;
 using SeramikStore.Web.Options;
 using SeramikStore.Web.ViewModels;
 using System.Globalization;
@@ -120,14 +121,21 @@ namespace SeramikStore.Web.Controllers
         }
 
 
+        /// <summary>
+        /// Özet ekranındaki "Siparişi Oluştur" / "Kredi Kartı ile Öde" düğmesi. Sipariş iki yöntemde de burada oluşur.
+        /// </summary>
         [HttpPost]
-        public async Task<IActionResult> CreateOrder(int AddressId, decimal CargoAmount)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateOrder(OrderCreatePostModel model)
         {
 
             var userId = HttpContext.Session.GetInt32("session_UserId");
 
             if (userId is null)
                 return RedirectToAction("Index", "Home");
+
+            if (!ModelState.IsValid)
+                return RedirectToAction("AddressDetail", "Cart");
 
             var isEmailConfirmed = HttpContext.Session.GetString("session_IsEmailConfirmed");
 
@@ -141,19 +149,31 @@ namespace SeramikStore.Web.Controllers
             if (cart.Summary == null)
                 return RedirectToAction("Index", "Home");
 
-            OrderCreateDto orderInfo = new OrderCreateDto
+            var address = _userAddressService.GetById(model.AddressId!.Value);
+            if (address == null || address.UserId != userId)
+                return RedirectToAction("AddressDetail", "Cart");
+
+            // Özet ekranı açıkken stok değişmiş olabilir
+            if (_cartService.FindStockProblem(cart) is { } stockProblem)
+            {
+                TempData.SetStockError(stockProblem);
+                return RedirectToAction("Summary", "Cart");
+            }
+
+            OrderCreateResultDto result = _orderService.CreateOrder(new OrderCreateDto
             {
                 UserId = userId.Value,
-                AddressId = AddressId,
-                CargoAmount = cart.Summary.CargoAmount      // formdan gelen CargoAmount artık kullanılmıyor
-            };
+                AddressId = address.Id,
+                CargoAmount = cart.Summary.CargoAmount,     // tutarlar formdan değil, sunucudaki sepetten
+                PaymentMethod = model.PaymentMethod
+            });
 
-
-            // 2️⃣ Order oluştur
-            OrderCreateResultDto result = _orderService.CreateOrder(orderInfo);
-
-            // 3️⃣ Başarılıysa OrderInfo sayfasına yönlendir
             HttpContext.Session.Remove("CheckoutAddressId");
+            HttpContext.Session.Remove("CheckoutPaymentMethod");
+
+            // Kartta yönetici bildirimi ödeme alınınca gider (PaymentController)
+            if (model.PaymentMethod == PaymentMethods.CreditCard)
+                return RedirectToAction("Start", "Payment", new { orderId = result.OrderId });
 
             var userName = HttpContext.Session.GetString("session_UserFullName");
             var displayName = string.IsNullOrEmpty(userName) ? "Misafir" : userName;
@@ -170,6 +190,10 @@ namespace SeramikStore.Web.Controllers
         public IActionResult PaymentInfo()
         {
             var userId = HttpContext.Session.GetInt32("session_UserId");
+
+            if (userId is null)
+                return RedirectToAction("Index", "Home");
+
             var cartResult = _cartService.CartListByUserId(userId.Value);
 
             if (cartResult.Summary == null)
@@ -218,7 +242,7 @@ namespace SeramikStore.Web.Controllers
                 CargoAmount = cartResult.Summary.CargoAmount,
                 GrandTotal = cartResult.Summary.GrandTotal,
                 CurrencyCode = cartResult.Summary.CurrencyCode,
-
+                PaymentMethod = HttpContext.Session.GetString("CheckoutPaymentMethod") ?? PaymentMethods.Transfer,
 
                 Iban = _company.BankAccount.IBAN,
                 BankName = _company.BankAccount.BankName,
@@ -239,7 +263,14 @@ namespace SeramikStore.Web.Controllers
 
             var userId = HttpContext.Session.GetInt32("session_UserId");
 
+            if (userId is null)
+                return RedirectToAction("Index", "Home");
+
             var cartResult = _cartService.CartListByUserId(userId.Value);
+
+            if (cartResult.Summary == null)
+                return RedirectToAction("Index", "Home");
+
             var addresses = _userAddressService.GetByUserId(userId.Value);
 
             if (!ModelState.IsValid)
@@ -274,64 +305,9 @@ namespace SeramikStore.Web.Controllers
             if (address == null || address.UserId != userId)
                 return RedirectToAction("AddressDetail", "Cart");
 
-            if (model.PaymentMethod == "CreditCard")          // <-- BU BLOK EKLENİYOR
-            {
-                if (HttpContext.Session.GetString("session_IsEmailConfirmed") != "True")
-                {
-                    TempData["Error"] = "Sipariş verebilmek için email adresinizi doğrulamalısınız.";
-                    return RedirectToAction("Profile", "Account");
-                }
-
-                // Kargo tutarı istemciden değil, sunucudaki sepetten alınıyor
-                var created = _orderService.CreateOrder(new OrderCreateDto
-                {
-                    UserId = userId.Value,
-                    AddressId = address.Id,
-                    CargoAmount = cartResult.Summary.CargoAmount
-                });
-
-                HttpContext.Session.Remove("CheckoutAddressId");
-                return RedirectToAction("Start", "Payment", new { orderId = created.OrderId });
-            }
-
-
-
-
-
-
-
-
-
-            var vmPayment = new OrderPaymentInfoViewModel
-            {
-                Items = cartResult.Items.Select(item => new CartItem
-                {
-                    ProductId = item.ProductId,
-                    ProductName = item.ProductName,
-                    ProductCode = item.ProductCode,
-                    Quantity = item.Quantity,
-                    UnitPrice = item.UnitPrice,
-                    LineTotal = item.LineTotal,
-                    CurrencyCode = item.CurrencyCode,
-
-                }).ToList(),
-                Address = new UserAddressViewModel
-                {
-                    Id = address.Id,
-                    Baslik = address.Baslik,
-                    Ad = address.Ad,
-                    Adres = address.Adres
-                },
-                TotalAmount = cartResult.Summary.TotalAmount,
-                CargoAmount = cartResult.Summary.CargoAmount,
-                GrandTotal = cartResult.Summary.GrandTotal,
-                Iban = _company.BankAccount.IBAN,
-                BankName = _company.BankAccount.BankName,
-                BankAccountHolder = _company.BankAccount.AccountHolder
-            };
-
-            // Session'a kaydet (önemli!)
+            // Özet ekranı (GET PaymentInfo) seçimi buradan okur; sipariş henüz oluşmaz
             HttpContext.Session.SetInt32("CheckoutAddressId", address.Id);
+            HttpContext.Session.SetString("CheckoutPaymentMethod", model.PaymentMethod);
 
             return RedirectToAction("PaymentInfo");
         }

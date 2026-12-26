@@ -381,4 +381,40 @@
   <data name="Alışverişe Devam Et" xml:space="preserve">
     <value>Alışverişe Devam Et</value>
   </data>
+  <data name="Devam Et" xml:space="preserve">
+    <value>Devam Et</value>
+  </data>
+  <data name="Kartla Öde" xml:space="preserve">
+    <value>Kartla Öde</value>
+  </data>
+  <data name="Kredi Kartı ile Öde" xml:space="preserve">
+    <value>Kredi Kartı ile Öde</value>
+  </data>
+  <data name="Kredi Kartı / Banka Kartı" xml:space="preserve">
+    <value>Kredi Kartı / Banka Kartı</value>
+  </data>
+  <data name="EFT / HAVALE" xml:space="preserve">
+    <value>EFT / HAVALE</value>
+  </data>
+  <data name="Ödeme Seçenekleri" xml:space="preserve">
+    <value>Ödeme Seçenekleri</value>
+  </data>
+  <data name="Adresi veya ödeme yöntemini değiştir" xml:space="preserve">
+    <value>Adresi veya ödeme yöntemini değiştir</value>
+  </data>
+  <data name="Kredi Kartı ile Öde butonuna tıkladığınızda siparişiniz oluşturulur ve iyzico güvenli ödeme sayfasına yönlendirilirsiniz." xml:space="preserve">
+    <value>Kredi Kartı ile Öde butonuna tıkladığınızda siparişiniz oluşturulur ve iyzico güvenli ödeme sayfasına yönlendirilirsiniz.</value>
+  </data>
+  <data name="Kart bilgileriniz sitemizde saklanmaz." xml:space="preserve">
+    <value>Kart bilgileriniz sitemizde saklanmaz.</value>
+  </data>
+  <data name="Ödemeyi tamamlayamazsanız Siparişlerim menüsünden siparişinizi açıp tekrar deneyebilirsiniz." xml:space="preserve">
+    <value>Ödemeyi tamamlayamazsanız Siparişlerim menüsünden siparişinizi açıp tekrar deneyebilirsiniz.</value>
+  </data>
+  <data name="Havale yapmadınız mı? Kartla ödeyin" xml:space="preserve">
+    <value>Havale yapmadınız mı? Kartla ödeyin</value>
+  </data>
+  <data name="Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?" xml:space="preserve">
+    <value>Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?</value>
+  </data>
 </root>

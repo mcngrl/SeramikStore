@@ -381,4 +381,40 @@
   <data name="Alışverişe Devam Et" xml:space="preserve">
     <value>Continue Shopping</value>
   </data>
+  <data name="Devam Et" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Kartla Öde" xml:space="preserve">
+    <value>Pay by Card</value>
+  </data>
+  <data name="Kredi Kartı ile Öde" xml:space="preserve">
+    <value>Pay by Credit Card</value>
+  </data>
+  <data name="Kredi Kartı / Banka Kartı" xml:space="preserve">
+    <value>Credit / Debit Card</value>
+  </data>
+  <data name="EFT / HAVALE" xml:space="preserve">
+    <value>Bank Transfer</value>
+  </data>
+  <data name="Ödeme Seçenekleri" xml:space="preserve">
+    <value>Payment Options</value>
+  </data>
+  <data name="Adresi veya ödeme yöntemini değiştir" xml:space="preserve">
+    <value>Change address or payment method</value>
+  </data>
+  <data name="Kredi Kartı ile Öde butonuna tıkladığınızda siparişiniz oluşturulur ve iyzico güvenli ödeme sayfasına yönlendirilirsiniz." xml:space="preserve">
+    <value>When you click Pay by Credit Card, your order is created and you are redirected to iyzico's secure payment page.</value>
+  </data>
+  <data name="Kart bilgileriniz sitemizde saklanmaz." xml:space="preserve">
+    <value>Your card details are not stored on our site.</value>
+  </data>
+  <data name="Ödemeyi tamamlayamazsanız Siparişlerim menüsünden siparişinizi açıp tekrar deneyebilirsiniz." xml:space="preserve">
+    <value>If you cannot complete the payment, open your order from the My Orders menu and try again.</value>
+  </data>
+  <data name="Havale yapmadınız mı? Kartla ödeyin" xml:space="preserve">
+    <value>Haven't made the transfer? Pay by card</value>
+  </data>
+  <data name="Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?" xml:space="preserve">
+    <value>If you have already made a bank transfer for this order, please do not pay by card, as you would be paying twice. Do you want to continue with card payment?</value>
+  </data>
 </root>

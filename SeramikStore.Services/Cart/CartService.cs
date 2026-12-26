@@ -313,6 +313,18 @@ namespace SeramikStore.Services
             cmd.ExecuteNonQuery();
         }
 
+        public StockCheckResult? FindStockProblem(CartResultDto cart)
+        {
+            foreach (var item in cart.Items)
+            {
+                var check = CheckStockByCartId(item.Id);
+                if (check != null && !check.IsSuccess)
+                    return check;
+            }
+
+            return null;
+        }
+
         public StockCheckResult CheckStockByCartId(int cartId)
         {
             StockCheckResult result = null;

@@ -16,6 +16,7 @@ using SeramikStore.Web.Localization;
 using SeramikStore.Entities;
 using SeramikStore.Services;
 using SeramikStore.Services.DTOs;
+using SeramikStore.Web.Infrastructure;
 using SeramikStore.Web.ViewModels;
 using SeramikStore.Web.ViewModels.Cart;
 using System.Linq;
@@ -293,23 +294,11 @@ namespace SeramikStore.Web.Controllers
                 return RedirectToAction("EmptyCart");
             }
 
-            foreach (var item in cartResult.Items)
+            if (_cartService.FindStockProblem(cartResult) is { } stockProblem)
             {
-                var stockCheck = _cartService.CheckStockByCartId(item.Id);
-                if (stockCheck != null && !stockCheck.IsSuccess)
-                {
-     
-                    TempData["Error"] = stockCheck.ErrorCode; // INSUFFICIENT_STOCK, MADE_TO_ORDER_LIMIT, MADE_TO_ORDER_UNAVAILABLE
-                    TempData["P1"] = stockCheck.ProductName;
-                    TempData["P2"] = stockCheck.CartQuantity;
-                    TempData["P3"] = stockCheck.StockAmount;
-
-                    return RedirectToAction("Summary");
-                }
+                TempData.SetStockError(stockProblem);
+                return RedirectToAction("Summary");
             }
-
-      
-
 
             var userId = HttpContext.Session.GetInt32("session_UserId");
             if (!userId.HasValue)

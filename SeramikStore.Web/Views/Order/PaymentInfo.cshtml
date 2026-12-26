@@ -6,7 +6,7 @@
 @inject IStringLocalizer<CartResource> L
 
 @{
-    ViewData["Title"] = L["Ödeme Bilgilendirme"];
+    ViewData["Title"] = L["Sipariş Özeti"];
     var culture = CultureInfo.CurrentCulture;
     var araToplam = Model.TotalAmount;
     var kargo = Model.CargoAmount;
@@ -132,54 +132,102 @@
                 </div>
             </div> *@
 
-            <!-- BANKA BİLGİSİ -->
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <h5 class="mb-3">
-                        <i class="fa-solid fa-building-columns me-2"></i>
-                        @L["Banka Havalesi Bilgileri"]
-                    </h5>
+            @if (Model.IsCardPayment)
+            {
+                <!-- KART BİLGİSİ -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">
+                            <i class="bi bi-credit-card me-2"></i>
+                            @L["Kredi Kartı / Banka Kartı"]
+                        </h5>
 
-                    <div class="alert alert-info mb-0">
-
-                        <strong>@L["Alıcı Adı Soyadı"]:</strong> @Model.BankAccountHolder <br/>
-                        <strong>@L["Banka"]:</strong> @Model.BankName <br/>
-                        <strong>@L["IBAN"]:</strong> @Model.Iban <br />
-                        <strong>@L["Tutar"]:</strong> @toplam.ToString("N2", culture) @CurrencyCode<br/>
-                        <strong>@L["Açıklama"]:</strong>  <br/>
-                        @L["Açıklama kısmına Sipariş Numaranızı yazmayı unutmayınız."]
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>@L["Tutar"]</span>
+                            <span>@toplam.ToString("N2", culture) @CurrencyCode</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="mb-4">
-                <!-- SİPARİŞ OLUŞTUR -->
-                <form asp-action="CreateOrder" method="post">
-                    <input type="hidden" name="AddressId" value="@Model.Address.Id" />
-                    <input type="hidden" name="CargoAmount" value="@Model.CargoAmount" />
+            }
+            else
+            {
+                <!-- BANKA BİLGİSİ -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">
+                            <i class="fa-solid fa-building-columns me-2"></i>
+                            @L["Banka Havalesi Bilgileri"]
+                        </h5>
 
-                    <button type="submit" class="btn btn-success w-100">
-                        @L["Siparişi Oluştur"]
+                        <div class="alert alert-info mb-0">
+
+                            <strong>@L["Alıcı Adı Soyadı"]:</strong> @Model.BankAccountHolder <br/>
+                            <strong>@L["Banka"]:</strong> @Model.BankName <br/>
+                            <strong>@L["IBAN"]:</strong> @Model.Iban <br />
+                            <strong>@L["Tutar"]:</strong> @toplam.ToString("N2", culture) @CurrencyCode<br/>
+                            <strong>@L["Açıklama"]:</strong>  <br/>
+                            @L["Açıklama kısmına Sipariş Numaranızı yazmayı unutmayınız."]
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="mb-4">
+                <!-- SİPARİŞ OLUŞTUR / KARTLA ÖDE -->
+                <form asp-action="CreateOrder" method="post" id="createOrderForm">
+                    <input type="hidden" name="AddressId" value="@Model.Address.Id" />
+                    <input type="hidden" name="PaymentMethod" value="@Model.PaymentMethod" />
+
+                    <button type="submit" class="btn btn-success w-100" id="btnCreateOrder">
+                        @if (Model.IsCardPayment)
+                        {
+                            <i class="bi bi-lock-fill me-1"></i>
+                            @L["Kredi Kartı ile Öde"]
+                        }
+                        else
+                        {
+                            @L["Siparişi Oluştur"]
+                        }
                     </button>
                 </form>
+
+                <a asp-controller="Cart" asp-action="AddressDetail" class="btn btn-link w-100 mt-2">
+                    @L["Adresi veya ödeme yöntemini değiştir"]
+                </a>
             </div>
 
             <div class="card shadow-sm mb-4">
                 <div class="card-body small">
-                    <p class="mb-2">
-                        @L["Siparişi Oluştur butonuna tıklayarak siparişinizi tamamlayabilirsiniz."]
-                    </p>
-                    <p class="mb-2">
-                        @L["Sipariş numaranız işlem sonrası ekranda gösterilecektir."]
-                    </p>
-                    <p class="mb-2">
-                        @L["Ödemenizi banka havalesi veya EFT ile yapabilirsiniz."]
-                    </p>
-                    <p class="mb-2">
-                        @L["Lütfen havale açıklama kısmına sipariş numaranızı yazınız."]
-                    </p>
-                    <p class="mb-2">
-                        @L["Ödemeniz onaylandıktan sonra siparişiniz kargoya verilecektir."]
-                    </p>
+                    @if (Model.IsCardPayment)
+                    {
+                        <p class="mb-2">
+                            @L["Kredi Kartı ile Öde butonuna tıkladığınızda siparişiniz oluşturulur ve iyzico güvenli ödeme sayfasına yönlendirilirsiniz."]
+                        </p>
+                        <p class="mb-2">
+                            @L["Kart bilgileriniz sitemizde saklanmaz."]
+                        </p>
+                        <p class="mb-2">
+                            @L["Ödemeyi tamamlayamazsanız Siparişlerim menüsünden siparişinizi açıp tekrar deneyebilirsiniz."]
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="mb-2">
+                            @L["Siparişi Oluştur butonuna tıklayarak siparişinizi tamamlayabilirsiniz."]
+                        </p>
+                        <p class="mb-2">
+                            @L["Sipariş numaranız işlem sonrası ekranda gösterilecektir."]
+                        </p>
+                        <p class="mb-2">
+                            @L["Ödemenizi banka havalesi veya EFT ile yapabilirsiniz."]
+                        </p>
+                        <p class="mb-2">
+                            @L["Lütfen havale açıklama kısmına sipariş numaranızı yazınız."]
+                        </p>
+                        <p class="mb-2">
+                            @L["Ödemeniz onaylandıktan sonra siparişiniz kargoya verilecektir."]
+                        </p>
+                    }
                     <p class="mb-0">
                         @L["Siparişinizin durumunu Siparişlerim menüsünden takip edebilirsiniz."]
                     </p>
@@ -193,3 +241,21 @@
 
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const button = document.getElementById("btnCreateOrder");
+
+            // Çift tıklamada sipariş bir kez gönderilsin
+            document.getElementById("createOrderForm").addEventListener("submit", function () {
+                button.disabled = true;
+            });
+
+            // Tarayıcının geri düğmesiyle dönülünce düğme kilitli kalmasın
+            window.addEventListener("pageshow", function () {
+                button.disabled = false;
+            });
+        })();
+    </script>
+}

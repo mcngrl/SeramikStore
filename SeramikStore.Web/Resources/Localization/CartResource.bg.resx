@@ -381,4 +381,40 @@
   <data name="Alışverişe Devam Et" xml:space="preserve">
     <value>Продължете пазаруването</value>
   </data>
+  <data name="Devam Et" xml:space="preserve">
+    <value>Продължи</value>
+  </data>
+  <data name="Kartla Öde" xml:space="preserve">
+    <value>Плати с карта</value>
+  </data>
+  <data name="Kredi Kartı ile Öde" xml:space="preserve">
+    <value>Плати с кредитна карта</value>
+  </data>
+  <data name="Kredi Kartı / Banka Kartı" xml:space="preserve">
+    <value>Кредитна / дебитна карта</value>
+  </data>
+  <data name="EFT / HAVALE" xml:space="preserve">
+    <value>Банков превод</value>
+  </data>
+  <data name="Ödeme Seçenekleri" xml:space="preserve">
+    <value>Начини на плащане</value>
+  </data>
+  <data name="Adresi veya ödeme yöntemini değiştir" xml:space="preserve">
+    <value>Промяна на адреса или начина на плащане</value>
+  </data>
+  <data name="Kredi Kartı ile Öde butonuna tıkladığınızda siparişiniz oluşturulur ve iyzico güvenli ödeme sayfasına yönlendirilirsiniz." xml:space="preserve">
+    <value>Когато натиснете „Плати с кредитна карта“, поръчката Ви се създава и се пренасочвате към защитената страница за плащане на iyzico.</value>
+  </data>
+  <data name="Kart bilgileriniz sitemizde saklanmaz." xml:space="preserve">
+    <value>Данните на картата Ви не се съхраняват на нашия сайт.</value>
+  </data>
+  <data name="Ödemeyi tamamlayamazsanız Siparişlerim menüsünden siparişinizi açıp tekrar deneyebilirsiniz." xml:space="preserve">
+    <value>Ако не успеете да завършите плащането, отворете поръчката си от менюто „Моите поръчки“ и опитайте отново.</value>
+  </data>
+  <data name="Havale yapmadınız mı? Kartla ödeyin" xml:space="preserve">
+    <value>Не сте направили превода? Платете с карта</value>
+  </data>
+  <data name="Bu sipariş için havale/EFT yaptıysanız lütfen kartla ödeme yapmayın, iki kez ödemiş olursunuz. Kartla ödemeye devam etmek istiyor musunuz?" xml:space="preserve">
+    <value>Ако вече сте направили банков превод за тази поръчка, моля, не плащайте с карта, защото ще платите два пъти. Искате ли да продължите с плащане с карта?</value>
+  </data>
 </root>
