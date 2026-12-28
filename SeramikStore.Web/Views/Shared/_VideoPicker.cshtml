@@ -1,0 +1,59 @@
+@using System.Globalization
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@model VideoPickerViewModel
+@{
+    // Form alanları: Video, VideoPoster, RemoveVideo. Davranış: wwwroot/js/video-picker.js
+    var hasCurrent = !string.IsNullOrEmpty(Model.CurrentVideoPath);
+    var messages = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        type = L["Yalnızca MP4 video seçebilirsiniz."].Value,
+        size = L["Video en fazla {0} MB olabilir.", Model.Rules.MaxMegabytes].Value,
+        duration = L["Video en fazla {0} saniye olabilir.", Model.Rules.MaxSeconds].Value,
+        unreadable = L["Video bu tarayıcıda açılamadı. MP4 (H.264) olarak dışa aktarıp yeniden seçin."].Value,
+        ratio = Model.Rules.IdealRatio == 1
+            ? L["Bu video kare değil: kenarlarında boşluk görünecek. İsterseniz böyle kaydedebilirsiniz."].Value
+            : L["Bu video 16:9 yatay değil: büyük kısmı kırpılabilir. İsterseniz böyle kaydedebilirsiniz."].Value
+    });
+}
+
+<div class="js-video-picker"
+     data-max-bytes="@Model.Rules.MaxBytes"
+     data-max-seconds="@Model.Rules.MaxSeconds"
+     data-ratio="@Model.Rules.IdealRatio.ToString(CultureInfo.InvariantCulture)"
+     data-messages="@messages">
+
+    <label for="videoInput" class="form-label small fw-semibold">
+        <i class="bi bi-camera-video me-1"></i>@L["Video"]
+        <span class="text-muted fw-normal">(@L["isteğe bağlı"])</span>
+    </label>
+    <input type="file" id="videoInput" name="Video" accept="video/mp4,.mp4" class="form-control form-control-sm js-video-input" />
+    @if (Model.CapturePoster)
+    {
+        <input type="file" name="VideoPoster" class="d-none js-video-poster" tabindex="-1" aria-hidden="true" />
+    }
+    <div class="form-text">
+        @Model.HelpText
+        @L["En fazla {0} saniye ve {1} MB, MP4 (H.264).", Model.Rules.MaxSeconds, Model.Rules.MaxMegabytes]
+    </div>
+
+    <div class="small text-danger mt-1 d-none js-video-error" role="alert"></div>
+    <div class="small text-warning-emphasis mt-1 d-none js-video-warning" role="status"></div>
+
+    <video class="video-preview rounded border mt-2 js-video-preview @(hasCurrent ? "" : "d-none")"
+           controls muted playsinline preload="metadata"
+           src="@Model.CurrentVideoPath" poster="@Model.CurrentPosterPath"></video>
+
+    <button type="button" class="btn btn-sm btn-outline-secondary mt-1 d-none js-video-clear">
+        <i class="bi bi-x-lg"></i> @L["Seçimi kaldır"]
+    </button>
+
+    @if (hasCurrent)
+    {
+        <div class="form-check mt-2">
+            <input type="checkbox" name="RemoveVideo" value="true" id="removeVideo" class="form-check-input" />
+            <label for="removeVideo" class="form-check-label small">@L["Videoyu kaldır"]</label>
+        </div>
+    }
+</div>

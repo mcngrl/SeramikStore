@@ -90,6 +90,10 @@
                                     {
                                         <div class="text-muted mt-1"><i class="bi bi-phone"></i> @L["Mobil resim var"]</div>
                                     }
+                                    @if (b.HasVideo)
+                                    {
+                                        <div class="text-muted mt-1"><i class="bi bi-camera-video"></i> @L["Video var"]</div>
+                                    }
                                 </td>
                                 <td>
                                     <div class="fw-semibold">@b.Title</div>
@@ -159,7 +163,7 @@
 @section Scripts {
     <script>
         (function () {
-            const message = @Json.Serialize(L["Bu banner ve resimleri silinsin mi? Bu işlem geri alınamaz."].Value);
+            const message = @Json.Serialize(L["Bu banner, resimleri ve videosu silinsin mi? Bu işlem geri alınamaz."].Value);
             document.querySelectorAll('.js-confirm-delete').forEach(function (form) {
                 form.addEventListener('submit', function (e) {
                     if (!confirm(message)) e.preventDefault();

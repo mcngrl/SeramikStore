@@ -205,8 +205,8 @@ namespace SeramikStore.Web.Infrastructure
             // Ana fotoğraf: Maksimum 1200px genişlik
             SaveWebp(originalBitmap, Path.Combine(uploadFolder, fullFileName), 1200, 0, 82, false);
 
-            // Orta fotoğraf: 450x560 sınırları içerisinde
-            SaveWebp(originalBitmap, Path.Combine(uploadFolder, baseName + "_medium.webp"), 450, 560, 75, false);
+            // Orta fotoğraf: 800x800 sınırları içerisinde
+            SaveWebp(originalBitmap, Path.Combine(uploadFolder, baseName + "_medium.webp"), 800, 800, 75, false);
 
             // Thumbnail: 200x200 kırpılmış
             SaveWebp(originalBitmap, Path.Combine(uploadFolder, baseName + "_thumb.webp"), 200, 200, 70, true);

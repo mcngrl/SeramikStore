@@ -23,6 +23,7 @@ namespace SeramikStore.Web.Controllers
         private IProductService _productservices;
         private ICartService _cartservices;
         private IProductImageService _productimageservice;
+        private readonly IProductVideoService _productVideoService;
         private ICategoryService _categoryservice;
         private INotificationService _notificationService;
         private IAppLogService _appLogService;
@@ -30,7 +31,8 @@ namespace SeramikStore.Web.Controllers
         private readonly IStringLocalizer<AccountResource> _localizer;
         public HomeController(ILogger<HomeController> logger, IProductService productservices,
             ICartService cartservices, IProductImageService productimageservice, ICategoryService categoryservice, INotificationService notificationService, IAppLogService appLogService,
-            IFulfillmentSettingService fulfillmentSettingService, IStringLocalizer<AccountResource> localizer)
+            IFulfillmentSettingService fulfillmentSettingService, IStringLocalizer<AccountResource> localizer,
+            IProductVideoService productVideoService)
         {
             _logger = logger;
             _productservices = productservices;
@@ -41,6 +43,7 @@ namespace SeramikStore.Web.Controllers
             _appLogService = appLogService;
             _fulfillmentSettingService = fulfillmentSettingService;
             _localizer = localizer;
+            _productVideoService = productVideoService;
         }
 
         public IActionResult Index()
@@ -97,6 +100,7 @@ namespace SeramikStore.Web.Controllers
 
             var shipping = _fulfillmentSettingService.Get();
             var images = _productimageservice.GetByProductId(id);
+            var video = _productVideoService.GetByProductId(id);
 
             return new ProductDetail
             {
@@ -114,7 +118,9 @@ namespace SeramikStore.Web.Controllers
                 InStockShipDays = shipping.InStockShipDays,
                 MadeToOrderShipDays = shipping.MadeToOrderShipDays,
                 ImagePaths = images.Select(x => x.ImagePath).ToList(),
-                ThumbPaths = images.Select(x => x.ThumbPath).ToList()
+                ThumbPaths = images.Select(x => x.ThumbPath).ToList(),
+                VideoPath = video?.VideoPath,
+                VideoPosterPath = video?.PosterPath ?? images.FirstOrDefault()?.ImagePath
             };
         }
 

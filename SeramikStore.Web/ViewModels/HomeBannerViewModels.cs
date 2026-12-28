@@ -16,6 +16,7 @@ namespace SeramikStore.Web.ViewModels
         public int Id { get; set; }
         public string ImagePath { get; set; } = "";
         public bool HasMobileImage { get; set; }
+        public bool HasVideo { get; set; }
         public string Title { get; set; } = "";
         public string? LinkUrl { get; set; }
         public bool IsActive { get; set; }
@@ -31,6 +32,7 @@ namespace SeramikStore.Web.ViewModels
             Id = dto.Id,
             ImagePath = dto.ImagePath,
             HasMobileImage = !string.IsNullOrEmpty(dto.MobileImagePath),
+            HasVideo = !string.IsNullOrEmpty(dto.VideoPath),
             Title = dto.GetTranslation(SeramikStore.Services.HomeBannerService.DefaultCultureCode)?.Title ?? "",
             LinkUrl = dto.LinkUrl,
             IsActive = dto.IsActive,
@@ -65,12 +67,18 @@ namespace SeramikStore.Web.ViewModels
 
         public bool RemoveMobileImage { get; set; }
 
+        /// <summary>Yeni seçilen video (isteğe bağlı).</summary>
+        public IFormFile? Video { get; set; }
+
+        public bool RemoveVideo { get; set; }
+
         /// <summary>Desteklenen her dil için bir satır; ilk satır Türkçe.</summary>
         public List<HomeBannerTranslationInput> Translations { get; set; } = new();
 
         // Sadece gösterim: kayıtlı resimler formdan değil, her zaman veritabanından okunur
         public string? CurrentImagePath { get; set; }
         public string? CurrentMobileImagePath { get; set; }
+        public string? CurrentVideoPath { get; set; }
     }
 
     /// <summary>

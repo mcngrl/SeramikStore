@@ -813,4 +813,10 @@
   <data name="Sipariş tutarınız değişti. Lütfen yeni tutarı kontrol edip tekrar onaylayın." xml:space="preserve">
     <value>Sipariş tutarınız değişti. Lütfen yeni tutarı kontrol edip tekrar onaylayın.</value>
   </data>
+  <data name="Videoyu duraklat" xml:space="preserve">
+    <value>Videoyu duraklat</value>
+  </data>
+  <data name="Videoyu oynat" xml:space="preserve">
+    <value>Videoyu oynat</value>
+  </data>
 </root>

@@ -130,6 +130,9 @@ namespace SeramikStore.Services
                 cmd.Parameters.Add("@Id", SqlDbType.Int).Value = dto.Id;
                 cmd.Parameters.Add("@ImagePath", SqlDbType.NVarChar, 300).Value = dto.ImagePath;
                 cmd.Parameters.Add("@MobileImagePath", SqlDbType.NVarChar, 300).Value = DbValue(dto.MobileImagePath);
+                // Parametre varsayılanı NULL: video yoksa gönderilmez, 20261228_HomeBannerVideo.sql öncesinde de çalışır
+                if (!string.IsNullOrEmpty(dto.VideoPath))
+                    cmd.Parameters.Add("@VideoPath", SqlDbType.NVarChar, 300).Value = dto.VideoPath;
                 cmd.Parameters.Add("@LinkUrl", SqlDbType.NVarChar, MaxLinkUrlLength).Value = DbValue(dto.LinkUrl);
                 cmd.Parameters.Add("@IsActive", SqlDbType.Bit).Value = dto.IsActive;
                 cmd.Parameters.Add("@StartDate", SqlDbType.DateTime).Value = (object?)dto.StartDate ?? DBNull.Value;
@@ -262,6 +265,7 @@ namespace SeramikStore.Services
                 Id = banner.Id,
                 ImagePath = banner.ImagePath,
                 MobileImagePath = banner.MobileImagePath,
+                VideoPath = banner.VideoPath,
                 LinkUrl = banner.LinkUrl,
                 Title = Pick(local?.Title, fallback?.Title) ?? "",
                 Description = Pick(local?.Description, fallback?.Description),
@@ -284,6 +288,10 @@ namespace SeramikStore.Services
         /// <summary>1. sonuç kümesi banner'lar, 2. sonuç kümesi çeviriler.</summary>
         private static List<HomeBannerDto> ReadBanners(SqlDataReader reader)
         {
+            // Migration henüz çalışmamışsa kolon yoktur: banner'lar videosuz gösterilir
+            var hasVideoColumn = Enumerable.Range(0, reader.FieldCount)
+                .Any(i => string.Equals(reader.GetName(i), "VideoPath", StringComparison.OrdinalIgnoreCase));
+
             var list = new List<HomeBannerDto>();
             while (reader.Read())
             {
@@ -292,6 +300,7 @@ namespace SeramikStore.Services
                     Id = Convert.ToInt32(reader["Id"]),
                     ImagePath = reader["ImagePath"].ToString() ?? "",
                     MobileImagePath = reader["MobileImagePath"] as string,
+                    VideoPath = hasVideoColumn ? reader["VideoPath"] as string : null,
                     LinkUrl = reader["LinkUrl"] as string,
                     DisplayOrder = Convert.ToInt32(reader["DisplayOrder"]),
                     IsActive = Convert.ToBoolean(reader["IsActive"]),

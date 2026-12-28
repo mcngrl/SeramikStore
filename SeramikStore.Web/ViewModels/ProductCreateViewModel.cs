@@ -61,6 +61,15 @@ namespace SeramikStore.Web.ViewModels
 
         public int? MainImageIndex { get; set; }
 
+        // ---- Video (ürün başına bir tane) ----
+
+        [ValidateNever]
+        public IFormFile? Video { get; set; }
+
+        // Tarayıcının videodan aldığı kapak karesi; gelmezse ana resim gösterilir
+        [ValidateNever]
+        public IFormFile? VideoPoster { get; set; }
+
 
 
     }

@@ -270,4 +270,10 @@
   <data name="Şifre Değiştir" xml:space="preserve">
     <value>Промени паролата</value>
   </data>
+  <data name="Ürün videosu" xml:space="preserve">
+    <value>Видео на продукта</value>
+  </data>
+  <data name="Videoyu oynat" xml:space="preserve">
+    <value>Пусни видеото</value>
+  </data>
 </root>

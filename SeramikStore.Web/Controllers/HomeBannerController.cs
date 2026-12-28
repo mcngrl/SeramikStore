@@ -15,17 +15,20 @@ namespace SeramikStore.Web.Controllers
     {
         private readonly IHomeBannerService _homeBannerService;
         private readonly IBannerImageProcessor _imageProcessor;
+        private readonly IVideoFileStore _videoStore;
         private readonly IAppLogService _appLogService;
         private readonly List<string> _cultureCodes;
 
         public HomeBannerController(
             IHomeBannerService homeBannerService,
             IBannerImageProcessor imageProcessor,
+            IVideoFileStore videoStore,
             IAppLogService appLogService,
             IOptions<RequestLocalizationOptions> localizationOptions)
         {
             _homeBannerService = homeBannerService;
             _imageProcessor = imageProcessor;
+            _videoStore = videoStore;
             _appLogService = appLogService;
 
             // Sitenin desteklediği diller (Program.cs); Türkçe her zaman ilk sırada
@@ -102,6 +105,8 @@ namespace SeramikStore.Web.Controllers
                 error = "Masaüstü resmi okunamadı ya da 20 MB'tan büyük.";
             else if (hasNewMobileImage && !_imageProcessor.IsAcceptable(vm.MobileImage))
                 error = "Mobil resmi okunamadı ya da 20 MB'tan büyük.";
+            else if (vm.Video != null)
+                error = _videoStore.Validate(vm.Video, VideoRules.Banner);
 
             var dto = new HomeBannerSaveDto
             {
@@ -109,6 +114,7 @@ namespace SeramikStore.Web.Controllers
                 // Yeni resim henüz kaydedilmedi: doğrulama için yer tutucu
                 ImagePath = hasNewImage ? "pending" : existing?.ImagePath ?? "",
                 MobileImagePath = hasNewMobileImage ? "pending" : vm.RemoveMobileImage ? null : existing?.MobileImagePath,
+                VideoPath = vm.Video != null ? "pending" : vm.RemoveVideo ? null : existing?.VideoPath,
                 LinkUrl = vm.LinkUrl?.Trim(),
                 IsActive = vm.IsActive,
                 StartDate = vm.StartDate,
@@ -120,8 +126,9 @@ namespace SeramikStore.Web.Controllers
             if (error != null)
                 return ShowFormError(vm, existing, translations, error);
 
-            // Resimleri kaydet; kayıt başarısız olursa yeni dosyalar silinir
+            // Dosyaları kaydet; kayıt başarısız olursa yeni dosyalar silinir
             var savedFiles = new List<string>();
+            string? savedVideo = null;
             int id;
             try
             {
@@ -135,6 +142,8 @@ namespace SeramikStore.Web.Controllers
                     dto.MobileImagePath = _imageProcessor.Save(vm.MobileImage!, BannerImageKind.Mobile);
                     savedFiles.Add(dto.MobileImagePath);
                 }
+                if (vm.Video != null)
+                    dto.VideoPath = savedVideo = _videoStore.Save(vm.Video, VideoRules.Banner);
 
                 id = _homeBannerService.Save(dto, CurrentUserId);
             }
@@ -142,9 +151,10 @@ namespace SeramikStore.Web.Controllers
             {
                 foreach (var file in savedFiles)
                     _imageProcessor.Delete(file);
+                _videoStore.Delete(savedVideo, VideoRules.Banner);
 
                 await _appLogService.ErrorAsync("HomeBanner", "Save", "Banner kaydedilemedi", ex);
-                return ShowFormError(vm, existing, translations, "Banner kaydedilemedi. Resim dosyası bozuk olabilir; başka bir dosya deneyin.");
+                return ShowFormError(vm, existing, translations, "Banner kaydedilemedi. Seçtiğiniz dosya bozuk olabilir; başka bir dosya deneyin.");
             }
 
             // Yerine yenisi konan ya da kaldırılan eski dosyalar
@@ -154,6 +164,8 @@ namespace SeramikStore.Web.Controllers
                     _imageProcessor.Delete(existing.ImagePath);
                 if (existing.MobileImagePath != null && existing.MobileImagePath != dto.MobileImagePath)
                     _imageProcessor.Delete(existing.MobileImagePath);
+                if (existing.VideoPath != dto.VideoPath)
+                    _videoStore.Delete(existing.VideoPath, VideoRules.Banner);
             }
 
             var title = translations[0].Title?.Trim();
@@ -181,6 +193,7 @@ namespace SeramikStore.Web.Controllers
             _homeBannerService.Delete(id);
             _imageProcessor.Delete(banner.ImagePath);
             _imageProcessor.Delete(banner.MobileImagePath);
+            _videoStore.Delete(banner.VideoPath, VideoRules.Banner);
 
             await _appLogService.InfoAsync("HomeBanner", "Delete",
                 $"Banner silindi: #{id} {banner.GetTranslation(HomeBannerService.DefaultCultureCode)?.Title}");
@@ -228,6 +241,7 @@ namespace SeramikStore.Web.Controllers
                 EndDate = banner?.EndDate,
                 CurrentImagePath = banner?.ImagePath,
                 CurrentMobileImagePath = banner?.MobileImagePath,
+                CurrentVideoPath = banner?.VideoPath,
                 Translations = _cultureCodes
                     .Select(code => banner?.GetTranslation(code) is { } t
                         ? HomeBannerTranslationInput.From(t)
@@ -242,9 +256,10 @@ namespace SeramikStore.Web.Controllers
             vm.Translations = translations.Select(HomeBannerTranslationInput.From).ToList();
             vm.CurrentImagePath = existing?.ImagePath;
             vm.CurrentMobileImagePath = existing?.MobileImagePath;
+            vm.CurrentVideoPath = existing?.VideoPath;
 
-            ViewData["Error"] = (vm.Image != null || vm.MobileImage != null)
-                ? error + " Seçtiğiniz resimleri yeniden seçmeniz gerekir."
+            ViewData["Error"] = (vm.Image != null || vm.MobileImage != null || vm.Video != null)
+                ? error + " Seçtiğiniz dosyaları yeniden seçmeniz gerekir."
                 : error;
 
             return View("Edit", vm);

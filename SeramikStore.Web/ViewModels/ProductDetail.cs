@@ -32,5 +32,8 @@ namespace SeramikStore.Web.ViewModels
 
         public List<string> ImagePaths { get; set; }
         public List<string> ThumbPaths { get; set; }
+
+        public string? VideoPath { get; set; }
+        public string? VideoPosterPath { get; set; }
     }
 }

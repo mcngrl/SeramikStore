@@ -6,6 +6,9 @@ namespace SeramikStore.Contracts.HomeBanner
         public int Id { get; set; }
         public string ImagePath { get; set; } = "";
         public string? MobileImagePath { get; set; }
+
+        /// <summary>İsteğe bağlı video (MP4); hazır olana kadar resim gösterilir.</summary>
+        public string? VideoPath { get; set; }
         public string? LinkUrl { get; set; }
         public int DisplayOrder { get; set; }
         public bool IsActive { get; set; }
@@ -41,6 +44,9 @@ namespace SeramikStore.Contracts.HomeBanner
         public int Id { get; set; }
         public string ImagePath { get; set; } = "";
         public string? MobileImagePath { get; set; }
+
+        /// <summary>İsteğe bağlı video (MP4); hazır olana kadar resim gösterilir.</summary>
+        public string? VideoPath { get; set; }
         public string? LinkUrl { get; set; }
         public bool IsActive { get; set; }
         public DateTime? StartDate { get; set; }
@@ -56,6 +62,9 @@ namespace SeramikStore.Contracts.HomeBanner
         public int Id { get; set; }
         public string ImagePath { get; set; } = "";
         public string? MobileImagePath { get; set; }
+
+        /// <summary>İsteğe bağlı video (MP4); hazır olana kadar resim gösterilir.</summary>
+        public string? VideoPath { get; set; }
         public string? LinkUrl { get; set; }
         public string Title { get; set; } = "";
         public string? Description { get; set; }

@@ -77,6 +77,24 @@ namespace SeramikStore.Web.ViewModels
         [ValidateNever]
         public string? MainImageKey { get; set; }
 
+        // ---- Video (ürün başına bir tane) ----
+
+        [ValidateNever]
+        public IFormFile? Video { get; set; }
+
+        // Tarayıcının videodan aldığı kapak karesi; gelmezse ana resim gösterilir
+        [ValidateNever]
+        public IFormFile? VideoPoster { get; set; }
+
+        public bool RemoveVideo { get; set; }
+
+        // Sadece gösterim: kayıtlı video her zaman veritabanından okunur
+        [ValidateNever]
+        public string? CurrentVideoPath { get; set; }
+
+        [ValidateNever]
+        public string? CurrentVideoPosterPath { get; set; }
+
 
 
     }

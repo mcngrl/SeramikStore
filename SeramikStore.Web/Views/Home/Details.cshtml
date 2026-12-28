@@ -1,6 +1,19 @@
 ﻿@using SeramikStore.Web.Localization
 @inject IStringLocalizer<CommonResource> L
 @model SeramikStore.Web.ViewModels.ProductDetail
+@{
+    // Galeri sırası: ana resim, video, diğer resimler
+    var gallery = (Model.ImagePaths ?? new List<string>())
+        .Select((path, i) => new { src = path, thumb = Model.ThumbPaths[i], isVideo = false })
+        .ToList();
+    var hasVideo = !string.IsNullOrEmpty(Model.VideoPath);
+    var videoOnly = hasVideo && gallery.Count == 0;
+    if (hasVideo)
+    {
+        gallery.Insert(Math.Min(1, gallery.Count),
+            new { src = Model.VideoPath!, thumb = Model.VideoPosterPath ?? "/images/no-image.png", isVideo = true });
+    }
+}
 
 <div class="container mt-4">
     <div class="row g-4">
@@ -10,15 +23,22 @@
             <div class="border rounded p-3 bg-white">
                 <!-- ANA RESİM -->
                 <div class="position-relative text-center mb-3">
+                    @if (hasVideo)
+                    {
+                        <div id="mainVideoBox" class="product-video-box @(videoOnly ? "" : "d-none")">
+                            <video id="mainVideo" src="@Model.VideoPath" poster="@Model.VideoPosterPath"
+                                   controls playsinline preload="none" aria-label="@L["Ürün videosu"]"></video>
+                        </div>
+                    }
                     <img id="mainImage"
                          src="@(Model.ImagePaths?.FirstOrDefault() ?? "/images/no-image.png")"
-                         class="img-fluid"
+                         class="img-fluid @(videoOnly ? "d-none" : "")"
                          style="max-height:520px; object-fit:contain; cursor:zoom-in;"
                          onclick="openLightbox(currentIndex)"
                          title="Büyütmek için tıklayın" />
 
                     @* Büyüt ikonu *@
-                    <span class="position-absolute bottom-0 end-0 m-2 bg-white rounded px-2 py-1 small text-muted"
+                    <span id="zoomButton" class="position-absolute bottom-0 end-0 m-2 bg-white rounded px-2 py-1 small text-muted @(videoOnly ? "d-none" : "")"
                           style="cursor:pointer; opacity:0.85;"
                           onclick="openLightbox(currentIndex)">
                         <i class="bi bi-arrows-fullscreen"></i>@L["Büyüt"]
@@ -39,12 +59,23 @@
 
                 <!-- THUMBNAILS -->
                 <div class="d-flex justify-content-center gap-2 flex-wrap">
-                    @for (int i = 0; i < Model.ThumbPaths.Count; i++)
+                    @for (int i = 0; i < gallery.Count; i++)
                     {
-                        <img src="@Model.ThumbPaths[i]"
-                             class="img-thumbnail"
-                             style="width:90px;height:90px;object-fit:cover;cursor:pointer"
-                             onclick="setImage(@i)" />
+                        if (gallery[i].isVideo)
+                        {
+                            <button type="button" class="img-thumbnail product-video-thumb"
+                                    onclick="setImage(@i, true)" aria-label="@L["Videoyu oynat"]">
+                                <img src="@gallery[i].thumb" alt="" />
+                                <i class="bi bi-play-circle-fill"></i>
+                            </button>
+                        }
+                        else
+                        {
+                            <img src="@gallery[i].thumb"
+                                 class="img-thumbnail"
+                                 style="width:90px;height:90px;object-fit:cover;cursor:pointer"
+                                 onclick="setImage(@i)" />
+                        }
                     }
                 </div>
             </div>
@@ -260,34 +291,47 @@
 <!-- JS -->
 <script>
     const images   = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ImagePaths ?? new List<string>()));
+    // Galerideki her şey (resimler + video); "images" yalnız resimlerdir ve büyütme penceresinde kullanılır
+    const gallery  = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(gallery.Select(x => new { x.src, x.isVideo })));
     const stockQty  = @Math.Max(0, Model.StockAmount);
     const mtoMax    = @(Model.CanMakeToOrder ? Model.MaxMadeToOrderQty : 0);
     const maxStock  = stockQty > 0 && mtoMax > 0 ? stockQty + mtoMax : (stockQty > 0 ? stockQty : mtoMax);
     let currentIndex = 0;
 
     // --- Galeri ---
-    function setImage(index) {
+    // play: video küçük resmine dokunulduğunda hemen oynat; oklarla gelindiğinde yalnız kapak görünür
+    function setImage(index, play) {
         currentIndex = index;
-        document.getElementById("mainImage").src = images[index];
+        const item  = gallery[index];
+        const image = document.getElementById("mainImage");
+        const video = document.getElementById("mainVideo");
+
+        if (!item.isVideo) image.src = item.src;
+        image.classList.toggle("d-none", item.isVideo);
+        document.getElementById("zoomButton").classList.toggle("d-none", item.isVideo);
+
+        if (video) {
+            document.getElementById("mainVideoBox").classList.toggle("d-none", !item.isVideo);
+            if (!item.isVideo) video.pause();
+            else if (play) video.play().catch(() => { }); // engellenirse oynat düğmesi görünür kalır
+        }
     }
 
     function prevImage() {
-        if (images.length === 0) return;
-        currentIndex = (currentIndex - 1 + images.length) % images.length;
-        setImage(currentIndex);
+        if (gallery.length === 0) return;
+        setImage((currentIndex - 1 + gallery.length) % gallery.length);
     }
 
     function nextImage() {
-        if (images.length === 0) return;
-        currentIndex = (currentIndex + 1) % images.length;
-        setImage(currentIndex);
+        if (gallery.length === 0) return;
+        setImage((currentIndex + 1) % gallery.length);
     }
 
     // --- Lightbox ---
     let lightboxIndex = 0;
 
     function openLightbox(index) {
-        lightboxIndex = index;
+        lightboxIndex = Math.max(0, images.indexOf(gallery[index]?.src));
         updateLightbox();
         new bootstrap.Modal(document.getElementById("lightboxModal")).show();
     }

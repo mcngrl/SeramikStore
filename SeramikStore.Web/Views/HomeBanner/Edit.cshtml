@@ -83,6 +83,16 @@
                     </div>
                 </div>
 
+                <!-- VİDEO -->
+                <div class="mb-4">
+                    <partial name="_VideoPicker" model="@(new VideoPickerViewModel
+                    {
+                        Rules = SeramikStore.Web.Infrastructure.VideoRules.Banner,
+                        HelpText = L["Resmin yerinde sessiz ve döngüde oynar; hazır olana kadar resim görünür. Yatay (16:9) video önerilir, örn. 1920×1080. Üstten ve alttan kırpılır; önemli kısmı ortada tutun."].Value,
+                        CurrentVideoPath = Model.CurrentVideoPath
+                    })" />
+                </div>
+
                 <!-- METİNLER -->
                 <h6 class="small fw-semibold mb-2">@L["Metinler"]</h6>
                 <p class="text-muted small mb-2">
@@ -195,6 +205,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/video-picker.js" asp-append-version="true"></script>
     <script>
         (function () {
             // Seçilen resmi kaydetmeden önce göster

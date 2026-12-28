@@ -33,8 +33,8 @@ namespace SeramikStore.Web.Infrastructure
     {
         public const long MaxFileBytes = 20L * 1024 * 1024;
 
-        /// <summary>Masaüstü ve mobil resim birlikte yüklenebilir.</summary>
-        public const long MaxRequestBytes = 2 * MaxFileBytes + 1024 * 1024;
+        /// <summary>Masaüstü resmi, mobil resim ve video birlikte yüklenebilir.</summary>
+        public const long MaxRequestBytes = 2 * MaxFileBytes + VideoRules.BannerMaxBytes + 1024 * 1024;
 
         private const string UploadUrlPrefix = "/uploads/banners/";
 

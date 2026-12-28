@@ -978,4 +978,10 @@
   <data name="Sipariş tutarınız değişti. Lütfen yeni tutarı kontrol edip tekrar onaylayın." xml:space="preserve">
     <value>Your order total has changed. Please check the new total and confirm again.</value>
   </data>
+  <data name="Videoyu duraklat" xml:space="preserve">
+    <value>Pause video</value>
+  </data>
+  <data name="Videoyu oynat" xml:space="preserve">
+    <value>Play video</value>
+  </data>
 </root>

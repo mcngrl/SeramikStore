@@ -267,4 +267,10 @@
   <data name="Şifre Değiştir" xml:space="preserve">
     <value>Şifre Değiştir</value>
   </data>
+  <data name="Ürün videosu" xml:space="preserve">
+    <value>Ürün videosu</value>
+  </data>
+  <data name="Videoyu oynat" xml:space="preserve">
+    <value>Videoyu oynat</value>
+  </data>
 </root>

@@ -22,12 +22,14 @@ public class ProductController : Controller
     private readonly ICartService _cartService;
     private readonly IOrderService _orderService;
     private readonly IProductImageProcessor _imageProcessor;
+    private readonly IProductVideoProcessor _videoProcessor;
 
     public ProductController(IProductService productService, ICurrencyService currencyService,
         IProductImageService productImageService, ICategoryService categoryService, IFcmService fcmService, ICartService cartService, IOrderService orderService,
-        IProductImageProcessor imageProcessor)
+        IProductImageProcessor imageProcessor, IProductVideoProcessor videoProcessor)
     {
         _imageProcessor = imageProcessor;
+        _videoProcessor = videoProcessor;
         _productService = productService;
         _currencyService = currencyService;
         _productImageService = productImageService;
@@ -122,10 +124,16 @@ public class ProductController : Controller
         if (model.Images != null && model.Images.Count > ProductImageLimits.MaxFilesPerRequest)
             ModelState.AddModelError(nameof(model.Images), $"Tek seferde en fazla {ProductImageLimits.MaxFilesPerRequest} resim yükleyebilirsiniz.");
 
+        if (_videoProcessor.Validate(model.Video) is string videoError)
+            ModelState.AddModelError(nameof(model.Video), videoError);
+
         if (!ModelState.IsValid)
         {
             if (model.Images is { Count: > 0 })
                 ModelState.AddModelError(nameof(model.Images), "Güvenlik nedeniyle tarayıcı seçtiğiniz resimleri tekrar gösteremez; lütfen resimleri yeniden seçin.");
+
+            if (model.Video != null)
+                ModelState.AddModelError(nameof(model.Video), "Güvenlik nedeniyle tarayıcı seçtiğiniz videoyu tekrar gösteremez; lütfen videoyu yeniden seçin.");
 
             model.Currencies = _currencyService.CurrencyList()
                 .Select(x => new SelectListItem
@@ -179,9 +187,18 @@ public class ProductController : Controller
                 ? $"Ürün {upload.Uploaded} resimle birlikte kaydedildi."
                 : "Ürün kaydedildi.";
 
+        if (model.Video != null)
+            TempData["Success"] += " " + SaveVideo(newProductId, model.Video, model.VideoPoster);
+
         return RedirectToAction(nameof(Index), new { highlight = newProductId });
     }
 
+
+    /// <summary>Videoyu kaydeder ve sonuç mesajını döner. Video önceden doğrulanmış olmalıdır.</summary>
+    private string SaveVideo(int productId, IFormFile video, IFormFile? poster) =>
+        _videoProcessor.Save(productId, video, poster)
+            ? "Video yüklendi."
+            : "Video kaydedilemedi; ürünü düzenleyip videoyu yeniden yükleyin.";
 
     [HttpGet]
     public IActionResult Edit(int id)
@@ -192,6 +209,8 @@ public class ProductController : Controller
         {
             return NotFound(); // veya RedirectToAction("Index")
         }
+
+        var video = _videoProcessor.Get(product.Id);
 
         var model = new ProductEditViewModel
         {
@@ -222,7 +241,9 @@ public class ProductController : Controller
                         }).ToList(),
 
             SelectedCategoryIds = product.SelectedCategoryIds,
-            ExistingImages = LoadImageItems(product.Id)
+            ExistingImages = LoadImageItems(product.Id),
+            CurrentVideoPath = video?.VideoPath,
+            CurrentVideoPosterPath = video?.PosterPath
         };
         return View(model);
     }
@@ -246,13 +267,23 @@ public class ProductController : Controller
         if (model.Images != null && model.Images.Count > ProductImageLimits.MaxFilesPerRequest)
             ModelState.AddModelError(nameof(model.Images), $"Tek seferde en fazla {ProductImageLimits.MaxFilesPerRequest} resim yükleyebilirsiniz.");
 
+        if (_videoProcessor.Validate(model.Video) is string videoError)
+            ModelState.AddModelError(nameof(model.Video), videoError);
+
         if (!ModelState.IsValid)
         {
             if (model.Images is { Count: > 0 })
                 ModelState.AddModelError(nameof(model.Images), "Güvenlik nedeniyle tarayıcı seçtiğiniz yeni resimleri tekrar gösteremez; lütfen yeni resimleri yeniden seçin.");
 
+            if (model.Video != null)
+                ModelState.AddModelError(nameof(model.Video), "Güvenlik nedeniyle tarayıcı seçtiğiniz videoyu tekrar gösteremez; lütfen videoyu yeniden seçin.");
+
             // Mevcut resimler veritabanından yeniden okunur (silme işaretleri sıfırlanır)
             model.ExistingImages = LoadImageItems(model.Id);
+
+            var currentVideo = _videoProcessor.Get(model.Id);
+            model.CurrentVideoPath = currentVideo?.VideoPath;
+            model.CurrentVideoPosterPath = currentVideo?.PosterPath;
 
             model.Currencies = _currencyService.CurrencyList()
                 .Select(x => new SelectListItem
@@ -301,6 +332,12 @@ public class ProductController : Controller
         if (images.Uploaded > 0) parts.Add($"{images.Uploaded} resim eklendi.");
         if (images.Deleted > 0) parts.Add($"{images.Deleted} resim silindi.");
         if (images.Skipped > 0) parts.Add($"{images.Skipped} dosya resim olarak okunamadığı veya 20 MB'tan büyük olduğu için atlandı.");
+        // Video: yenisi seçildiyse eskisinin yerine geçer
+        if (model.Video != null)
+            parts.Add(SaveVideo(model.Id, model.Video, model.VideoPoster));
+        else if (model.RemoveVideo && _videoProcessor.Remove(model.Id))
+            parts.Add("Video kaldırıldı.");
+
         TempData["Success"] = string.Join(" ", parts);
 
         return RedirectToAction("Index", new { highlight = model.Id });
@@ -348,7 +385,10 @@ public class ProductController : Controller
             return View("Delete", product);
         }
 
+        // Kayıt ürünle birlikte silinir (CASCADE); dosyalar silme başarılı olunca kaldırılır
+        var video = _videoProcessor.Get(id);
         _productService.DeleteProduct(id);
+        _videoProcessor.DeleteFiles(video);
             TempData["Success"] = "Product deleted successfully.";
             return RedirectToAction(nameof(Index));
 

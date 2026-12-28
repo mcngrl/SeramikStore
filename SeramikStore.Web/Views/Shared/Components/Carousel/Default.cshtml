@@ -19,6 +19,12 @@
             <img src="@slide.ImagePath" alt="@slide.Title" class="d-block w-100"
                  loading="@(isFirst ? "eager" : "lazy")" fetchpriority="@(isFirst ? "high" : null)" />
         </picture>
+        @* Resmin üstünde durur, oynamaya başlayınca görünür. Adresi site.js verir: gösterilmeyen video indirilmez *@
+        @if (!string.IsNullOrEmpty(slide.VideoPath))
+        {
+            <video class="carousel-video" data-src="@slide.VideoPath" muted loop playsinline preload="none"
+                   disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+        }
     }
 }
 
@@ -67,6 +73,15 @@
                                 </a>
                             }
                         </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(item.VideoPath))
+                    {
+                        <button type="button" class="carousel-video-toggle d-none"
+                                data-label-pause="@L["Videoyu duraklat"]" data-label-play="@L["Videoyu oynat"]"
+                                aria-label="@L["Videoyu duraklat"]">
+                            <i class="bi bi-pause-fill"></i>
+                        </button>
                     }
                 </div>
             }
