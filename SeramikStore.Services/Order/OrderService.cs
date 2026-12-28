@@ -30,17 +30,25 @@ namespace SeramikStore.Services
             cmd.Parameters.AddWithValue("@AddressId", orderInfo.AddressId);
             cmd.Parameters.AddWithValue("@CargoAmount", orderInfo.CargoAmount);
             cmd.Parameters.AddWithValue("@PaymentMethod", (object?)orderInfo.PaymentMethod ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@CouponCode", (object?)orderInfo.CouponCode ?? DBNull.Value);
 
             conn.Open();
 
-            using SqlDataReader reader = cmd.ExecuteReader();
-            if (reader.Read())
+            try
             {
-                return new OrderCreateResultDto
+                using SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
                 {
-                    OrderId = Convert.ToInt32(reader["OrderId"]),
-                    Message = reader["Message"].ToString()
-                };
+                    return new OrderCreateResultDto
+                    {
+                        OrderId = Convert.ToInt32(reader["OrderId"]),
+                        Message = reader["Message"].ToString()
+                    };
+                }
+            }
+            catch (SqlException ex) when (ex.Number == CouponUnavailableException.SqlErrorNumber)
+            {
+                throw new CouponUnavailableException(ex);
             }
 
             throw new Exception("Sipariş oluşturulamadı.");
@@ -76,6 +84,9 @@ namespace SeramikStore.Services
                             PaymentMethod = reader["PaymentMethod"] as string,
                             ProductTotal = reader.GetDecimal(reader.GetOrdinal("ProductTotal")),
                             GrandTotal = reader.GetDecimal(reader.GetOrdinal("GrandTotal")),
+                            DiscountAmount = reader.GetDecimal(reader.GetOrdinal("DiscountAmount")),
+                            DiscountPercent = reader["DiscountPercent"] as int?,
+                            CouponCode = reader["CouponCode"] as string,
                             KargoSirketi = reader["KargoSirketi"]?.ToString(),
                             KargoyaVerilmeTarihi = reader["KargoyaVerilmeTarihi"] as DateTime?,
                             KargoTakipNo = reader["KargoTakipNo"]?.ToString(),
@@ -99,6 +110,7 @@ namespace SeramikStore.Services
                                 UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),
                                 Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                                 LineTotal = reader.GetDecimal(reader.GetOrdinal("LineTotal")),
+                                DiscountAmount = reader.GetDecimal(reader.GetOrdinal("DiscountAmount")),
                                 DisplayNo = reader.GetInt32(reader.GetOrdinal("DisplayNo")),
                                 ImagePath = reader["ImagePath"]?.ToString(),
                                 IsMadeToOrder = reader.GetBoolOrDefault("IsMadeToOrder"),
@@ -161,6 +173,7 @@ namespace SeramikStore.Services
                     OrderStatus = reader["OrderStatus"] == DBNull.Value ? "" : reader["OrderStatus"].ToString(),
                     ProductTotal = reader.GetDecimal(reader.GetOrdinal("ProductTotal")),
                     CargoAmount = reader.GetDecimal(reader.GetOrdinal("CargoAmount")),
+                    DiscountAmount = reader.GetDecimal(reader.GetOrdinal("DiscountAmount")),
                     GrandTotal = reader.GetDecimal(reader.GetOrdinal("GrandTotal")),
                     CurrencyCode = reader["CurrencyCode"]?.ToString(),
 
@@ -190,6 +203,7 @@ namespace SeramikStore.Services
                     OrderDate = Convert.ToDateTime(reader["OrderDate"]),
                     ProductTotal = Convert.ToDecimal(reader["ProductTotal"]),
                     CargoAmount = Convert.ToDecimal(reader["CargoAmount"]),
+                    DiscountAmount = Convert.ToDecimal(reader["DiscountAmount"]),
                     GrandTotal = Convert.ToDecimal(reader["GrandTotal"]),
                     CurrencyCode = reader["CurrencyCode"]?.ToString(),
                     PaymentMethod = reader["PaymentMethod"] as string,
@@ -330,7 +344,7 @@ namespace SeramikStore.Services
            }
         }
 
-        public void CancelLastStatus(CancelLastStatusRequestDto request)
+        public bool CancelLastStatus(CancelLastStatusRequestDto request)
         {
             using (var conn = new SqlConnection(_connectionString))
             using (var cmd = new SqlCommand("sp_Order_CancelLastStatus", conn))
@@ -341,7 +355,7 @@ namespace SeramikStore.Services
                 cmd.Parameters.AddWithValue("@UserId", request.UserId);
 
                 conn.Open();
-                cmd.ExecuteNonQuery();
+                return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
             }
         }
 

@@ -1,0 +1,126 @@
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@model CouponIndexViewModel
+@{
+    ViewData["Title"] = L["İndirim Kuponları"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="mb-0"><i class="bi bi-ticket-perforated me-1"></i> @L["Yeni Kupon Üret"]</h6>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> @L["Yönetim Paneli"]
+                    </a>
+                    <a asp-action="Products" class="btn btn-sm btn-primary">
+                        <i class="bi bi-check2-square"></i> @L["Geçerli Ürünler"] (@Model.EligibleProductCount)
+                    </a>
+                </div>
+            </div>
+
+            @if (Model.EligibleProductCount == 0)
+            {
+                <div class="alert alert-warning py-2 small">
+                    <strong>@L["Kupon şu an hiçbir üründe geçerli değil."]</strong>
+                    @L["Müşterilerin kuponu kullanabilmesi için"] <a asp-action="Products" class="alert-link">@L["geçerli ürünleri seçin"]</a>.
+                </div>
+            }
+
+            @if (ViewBag.FormError != null)
+            {
+                <div class="alert alert-danger py-2 small">@L[(string)ViewBag.FormError]</div>
+            }
+
+            <form asp-action="Create" method="post" id="couponForm" class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label asp-for="Form.Name" class="form-label small">@L["Parti adı (yalnızca siz görürsünüz)"]</label>
+                    <input asp-for="Form.Name" class="form-control" maxlength="100" required placeholder="@L["Örn. 28 Aralık stant"]" />
+                </div>
+                <div class="col-4 col-md-2">
+                    <label asp-for="Form.Quantity" class="form-label small">@L["Adet"]</label>
+                    <input asp-for="Form.Quantity" type="number" min="1" max="1000" required class="form-control" />
+                </div>
+                <div class="col-4 col-md-2">
+                    <label asp-for="Form.DiscountPercent" class="form-label small">@L["İndirim %"]</label>
+                    <input asp-for="Form.DiscountPercent" type="number" min="1" max="90" required class="form-control" />
+                </div>
+                <div class="col-12 col-md-2">
+                    <label asp-for="Form.ValidUntil" class="form-label small">@L["Son gün (dahil)"]</label>
+                    <input asp-for="Form.ValidUntil" type="date" asp-format="{0:yyyy-MM-dd}" required class="form-control" />
+                </div>
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-success w-100"><i class="bi bi-plus-lg"></i> @L["Üret"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h6 class="mb-3">@L["Kupon Partileri"]</h6>
+            @if (!Model.Batches.Any())
+            {
+                <p class="text-muted small mb-0">@L["Henüz kupon üretilmedi."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>@L["Parti"]</th>
+                                <th>@L["İndirim"]</th>
+                                <th>@L["Son gün"]</th>
+                                <th class="text-end">@L["Üretilen"]</th>
+                                <th class="text-end">@L["Kullanılan"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model.Batches)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@b.Name</div>
+                                        <div class="text-muted">@b.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                                    </td>
+                                    <td>%@b.DiscountPercent</td>
+                                    <td class="text-nowrap">
+                                        @b.ValidUntil.ToString("dd.MM.yyyy")
+                                        @if (b.IsExpired)
+                                        {
+                                            <span class="badge bg-secondary">@L["Süresi doldu"]</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">@b.TotalCount</td>
+                                    <td class="text-end">@b.UsedCount</td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-action="Detail" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-list-ul"></i> @L["Kodlar"]
+                                        </a>
+                                        <a asp-action="Print" asp-route-id="@b.Id" target="_blank" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-printer"></i> @L["Yazdır"]
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Çift tıklamada iki parti üretilmesin
+        document.getElementById('couponForm').addEventListener('submit', function () {
+            this.querySelector('button[type=submit]').disabled = true;
+        });
+    </script>
+}

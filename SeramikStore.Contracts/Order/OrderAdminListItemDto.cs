@@ -7,6 +7,7 @@
 
         public decimal ProductTotal { get; set; }
         public decimal CargoAmount { get; set; }
+        public decimal DiscountAmount { get; set; }
         public decimal GrandTotal { get; set; }
 
         public string CurrencyCode { get; set; }

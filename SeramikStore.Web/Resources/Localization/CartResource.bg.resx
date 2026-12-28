@@ -423,4 +423,61 @@
   <data name="Kredi Kartı" xml:space="preserve">
     <value>Кредитна карта</value>
   </data>
+  <data name="Kupon" xml:space="preserve">
+    <value>Купон</value>
+  </data>
+  <data name="Kupon İndirimi" xml:space="preserve">
+    <value>Отстъпка с купон</value>
+  </data>
+  <data name="Kupon kodu" xml:space="preserve">
+    <value>Код на купона</value>
+  </data>
+  <data name="Kupon geçerli değil" xml:space="preserve">
+    <value>Купонът не важи</value>
+  </data>
+  <data name="%{0} indirim" xml:space="preserve">
+    <value>{0}% отстъпка</value>
+  </data>
+  <data name="Kaldır" xml:space="preserve">
+    <value>Премахни</value>
+  </data>
+  <data name="Uygula" xml:space="preserve">
+    <value>Приложи</value>
+  </data>
+  <data name="İndirim kuponunuz var mı?" xml:space="preserve">
+    <value>Имате ли купон за отстъпка?</value>
+  </data>
+  <data name="Kupon kodu 6 harf ve rakamdan oluşur. Lütfen kontrol edin." xml:space="preserve">
+    <value>Кодът на купона се състои от 6 букви и цифри. Моля, проверете го.</value>
+  </data>
+  <data name="Sepetinizde kuponun geçerli olduğu ürün yok." xml:space="preserve">
+    <value>В количката ви няма продукт, за който важи купонът.</value>
+  </data>
+  <data name="Kupon yalnızca üyelere özeldir. Kullanmak için üye olun ya da giriş yapın." xml:space="preserve">
+    <value>Купонът е само за членове. Регистрирайте се или влезте, за да го използвате.</value>
+  </data>
+  <data name="Kupon, iptal ettiğiniz siparişin ödeme sayfası kapanana kadar (en çok 1 saat) kullanılamaz." xml:space="preserve">
+    <value>Купонът не може да се използва, докато страницата за плащане на отменената ви поръчка не се затвори (до 1 час).</value>
+  </data>
+  <data name="Çok fazla hatalı kod denediniz. Lütfen 15 dakika sonra tekrar deneyin." xml:space="preserve">
+    <value>Твърде много грешни кодове. Моля, опитайте отново след 15 минути.</value>
+  </data>
+  <data name="Kupon kodu bulunamadı. Lütfen kontrol edin." xml:space="preserve">
+    <value>Кодът на купона не е намерен. Моля, проверете го.</value>
+  </data>
+  <data name="Bu kupon daha önce kullanılmış." xml:space="preserve">
+    <value>Този купон вече е използван.</value>
+  </data>
+  <data name="Bu kupon artık geçerli değil." xml:space="preserve">
+    <value>Този купон вече не е валиден.</value>
+  </data>
+  <data name="Bu kuponun süresi dolmuş." xml:space="preserve">
+    <value>Срокът на този купон е изтекъл.</value>
+  </data>
+  <data name="Giriş Yap" xml:space="preserve">
+    <value>Вход</value>
+  </data>
+  <data name="Üye Ol" xml:space="preserve">
+    <value>Регистрация</value>
+  </data>
 </root>

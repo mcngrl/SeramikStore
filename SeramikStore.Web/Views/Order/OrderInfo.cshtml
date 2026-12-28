@@ -211,6 +211,14 @@
                                         <td colspan="2" class="text-end fw-semibold py-0">@Model.CargoAmount.ToString("N2", culture) @currency</td>
                                     </tr>
 
+                                    @if (Model.DiscountAmount > 0)
+                                    {
+                                        <tr class="border-white">
+                                            <td colspan="2" class="text-end fw-semibold py-0 text-success">@L["Kupon İndirimi"] (@Model.CouponCode, %@Model.DiscountPercent)</td>
+                                            <td colspan="2" class="text-end fw-semibold py-0 text-success">−@Model.DiscountAmount.ToString("N2", culture) @currency</td>
+                                        </tr>
+                                    }
+
                                     <tr class="border-white">
                                         <td colspan="2" class="text-end fw-semibold py-0">@L["Genel Toplam"]</td>
                                         <td colspan="2" class="text-end fw-semibold py-0">@Model.GrandTotal.ToString("N2", culture) @currency</td>

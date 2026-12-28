@@ -1,0 +1,67 @@
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@inject Microsoft.Extensions.Options.IOptions<SeramikStore.Web.Options.CompanyOptions> Company
+@model CouponPrintViewModel
+@{
+    Layout = null;
+    var percent = Model.Batch.DiscountPercent;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L["Kupon Kartları"] - @Model.Batch.Name</title>
+    <link rel="stylesheet" href="~/css/litera.min.css" />
+    <link rel="stylesheet" href="~/css/coupon-print.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="no-print p-3 text-center">
+        @if (Model.IsLocalSite)
+        {
+            <div class="alert alert-danger">
+                <strong>@L["Bu kartları müşteriye vermeyin."]</strong>
+                @L["Site şu an kendi bilgisayarınızda açık. Buradaki kodlar canlı sitede yok ve QR kodlar açılmaz. Kuponları canlı sitede üretip oradan yazdırın."]
+            </div>
+        }
+        <p class="mb-2">@Model.Codes.Count @L["kart, A4 sayfada 10 kart. Yazdırma penceresinde ölçek %100 olsun."]</p>
+        <button type="button" id="printButton" class="btn btn-success">@L["Yazdır"]</button>
+    </div>
+
+    @foreach (var page in Model.Codes.Chunk(10))
+    {
+        <section class="sheet">
+            @foreach (var code in page)
+            {
+                <article class="coupon-card">
+                    <div class="coupon-text">
+                        <div class="coupon-brand">@Company.Value.Name</div>
+                        <div class="coupon-congrats">@L["Tebrikler, indirim kuponu kazandınız!"]</div>
+                        <div class="coupon-percent">%@percent @L["İNDİRİM"]</div>
+                        <div class="coupon-code">@code</div>
+                        <div class="coupon-date">@L["Son gün"]: <strong>@Model.Batch.ValidUntil.ToString("dd.MM.yyyy")</strong></div>
+                        <div class="coupon-terms">@L["Üyelere özel. Seçili ürünlerde, tek alışverişte geçerlidir."]</div>
+                    </div>
+                    <div class="coupon-qr">
+                        <div class="qr" data-url="@(Model.BaseUrl + code)"></div>
+                        <div>@L["Okutun, üye olun, kullanın"]</div>
+                        <div class="coupon-site">@Model.SiteHost</div>
+                    </div>
+                </article>
+            }
+        </section>
+    }
+
+    <script src="~/lib/qrcode-generator/qrcode.js"></script>
+    <script>
+        document.querySelectorAll('.qr').forEach(function (el) {
+            const qr = qrcode(0, 'M');
+            qr.addData(el.dataset.url);
+            qr.make();
+            el.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+        });
+        document.getElementById('printButton').addEventListener('click', function () { window.print(); });
+    </script>
+</body>
+</html>

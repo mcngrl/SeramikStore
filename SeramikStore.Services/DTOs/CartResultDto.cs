@@ -5,6 +5,9 @@ namespace SeramikStore.Services.DTOs
 		public List<CartItemDto> Items { get; set; } = new();
 		public CartSummaryDto Summary { get; set; }
 
+		/// <summary>Girilmiş kupon; yoksa null.</summary>
+		public SeramikStore.Contracts.Coupon.CartCouponDto? Coupon { get; set; }
+
 		// Kargoya verilme süreleri (iş günü): FulfillmentSetting tablosundan doldurulur
 		public int InStockShipDays { get; set; }
 		public int MadeToOrderShipDays { get; set; }

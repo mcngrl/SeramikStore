@@ -62,6 +62,10 @@
 
                                         <td class="text-end fw-bold">
                                             @item.GrandTotal.ToString("N2", culture) @item.CurrencyCode
+                                            @if (item.DiscountAmount > 0)
+                                            {
+                                                <div class="small fw-normal text-success">@L["Kupon İndirimi"]: −@item.DiscountAmount.ToString("N2", culture)</div>
+                                            }
                                         </td>
 
                                         <td>

@@ -1,0 +1,63 @@
+@using SeramikStore.Web.Localization
+@inject IStringLocalizer<AccountResource> L
+@model SeramikStore.Web.ViewModels.CouponLandingViewModel
+@{
+    ViewData["Title"] = L["İndirim Kuponunuz"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm text-center">
+            <div class="card-body p-4">
+                @if (Model.Code == null)
+                {
+                    <i class="bi bi-ticket-perforated fs-1 text-secondary"></i>
+                    <h5 class="mt-2">@L["Kupon kodu okunamadı"]</h5>
+                    <p class="text-muted">@L["Lütfen kartınızdaki QR kodu yeniden okutun."]</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">@L["Ürünleri İncele"]</a>
+                }
+                else
+                {
+                    <i class="bi bi-gift fs-1 text-success"></i>
+                    <h5 class="mt-2">@L["İndirim Kuponunuz"]</h5>
+                    <div class="display-6 font-monospace fw-bold border rounded py-2 my-3">@Model.Code</div>
+                    @if (Model.IsMember)
+                    {
+                        <p class="text-muted">@L["Kupon, seçili ürünlerde ve kartınızda yazan son güne kadar tek alışverişte geçerlidir."]</p>
+                        <p class="small">@L["Alışveriş yaparken kuponunuz sepetinize kendiliğinden uygulanır."]</p>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-success">@L["Ürünleri İncele"]</a>
+                    }
+                    else
+                    {
+                        <p class="text-muted">@L["Kupon yalnızca üyelere özeldir. Üye olun ya da giriş yapın; kartınızda yazan son güne kadar seçili ürünlerde, tek alışverişte kullanabilirsiniz."]</p>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-success">@L["Üye Ol"]</a>
+                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/kupon/{Model.Code}")" class="btn btn-outline-primary">@L["Giriş Yap"]</a>
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-link">@L["Ürünleri İncele"]</a>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Code != null && Model.Products.Any())
+{
+    <h6 class="text-center mt-4 mb-3">@L["Kuponunuzun geçerli olduğu ürünler"]</h6>
+    <div class="row g-3 justify-content-center">
+        @foreach (var p in Model.Products)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <a asp-controller="Home" asp-action="Details" asp-route-id="@p.Id" class="card h-100 text-decoration-none text-dark">
+                    <img src="@p.ImageThumbPath" alt="@p.ProductName" loading="lazy" class="card-img-top" />
+                    <span class="card-body p-2 small">
+                        <span class="d-block fw-semibold">@p.ProductName</span>
+                        @p.UnitPrice.ToString("N2") @p.CurrencyCode
+                    </span>
+                </a>
+            </div>
+        }
+    </div>
+}

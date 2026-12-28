@@ -122,6 +122,14 @@
                             @item.LineTotal.ToString("N2", culture)
                             @item.CurrencyCode.ToString().ToUpper()
                         </div>
+                        @if (item.CouponDiscount > 0)
+                        {
+                            <div class="text-success small">@L["Kupon"]: −@item.CouponDiscount.ToString("N2", culture)</div>
+                        }
+                        else if (Model.Coupon?.IsApplied == true)
+                        {
+                            <div class="text-muted small">@L["Kupon geçerli değil"]</div>
+                        }
                     </div>
 
                     <!-- Sil -->
@@ -155,6 +163,14 @@
                         <span>@kargo.ToString("N2", culture) @CurrencyCode</span>
                     </div>
 
+                    @if (Model.Summary.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between mb-2 small text-success">
+                            <span>@L["Kupon İndirimi"]</span>
+                            <span>−@Model.Summary.DiscountAmount.ToString("N2", culture) @CurrencyCode</span>
+                        </div>
+                    }
+
                     <hr class="my-2" />
 
                     @* Toplam: fs-5 → fs-6 *@
@@ -162,6 +178,8 @@
                         <span>@L["Toplam Tutar"]</span>
                         <span>@toplam.ToString("N2", culture) @CurrencyCode</span>
                     </div>
+
+                    <partial name="_CouponBox" model="Model" />
 
                     @* Kargoya verilme süresi: üretim satırı varsa siparişin tamamı onun süresine göre çıkar *@
                     <div class="ship-note @(Model.HasMadeToOrderItems ? "ship-note-mto" : "") mt-3 small">

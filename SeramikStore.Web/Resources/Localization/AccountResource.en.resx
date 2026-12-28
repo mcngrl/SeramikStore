@@ -951,4 +951,31 @@
   <data name="Stokta {0} adet var. En fazla bu kadar ekleyebilirsiniz." xml:space="preserve">
     <value>There are {0} items in stock. You can add up to this amount.</value>
   </data>
+  <data name="İndirim Kuponunuz" xml:space="preserve">
+    <value>Your Discount Coupon</value>
+  </data>
+  <data name="Kupon kodu okunamadı" xml:space="preserve">
+    <value>The coupon code could not be read</value>
+  </data>
+  <data name="Lütfen kartınızdaki QR kodu yeniden okutun." xml:space="preserve">
+    <value>Please scan the QR code on your card again.</value>
+  </data>
+  <data name="Ürünleri İncele" xml:space="preserve">
+    <value>Browse Products</value>
+  </data>
+  <data name="Kupon, seçili ürünlerde ve kartınızda yazan son güne kadar tek alışverişte geçerlidir." xml:space="preserve">
+    <value>The coupon is valid on selected products, for a single order, until the last day printed on your card.</value>
+  </data>
+  <data name="Kupon yalnızca üyelere özeldir. Üye olun ya da giriş yapın; kartınızda yazan son güne kadar seçili ürünlerde, tek alışverişte kullanabilirsiniz." xml:space="preserve">
+    <value>The coupon is for members only. Sign up or log in to use it on selected products, in a single order, until the last day printed on your card.</value>
+  </data>
+  <data name="Alışveriş yaparken kuponunuz sepetinize kendiliğinden uygulanır." xml:space="preserve">
+    <value>Your coupon is applied to your cart automatically.</value>
+  </data>
+  <data name="Kuponunuzun geçerli olduğu ürünler" xml:space="preserve">
+    <value>Products your coupon applies to</value>
+  </data>
+  <data name="Sipariş tutarınız değişti. Lütfen yeni tutarı kontrol edip tekrar onaylayın." xml:space="preserve">
+    <value>Your order total has changed. Please check the new total and confirm again.</value>
+  </data>
 </root>

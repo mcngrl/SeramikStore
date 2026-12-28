@@ -79,6 +79,14 @@
                             <span>@kargo.ToString("N2", culture) @CurrencyCode</span>
                         </div>
 
+                        @if (Model.DiscountAmount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 text-success">
+                                <span>@L["Kupon İndirimi"]</span>
+                                <span>−@Model.DiscountAmount.ToString("N2", culture) @CurrencyCode</span>
+                            </div>
+                        }
+
                         <hr />
 
                         <div class="d-flex justify-content-between fw-bold fs-5">

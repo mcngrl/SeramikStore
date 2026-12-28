@@ -9,6 +9,9 @@ namespace SeramikStore.Services.DTOs
         public decimal UnitPrice { get; set; }
         public int Quantity { get; set; }
         public decimal LineTotal { get; set; }
+
+        /// <summary>Bu satıra düşen kupon indirimi (kupon yoksa ya da üründe geçerli değilse 0).</summary>
+        public decimal CouponDiscount { get; set; }
         public int? UserId { get; set; }
 
         public int StockAmount { get; set; }

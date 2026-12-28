@@ -159,6 +159,24 @@
                 </div>
 
                 <div class="col-6 col-md-4">
+                    <a asp-controller="Coupon" asp-action="Index" class="text-decoration-none">
+                        <div class="card h-100 border border-success">
+                            <div class="card-body d-flex flex-column gap-2 position-relative">
+                                <span class="badge bg-success position-absolute top-0 end-0 m-2">@L["Yeni"]</span>
+                                <div class="admin-card-icon rounded p-2 bg-success-subtle">
+                                    <i class="bi bi-ticket-perforated fs-5 text-success"></i>
+                                </div>
+                                <div>
+                                    <p class="fw-semibold mb-1">@L["İndirim Kuponları"]</p>
+                                    <p class="text-muted small mb-0">@L["Kupon üret, kart yazdır, kullanımı izle"]</p>
+                                </div>
+                                <span class="text-success small">@L["Yönet →"]</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-6 col-md-4">
                     <a asp-controller="HomeBanner" asp-action="Index" class="text-decoration-none">
                         <div class="card h-100 border border-success">
                             <div class="card-body d-flex flex-column gap-2 position-relative">

@@ -224,6 +224,16 @@
                                     </th>
                                 </tr>
 
+                                @if (Model.DiscountAmount > 0)
+                                {
+                                    <tr class="text-success">
+                                        <th></th>
+                                        <th></th>
+                                        <th class="text-end fw-bold">@L["Kupon İndirimi"] (@Model.CouponCode, %@Model.DiscountPercent)</th>
+                                        <th class="text-end">−@Model.DiscountAmount.ToString("N2", culture) @currency</th>
+                                    </tr>
+                                }
+
                                 <tr>
                                     <th></th>
                                     <th></th>

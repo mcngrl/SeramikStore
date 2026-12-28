@@ -17,6 +17,10 @@ namespace SeramikStore.Contracts.Order
         /// <summary>"CreditCard" | "Transfer"; null = alan eklenmeden önceki sipariş</summary>
         public string? PaymentMethod { get; set; }
         public decimal ProductTotal { get; set; }
+        /// <summary>Kupon indirimi; GrandTotal'dan düşülmüştür.</summary>
+        public decimal DiscountAmount { get; set; }
+        public int? DiscountPercent { get; set; }
+        public string? CouponCode { get; set; }
         public decimal GrandTotal { get; set; }
         public string KargoSirketi { get; set; }
         public DateTime? KargoyaVerilmeTarihi { get; set; }

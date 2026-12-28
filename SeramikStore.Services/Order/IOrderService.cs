@@ -19,7 +19,8 @@ namespace SeramikStore.Services
 
         List<StatusOptionDto> GetNextStatusesForUpdate(int orderId);
         OrderStatusUpdateResultDto UpdateOrderStatus(int orderId, int newStatusCode, int userId);
-        void CancelLastStatus(CancelLastStatusRequestDto request);
+        /// <summary>Son durumu geri alır. İptal geri alınırken siparişin kuponu başka siparişte kullanılmışsa false.</summary>
+        bool CancelLastStatus(CancelLastStatusRequestDto request);
         List<OrderStatusProcessDto> GetStatusProcess(int orderId);
         List<OrderStatusHistoryDto> GetStatusHistory(int orderId);
 

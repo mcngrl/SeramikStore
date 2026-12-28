@@ -62,7 +62,7 @@ namespace SeramikStore.Web.Controllers
             {
                 Id = i.ProductCode ?? "P",
                 Name = i.ProductName ?? "Urun",
-                Price = i.LineTotal
+                Price = i.LineTotal - i.DiscountAmount
             }).ToList();
 
             if (order.CargoAmount > 0)

@@ -103,6 +103,9 @@ builder.Services.AddScoped<IShippingSettingService, ShippingSettingService>();
 builder.Services.AddScoped<IFulfillmentSettingService, FulfillmentSettingService>();
 builder.Services.AddScoped<IQuoteRequestService, QuoteRequestService>();
 builder.Services.AddScoped<IHomeBannerService, HomeBannerService>();
+builder.Services.AddSingleton<CouponAttemptLimiter>();
+builder.Services.AddScoped<ICouponService, CouponService>();
+builder.Services.AddScoped<SeramikStore.Web.Infrastructure.CheckoutCoupon>();
 builder.Services.AddScoped<SeramikStore.Web.Infrastructure.IBannerImageProcessor, SeramikStore.Web.Infrastructure.BannerImageProcessor>();
 
 

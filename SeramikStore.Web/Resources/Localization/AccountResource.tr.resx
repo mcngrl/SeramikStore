@@ -786,4 +786,31 @@
   <data name="Stokta {0} adet var. En fazla bu kadar ekleyebilirsiniz." xml:space="preserve">
     <value>Stokta {0} adet var. En fazla bu kadar ekleyebilirsiniz.</value>
   </data>
+  <data name="İndirim Kuponunuz" xml:space="preserve">
+    <value>İndirim Kuponunuz</value>
+  </data>
+  <data name="Kupon kodu okunamadı" xml:space="preserve">
+    <value>Kupon kodu okunamadı</value>
+  </data>
+  <data name="Lütfen kartınızdaki QR kodu yeniden okutun." xml:space="preserve">
+    <value>Lütfen kartınızdaki QR kodu yeniden okutun.</value>
+  </data>
+  <data name="Ürünleri İncele" xml:space="preserve">
+    <value>Ürünleri İncele</value>
+  </data>
+  <data name="Kupon, seçili ürünlerde ve kartınızda yazan son güne kadar tek alışverişte geçerlidir." xml:space="preserve">
+    <value>Kupon, seçili ürünlerde ve kartınızda yazan son güne kadar tek alışverişte geçerlidir.</value>
+  </data>
+  <data name="Kupon yalnızca üyelere özeldir. Üye olun ya da giriş yapın; kartınızda yazan son güne kadar seçili ürünlerde, tek alışverişte kullanabilirsiniz." xml:space="preserve">
+    <value>Kupon yalnızca üyelere özeldir. Üye olun ya da giriş yapın; kartınızda yazan son güne kadar seçili ürünlerde, tek alışverişte kullanabilirsiniz.</value>
+  </data>
+  <data name="Alışveriş yaparken kuponunuz sepetinize kendiliğinden uygulanır." xml:space="preserve">
+    <value>Alışveriş yaparken kuponunuz sepetinize kendiliğinden uygulanır.</value>
+  </data>
+  <data name="Kuponunuzun geçerli olduğu ürünler" xml:space="preserve">
+    <value>Kuponunuzun geçerli olduğu ürünler</value>
+  </data>
+  <data name="Sipariş tutarınız değişti. Lütfen yeni tutarı kontrol edip tekrar onaylayın." xml:space="preserve">
+    <value>Sipariş tutarınız değişti. Lütfen yeni tutarı kontrol edip tekrar onaylayın.</value>
+  </data>
 </root>

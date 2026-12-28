@@ -423,4 +423,61 @@
   <data name="Kredi Kartı" xml:space="preserve">
     <value>Kredi Kartı</value>
   </data>
+  <data name="Kupon" xml:space="preserve">
+    <value>Kupon</value>
+  </data>
+  <data name="Kupon İndirimi" xml:space="preserve">
+    <value>Kupon İndirimi</value>
+  </data>
+  <data name="Kupon kodu" xml:space="preserve">
+    <value>Kupon kodu</value>
+  </data>
+  <data name="Kupon geçerli değil" xml:space="preserve">
+    <value>Kupon geçerli değil</value>
+  </data>
+  <data name="%{0} indirim" xml:space="preserve">
+    <value>%{0} indirim</value>
+  </data>
+  <data name="Kaldır" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Uygula" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="İndirim kuponunuz var mı?" xml:space="preserve">
+    <value>İndirim kuponunuz var mı?</value>
+  </data>
+  <data name="Kupon kodu 6 harf ve rakamdan oluşur. Lütfen kontrol edin." xml:space="preserve">
+    <value>Kupon kodu 6 harf ve rakamdan oluşur. Lütfen kontrol edin.</value>
+  </data>
+  <data name="Sepetinizde kuponun geçerli olduğu ürün yok." xml:space="preserve">
+    <value>Sepetinizde kuponun geçerli olduğu ürün yok.</value>
+  </data>
+  <data name="Kupon yalnızca üyelere özeldir. Kullanmak için üye olun ya da giriş yapın." xml:space="preserve">
+    <value>Kupon yalnızca üyelere özeldir. Kullanmak için üye olun ya da giriş yapın.</value>
+  </data>
+  <data name="Kupon, iptal ettiğiniz siparişin ödeme sayfası kapanana kadar (en çok 1 saat) kullanılamaz." xml:space="preserve">
+    <value>Kupon, iptal ettiğiniz siparişin ödeme sayfası kapanana kadar (en çok 1 saat) kullanılamaz.</value>
+  </data>
+  <data name="Çok fazla hatalı kod denediniz. Lütfen 15 dakika sonra tekrar deneyin." xml:space="preserve">
+    <value>Çok fazla hatalı kod denediniz. Lütfen 15 dakika sonra tekrar deneyin.</value>
+  </data>
+  <data name="Kupon kodu bulunamadı. Lütfen kontrol edin." xml:space="preserve">
+    <value>Kupon kodu bulunamadı. Lütfen kontrol edin.</value>
+  </data>
+  <data name="Bu kupon daha önce kullanılmış." xml:space="preserve">
+    <value>Bu kupon daha önce kullanılmış.</value>
+  </data>
+  <data name="Bu kupon artık geçerli değil." xml:space="preserve">
+    <value>Bu kupon artık geçerli değil.</value>
+  </data>
+  <data name="Bu kuponun süresi dolmuş." xml:space="preserve">
+    <value>Bu kuponun süresi dolmuş.</value>
+  </data>
+  <data name="Giriş Yap" xml:space="preserve">
+    <value>Giriş Yap</value>
+  </data>
+  <data name="Üye Ol" xml:space="preserve">
+    <value>Üye Ol</value>
+  </data>
 </root>

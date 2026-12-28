@@ -31,14 +31,17 @@ namespace SeramikStore.Web.Controllers
         private readonly IProductService _productService;
         private readonly IFulfillmentSettingService _fulfillmentSettingService;
         private readonly IStringLocalizer<AccountResource> _localizer;
+        private readonly CheckoutCoupon _checkoutCoupon;
 
         public CartController(
             IUserAddressService userAddressService,
             ICartService cartService,
             IProductService productService,
             IFulfillmentSettingService fulfillmentSettingService,
-            IStringLocalizer<AccountResource> localizer)
+            IStringLocalizer<AccountResource> localizer,
+            CheckoutCoupon checkoutCoupon)
         {
+            _checkoutCoupon = checkoutCoupon;
             _userAddressService = userAddressService;
             _cartService = cartService;
             _productService = productService;
@@ -101,6 +104,8 @@ namespace SeramikStore.Web.Controllers
                return RedirectToAction("EmptyCart");
             }
 
+            _checkoutCoupon.Apply(cartResult);
+
             var shipping = _fulfillmentSettingService.Get();
             cartResult.InStockShipDays = shipping.InStockShipDays;
             cartResult.MadeToOrderShipDays = shipping.MadeToOrderShipDays;
@@ -112,6 +117,28 @@ namespace SeramikStore.Web.Controllers
             return View(cartResult);
         }
 
+
+        /// <summary>Kodu saklar; geçerliliğini sepet sayfası kontrol edip gösterir.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ApplyCoupon(string? code)
+        {
+            var normalized = ModelState.IsValid ? CouponCode.Normalize(code) : null;
+            if (normalized == null)
+                TempData["CouponFormatError"] = true;
+            else
+                _checkoutCoupon.Remember(normalized);
+
+            return RedirectToAction(nameof(Summary));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult RemoveCoupon()
+        {
+            _checkoutCoupon.Forget();
+            return RedirectToAction(nameof(Summary));
+        }
 
         [HttpGet]
         public IActionResult DeleteCartItem(int id)
@@ -279,6 +306,8 @@ namespace SeramikStore.Web.Controllers
                     new { returnUrl = Url.Action("AddressDetail", "Cart") });
             }
 
+            _checkoutCoupon.Apply(cartResult);
+
             var addresses = _userAddressService.GetByUserId((int)userId);
 
             var vm = new AddressSelectViewModel
@@ -303,6 +332,7 @@ namespace SeramikStore.Web.Controllers
 
                 TotalAmount = cartResult.Summary.TotalAmount,
                 CargoAmount = cartResult.Summary.CargoAmount,
+                DiscountAmount = cartResult.Summary.DiscountAmount,
                 GrandTotal = cartResult.Summary.GrandTotal,
                 CurrencyCode = cartResult.Summary.CurrencyCode
             };

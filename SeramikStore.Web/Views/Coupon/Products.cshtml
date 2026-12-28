@@ -1,0 +1,65 @@
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@model List<CouponProductViewModel>
+@{
+    ViewData["Title"] = L["Kuponun Geçerli Olduğu Ürünler"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <form asp-action="Products" method="post" class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h6 class="mb-0"><i class="bi bi-check2-square me-1"></i> @L["Kuponun Geçerli Olduğu Ürünler"]</h6>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> @L["Kuponlar"]</a>
+            </div>
+            <p class="text-muted small">@L["İndirim yalnızca işaretli ürünlere uygulanır. Yeni eklenen ürünler işaretsiz gelir. Bütün kuponlar için geçerlidir."]</p>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 sticky-top bg-white py-2">
+                <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-save"></i> @L["Kaydet"]</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" data-check-all="true">@L["Tümünü seç"]</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-check-all="false">@L["Tümünü kaldır"]</button>
+                <span class="small text-muted"><span id="selectedCount"></span> / @Model.Count @L["ürün seçili"]</span>
+            </div>
+
+            <div class="row g-2">
+                @foreach (var p in Model)
+                {
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <label class="d-flex align-items-center gap-2 border rounded p-2 h-100">
+                            <input type="checkbox" class="form-check-input mt-0 js-product" name="productIds" value="@p.Id" checked="@p.IsCouponEligible" />
+                            @if (p.ImageThumbPath != null)
+                            {
+                                <img src="@p.ImageThumbPath" alt="" width="48" height="48" loading="lazy" class="rounded object-fit-cover" />
+                            }
+                            <span class="small">
+                                <span class="d-block fw-semibold">@p.ProductName</span>
+                                <span class="text-muted">@p.ProductCode · @p.UnitPrice.ToString("N2") @p.CurrencyCode</span>
+                                @if (!p.IsVisibleOnSite)
+                                {
+                                    <span class="badge bg-secondary">@L["Sitede görünmüyor"]</span>
+                                }
+                            </span>
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const boxes = Array.from(document.querySelectorAll('.js-product'));
+            const update = () => document.getElementById('selectedCount').textContent = boxes.filter(b => b.checked).length;
+            boxes.forEach(b => b.addEventListener('change', update));
+            document.querySelectorAll('[data-check-all]').forEach(btn => btn.addEventListener('click', function () {
+                boxes.forEach(b => b.checked = btn.dataset.checkAll === 'true');
+                update();
+            }));
+            window.addEventListener('pageshow', update);
+        })();
+    </script>
+}

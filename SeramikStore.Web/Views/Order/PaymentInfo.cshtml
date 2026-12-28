@@ -85,6 +85,15 @@
                                     <th class="text-end fw-bold">@L["Kargo Tutarı"]</th>
                                     <th class="text-end">@kargo.ToString("N2", culture)  @CurrencyCode.ToUpper()</th>
                                 </tr>
+                                @if (Model.DiscountAmount > 0)
+                                {
+                                    <tr class="text-success">
+                                        <th></th>
+                                        <th class="text-end"></th>
+                                        <th class="text-end fw-bold">@L["Kupon İndirimi"] (@Model.CouponCode)</th>
+                                        <th class="text-end">−@Model.DiscountAmount.ToString("N2", culture)  @CurrencyCode.ToUpper()</th>
+                                    </tr>
+                                }
                                 <tr>
                                     <th></th>
                                     <th class="text-end"></th>
@@ -177,6 +186,7 @@
                 <form asp-action="CreateOrder" method="post" id="createOrderForm">
                     <input type="hidden" name="AddressId" value="@Model.Address.Id" />
                     <input type="hidden" name="PaymentMethod" value="@Model.PaymentMethod" />
+                    <input type="hidden" name="DisplayedTotal" value="@Model.DisplayedTotal" />
 
                     <button type="submit" class="btn btn-success w-100" id="btnCreateOrder">
                         @if (Model.IsCardPayment)

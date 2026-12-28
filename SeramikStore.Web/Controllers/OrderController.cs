@@ -25,14 +25,17 @@ namespace SeramikStore.Web.Controllers
         private readonly IReturnService _returnService;
         private readonly IOrderReturnManager _orderReturnManager;
         private INotificationService _notificationService;
+        private readonly CheckoutCoupon _checkoutCoupon;
         public OrderController(IOrderService orderService,
             IUserAddressService userAddressService,
             ICartService cartService, 
             IOptions<CompanyOptions> companyOptions,
             IReturnService returnService,
             IOrderReturnManager orderReturnManager,
-            INotificationService notificationService)
+            INotificationService notificationService,
+            CheckoutCoupon checkoutCoupon)
         {
+            _checkoutCoupon = checkoutCoupon;
             _orderService = orderService;
             _userAddressService = userAddressService;
             _cartService = cartService;
@@ -160,13 +163,31 @@ namespace SeramikStore.Web.Controllers
                 return RedirectToAction("Summary", "Cart");
             }
 
-            OrderCreateResultDto result = _orderService.CreateOrder(new OrderCreateDto
+            _checkoutCoupon.Apply(cart);
+
+            // Özet ekranı açıkken fiyat değişmiş ya da kupon kullanılamaz olmuş olabilir: yeni tutarı görmeden sipariş verilmesin
+            if (model.DisplayedTotal != OrderCreatePostModel.FormatTotal(cart.Summary.GrandTotal))
+                return TotalChanged();
+
+            OrderCreateResultDto result;
+            try
             {
-                UserId = userId.Value,
-                AddressId = address.Id,
-                CargoAmount = cart.Summary.CargoAmount,     // tutarlar formdan değil, sunucudaki sepetten
-                PaymentMethod = model.PaymentMethod
-            });
+                result = _orderService.CreateOrder(new OrderCreateDto
+                {
+                    UserId = userId.Value,
+                    AddressId = address.Id,
+                    CargoAmount = cart.Summary.CargoAmount,     // tutarlar formdan değil, sunucudaki sepetten
+                    PaymentMethod = model.PaymentMethod,
+                    CouponCode = cart.Coupon is { IsApplied: true } coupon ? coupon.Code : null
+                });
+            }
+            catch (CouponUnavailableException)
+            {
+                return TotalChanged();
+            }
+
+            if (cart.Coupon is { IsApplied: true })
+                _checkoutCoupon.Forget();
 
             HttpContext.Session.Remove("CheckoutAddressId");
             HttpContext.Session.Remove("CheckoutPaymentMethod");
@@ -184,6 +205,12 @@ namespace SeramikStore.Web.Controllers
             );
 
             return RedirectToAction("OrderInfo", new { id = result.OrderId });
+        }
+
+        private IActionResult TotalChanged()
+        {
+            TempData["Error"] = "Sipariş tutarınız değişti. Lütfen yeni tutarı kontrol edip tekrar onaylayın.";
+            return RedirectToAction(nameof(PaymentInfo));
         }
 
         [HttpGet]
@@ -210,7 +237,7 @@ namespace SeramikStore.Web.Controllers
             if (address == null || address.UserId != userId)
                 return RedirectToAction("AddressDetail", "Cart");
 
-    
+            _checkoutCoupon.Apply(cartResult);
 
             var vmPayment = new OrderPaymentInfoViewModel
             {
@@ -240,6 +267,8 @@ namespace SeramikStore.Web.Controllers
                 },
                 TotalAmount = cartResult.Summary.TotalAmount,
                 CargoAmount = cartResult.Summary.CargoAmount,
+                DiscountAmount = cartResult.Summary.DiscountAmount,
+                CouponCode = cartResult.Coupon is { IsApplied: true } coupon ? coupon.Code : null,
                 GrandTotal = cartResult.Summary.GrandTotal,
                 CurrencyCode = cartResult.Summary.CurrencyCode,
                 PaymentMethod = HttpContext.Session.GetString("CheckoutPaymentMethod") ?? PaymentMethods.Transfer,
@@ -275,6 +304,8 @@ namespace SeramikStore.Web.Controllers
 
             if (!ModelState.IsValid)
             {
+                _checkoutCoupon.Apply(cartResult);
+
                 var vm = new AddressSelectViewModel
                 {
                     PaymentMethod = model.PaymentMethod,
@@ -293,6 +324,7 @@ namespace SeramikStore.Web.Controllers
                     }).ToList(),
                     TotalAmount = cartResult.Summary.TotalAmount,
                     CargoAmount = cartResult.Summary.CargoAmount,
+                    DiscountAmount = cartResult.Summary.DiscountAmount,
                     GrandTotal = cartResult.Summary.GrandTotal,
                     CurrencyCode = cartResult.Summary.CurrencyCode,
                 };
@@ -390,11 +422,17 @@ namespace SeramikStore.Web.Controllers
             if (userId is null || HttpContext.Session.GetString("session_RoleName") != "Admin")
                 return RedirectToAction("Index", "Home");
 
-            _orderService.CancelLastStatus(new CancelLastStatusRequestDto
+            var reverted = _orderService.CancelLastStatus(new CancelLastStatusRequestDto
             {
                 OrderId = orderId,
                 UserId = userId.Value
             });
+
+            if (!reverted)
+            {
+                TempData["Error"] = "İptal geri alınamaz: bu siparişin kuponu başka bir siparişte kullanıldı.";
+                return RedirectToAction("OrderEditForAdmin", new { id = orderId });
+            }
 
             return RedirectToAction("CustomerOrders", new { highlightId = orderId });
         }
