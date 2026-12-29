@@ -9,6 +9,7 @@ using SeramikStore.Contracts.Reason;
 using SeramikStore.Contracts.Return;
 using SeramikStore.Entities.Enums;
 using SeramikStore.Services;
+using SeramikStore.Web.Infrastructure;
 using SeramikStore.Web.Options;
 using SeramikStore.Web.ViewModels;
 using SeramikStore.Web.ViewModels.Return;
@@ -26,12 +27,14 @@ namespace SeramikStore.Web.Controllers
         private readonly IUserAddressService _userAddressService;
         private readonly ICartService _cartService;
         private readonly CompanyOptions _company;
+        private readonly OrderNotifier _orderNotifier;
         public ReturnController(
             IReturnService returnService,
             IReasonService reasonService,
             IOrderService orderService,
             IUserAddressService userAddressService,
-            ICartService cartService, IOptions<CompanyOptions> companyOptions, IOrderReturnManager orderReturnManager)
+            ICartService cartService, IOptions<CompanyOptions> companyOptions, IOrderReturnManager orderReturnManager,
+            OrderNotifier orderNotifier)
         {
             _reasonService = reasonService;
             _returnService = returnService;
@@ -40,6 +43,7 @@ namespace SeramikStore.Web.Controllers
             _cartService = cartService;
             _company = companyOptions.Value;
             _orderReturnManager = orderReturnManager;
+            _orderNotifier = orderNotifier;
         }
 
 
@@ -66,7 +70,7 @@ namespace SeramikStore.Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult CreateReturn(ReturnCreateViewModel model)
+        public async Task<IActionResult> CreateReturn(ReturnCreateViewModel model)
         {
             var userId = HttpContext.Session.GetInt32("session_UserId");
 
@@ -190,6 +194,8 @@ namespace SeramikStore.Web.Controllers
                bool IsFinalReturnForOrder = !_orderReturnManager.IsOrderReturnable(model.OrderId, userId.Value);
 
                 _returnService.UpdateReturnCargoAmount(newReturnId, IsFinalReturnForOrder);
+
+                await _orderNotifier.ReturnRequestedAsync(model.OrderId, newReturnId);
 
                 return RedirectToAction("OrderInfo", "Order", new { id = model.OrderId });
             }

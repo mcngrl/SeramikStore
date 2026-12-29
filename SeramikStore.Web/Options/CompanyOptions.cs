@@ -6,6 +6,8 @@ namespace SeramikStore.Web.Options
         public string Address { get; set; }
         public string Phone { get; set; }
         public string Email { get; set; }
+        /// <summary>Yeni sipariş e-postasının gideceği yönetici adresleri (virgülle ayrılmış). Boşsa Email kullanılır.</summary>
+        public string? OrderNotificationEmails { get; set; }
         public string LogoUrl { get; set; }
         public string LogoUrlForEmail { get; set; }       
         public string IconUrl { get; set; }

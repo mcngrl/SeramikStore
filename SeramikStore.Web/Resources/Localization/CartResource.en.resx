@@ -480,4 +480,25 @@
   <data name="Üye Ol" xml:space="preserve">
     <value>Sign Up</value>
   </data>
+  <data name="Kargo Bilgisi" xml:space="preserve">
+    <value>Shipping Information</value>
+  </data>
+  <data name="Kargo Firması" xml:space="preserve">
+    <value>Carrier</value>
+  </data>
+  <data name="Takip No" xml:space="preserve">
+    <value>Tracking No</value>
+  </data>
+  <data name="Kargoya Verilme Tarihi" xml:space="preserve">
+    <value>Shipping Date</value>
+  </data>
+  <data name="Gönderiyi Takip Et" xml:space="preserve">
+    <value>Track Shipment</value>
+  </data>
+  <data name="Kargoya Ver ve E-posta Gönder" xml:space="preserve">
+    <value>Ship and Send Email</value>
+  </data>
+  <data name="Kaydet ve E-postayı Tekrar Gönder" xml:space="preserve">
+    <value>Save and Resend Email</value>
+  </data>
 </root>

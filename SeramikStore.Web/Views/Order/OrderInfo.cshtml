@@ -4,6 +4,7 @@
 @using SeramikStore.Contracts.Order
 @using System.Globalization
 @using SeramikStore.Entities.Enums
+@using SeramikStore.Web.Infrastructure
 @model OrderDetailedDto
 @inject IStringLocalizer<CartResource> L
 
@@ -104,6 +105,29 @@
 
                 </div>
             </div>
+           <!-- KARGO BİLGİSİ -->
+           @if (!string.IsNullOrEmpty(Model.KargoTakipNo)
+                && Model.OrderStatusCode is (int)OrderStatusCode.Shipped or (int)OrderStatusCode.Delivered)
+           {
+               var trackingUrl = CargoTracking.Url(Model.KargoSirketi, Model.KargoTakipNo);
+               <div class="card shadow-sm mb-1">
+                   <div class="card-body">
+                       <h6 class="mb-2"><i class="bi bi-truck me-2"></i>@L["Kargo Bilgisi"]</h6>
+                       <div><strong>@L["Kargo Firması"]:</strong> @Model.KargoSirketi</div>
+                       <div><strong>@L["Takip No"]:</strong> <span class="user-select-all">@Model.KargoTakipNo</span></div>
+                       @if (Model.KargoyaVerilmeTarihi.HasValue)
+                       {
+                           <div><strong>@L["Kargoya Verilme Tarihi"]:</strong> @Model.KargoyaVerilmeTarihi.Value.ToString("dd.MM.yyyy")</div>
+                       }
+                       @if (trackingUrl != null)
+                       {
+                           <a href="@trackingUrl" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm mt-2">
+                               <i class="bi bi-box-arrow-up-right me-1"></i>@L["Gönderiyi Takip Et"]
+                           </a>
+                       }
+                   </div>
+               </div>
+           }
            <!-- TESLİMAT ADRESİ -->
             <div class="card shadow-sm mb-1">
                 <div class="card-body">

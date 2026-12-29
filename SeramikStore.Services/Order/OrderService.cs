@@ -344,6 +344,34 @@ namespace SeramikStore.Services
            }
         }
 
+        public bool ShipOrder(OrderShipmentDto shipment, int userId)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = ShipmentCommand("sp_Order_Ship", conn, shipment);
+            cmd.Parameters.AddWithValue("@UserId", userId);
+
+            conn.Open();
+            return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+        }
+
+        public bool UpdateShipment(OrderShipmentDto shipment)
+        {
+            using var conn = new SqlConnection(_connectionString);
+            using var cmd = ShipmentCommand("sp_Order_UpdateShipment", conn, shipment);
+
+            conn.Open();
+            return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+        }
+
+        private static SqlCommand ShipmentCommand(string procedure, SqlConnection conn, OrderShipmentDto shipment)
+        {
+            var cmd = new SqlCommand(procedure, conn) { CommandType = CommandType.StoredProcedure };
+            cmd.Parameters.AddWithValue("@OrderId", shipment.OrderId);
+            cmd.Parameters.AddWithValue("@KargoSirketi", shipment.CargoCompany);
+            cmd.Parameters.AddWithValue("@KargoTakipNo", shipment.TrackingNo);
+            return cmd;
+        }
+
         public bool CancelLastStatus(CancelLastStatusRequestDto request)
         {
             using (var conn = new SqlConnection(_connectionString))

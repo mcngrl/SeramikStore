@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using SeramikStore.Services.Email;
+using SeramikStore.Services.Infrastructure;
 using System.Globalization;
 using System.Net;
 
@@ -28,11 +30,13 @@ namespace SeramikStore.Services
     {
         private readonly IEmailService _emailService;
         private readonly IConfiguration _config;
+        private readonly IHostEnvironment _environment;
 
-        public QuoteRequestService(IEmailService emailService, IConfiguration config)
+        public QuoteRequestService(IEmailService emailService, IConfiguration config, IHostEnvironment environment)
         {
             _emailService = emailService;
             _config = config;
+            _environment = environment;
         }
 
         public async Task SendAsync(QuoteRequestDto request)
@@ -50,7 +54,7 @@ namespace SeramikStore.Services
                 ? "-"
                 : $"{E(request.ProductName)} ({E(request.ProductCode)})";
 
-            var subject = $"Teklif isteği: {request.ProductName ?? "Ürün"} x {request.Quantity}";
+            var subject = $"{_environment.SystemTag()} Teklif isteği: {request.ProductName ?? "Ürün"} x {request.Quantity}";
 
             var body = $@"
 <div style=""font-family:Arial,sans-serif;font-size:14px;color:#222"">

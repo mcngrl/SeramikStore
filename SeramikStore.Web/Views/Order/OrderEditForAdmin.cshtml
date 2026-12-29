@@ -3,6 +3,7 @@
 @using SeramikStore.Contracts.Order
 @using System.Globalization
 @using SeramikStore.Entities.Enums
+@using SeramikStore.Web.Infrastructure
 @model OrderDetailedDto
 @inject IStringLocalizer<CartResource> L
 
@@ -99,38 +100,6 @@
 
                 </div>
             </div>
-            <!-- KARGO TAKİP -->
-  @*           <div class="card shadow-sm mb-4">
-                <div class="card-body">
-
-                    <h6 class="mb-3">
-                        <i class="fa-solid fa-box me-2"></i>
-                        @L["Kargo Bilgisi"]
-                    </h6>
-
-                    @if (!string.IsNullOrEmpty(Model.KargoTakipNo))
-                    {
-                        <div class="small">
-                            <p class="mb-1">
-                                <strong>@L["Kargoya Verilme Tarihi"]:</strong>
-                                @Model.KargoyaVerilmeTarihi?.ToString("dd.MM.yyyy")
-                            </p>
-                            <p class="mb-0">
-                                <strong>@L["Takip No"]:</strong>
-                                @Model.KargoTakipNo
-                            </p>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-muted small">
-                            @L["Siparişiniz henüz kargoya verilmedi."]
-                        </div>
-                    }
-
-                </div>
-            </div>
- *@
 
 
             <!-- TESLİMAT ADRESİ -->
@@ -279,7 +248,7 @@
                         
                                 <strong class="mb-0">@L["Durum"]:</strong>
 
-                                <select name="selectedStatus"
+                                <select name="selectedStatus" id="selectedStatus"
                                         class="form-select form-select-sm">
                                         
                                     @foreach (var item in Model.NextStatusesForUpdate)
@@ -297,13 +266,43 @@
                         <!-- Güncelle Buton -->
                         <div class="col-12 text-end mt-2">
                             <input type="hidden" name="orderId" value="@Model.Id" />
-                            <button type="submit" class="btn btn-warning btn-sm px-4">
+                            <button type="submit" id="btnUpdateStatus" class="btn btn-warning btn-sm px-4">
                                 @L["Güncelle"]
                             </button>
                         </div>
 
 
                 </form>
+
+                @{
+                    var isShipped = Model.OrderStatusCode == (int)OrderStatusCode.Shipped;
+                    var canShip = !isShipped && Model.NextStatusesForUpdate.Any(x => x.OrderStatusCode == (int)OrderStatusCode.Shipped);
+                }
+
+                @if (canShip || isShipped)
+                {
+                    <!-- KARGO BİLGİSİ: kargoya verirken doldurulur, kargodayken düzeltilir -->
+                    <form id="shipmentForm" asp-action="@(isShipped ? "UpdateShipment" : "ShipOrder")" method="post"
+                          class="border rounded p-2 mt-2 @(isShipped ? "" : "d-none")">
+                        <h6><i class="bi bi-truck me-1"></i>@L["Kargo Bilgisi"]</h6>
+                        <input type="hidden" name="OrderId" value="@Model.Id" />
+
+                        <label class="form-label small mb-0" for="cargoCompany">@L["Kargo Firması"]</label>
+                        <input id="cargoCompany" name="CargoCompany" class="form-control form-control-sm mb-2" maxlength="50" required
+                               value="@(string.IsNullOrWhiteSpace(Model.KargoSirketi) ? CargoTracking.DefaultCompany : Model.KargoSirketi)" />
+
+                        <label class="form-label small mb-0" for="trackingNo">@L["Takip No"]</label>
+                        <input id="trackingNo" name="TrackingNo" class="form-control form-control-sm mb-2" maxlength="250" required
+                               autocomplete="off" value="@Model.KargoTakipNo" />
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-warning btn-sm">
+                                <i class="bi bi-envelope me-1"></i>
+                                @(isShipped ? L["Kaydet ve E-postayı Tekrar Gönder"] : L["Kargoya Ver ve E-posta Gönder"])
+                            </button>
+                        </div>
+                    </form>
+                }
 
 
                 @if (Model.OrderStatusCode > (int)OrderStatusCode.PaymentPending)
@@ -538,3 +537,30 @@
 
 
 </style>
+
+@section Scripts {
+    <script>
+        (function () {
+            const status = document.getElementById("selectedStatus");
+            const shipment = document.getElementById("shipmentForm");
+            const update = document.getElementById("btnUpdateStatus");
+            const shipped = "@((int)OrderStatusCode.Shipped)";
+
+            // Sipariş zaten kargodaysa form hep açık kalır
+            if (status && shipment && shipment.classList.contains("d-none")) {
+                const toggle = function () {
+                    const isShipping = status.value === shipped;
+                    shipment.classList.toggle("d-none", !isShipping);
+                    update.classList.toggle("d-none", isShipping);
+                };
+                status.addEventListener("change", toggle);
+                toggle();
+            }
+
+            // Çift tıklamada ikinci e-posta gitmesin
+            shipment?.addEventListener("submit", function () {
+                shipment.querySelector("button[type=submit]").disabled = true;
+            });
+        })();
+    </script>
+}

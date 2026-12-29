@@ -24,7 +24,7 @@ namespace SeramikStore.Web.Controllers
         private readonly CompanyOptions _company;
         private readonly IReturnService _returnService;
         private readonly IOrderReturnManager _orderReturnManager;
-        private INotificationService _notificationService;
+        private readonly OrderNotifier _orderNotifier;
         private readonly CheckoutCoupon _checkoutCoupon;
         public OrderController(IOrderService orderService,
             IUserAddressService userAddressService,
@@ -32,7 +32,7 @@ namespace SeramikStore.Web.Controllers
             IOptions<CompanyOptions> companyOptions,
             IReturnService returnService,
             IOrderReturnManager orderReturnManager,
-            INotificationService notificationService,
+            OrderNotifier orderNotifier,
             CheckoutCoupon checkoutCoupon)
         {
             _checkoutCoupon = checkoutCoupon;
@@ -42,7 +42,7 @@ namespace SeramikStore.Web.Controllers
             _company = companyOptions.Value;
             _returnService = returnService;
             _orderReturnManager = orderReturnManager;
-            _notificationService = notificationService;
+            _orderNotifier = orderNotifier;
         }
 
         [HttpGet]
@@ -192,17 +192,11 @@ namespace SeramikStore.Web.Controllers
             HttpContext.Session.Remove("CheckoutAddressId");
             HttpContext.Session.Remove("CheckoutPaymentMethod");
 
-            // Kartta yönetici bildirimi ödeme alınınca gider (PaymentController)
+            // Kartla ödeme alınınca PaymentController ayrıca bildirim gönderir
+            await _orderNotifier.OrderCreatedAsync(result.OrderId);
+
             if (model.PaymentMethod == PaymentMethods.CreditCard)
                 return RedirectToAction("Start", "Payment", new { orderId = result.OrderId });
-
-            var userName = HttpContext.Session.GetString("session_UserFullName");
-            var displayName = string.IsNullOrEmpty(userName) ? "Misafir" : userName;
-
-            await _notificationService.SendToAdmin(
-                "🛍️ Yeni Sipariş!",
-                $"{displayName}, #{result.OrderId} nolu siparişi oluşturdu."
-            );
 
             return RedirectToAction("OrderInfo", new { id = result.OrderId });
         }
@@ -356,6 +350,13 @@ namespace SeramikStore.Web.Controllers
             if (userId is null || HttpContext.Session.GetString("session_RoleName") != "Admin")
                 return RedirectToAction("Index", "Home");
 
+            // Kargoya verme takip no ister, kendi adımından geçer
+            if (selectedStatus == (int)OrderStatusCode.Shipped)
+            {
+                TempData["Error"] = "Kargo bilgisi, Kargo Bilgisi bölümünden kaydedilir.";
+                return RedirectToAction("OrderEditForAdmin", new { id = orderId });
+            }
+
             var rRes = _orderService.UpdateOrderStatus(orderId, selectedStatus, userId.Value);
             if (rRes.IsSuccess)
             {
@@ -370,9 +371,60 @@ namespace SeramikStore.Web.Controllers
 
         }
 
+        /// <summary>Siparişi "Kargoya Verildi" yapar, takip bilgisini kaydeder ve müşteriye e-posta gönderir.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult CancelMyOrder(int orderId)
+        public Task<IActionResult> ShipOrder(OrderShipmentPostModel model) => SaveShipment(model, isCorrection: false);
+
+        /// <summary>Kargodaki siparişin takip bilgisini düzeltir ve müşteriye yeniden e-posta gönderir.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> UpdateShipment(OrderShipmentPostModel model) => SaveShipment(model, isCorrection: true);
+
+        private async Task<IActionResult> SaveShipment(OrderShipmentPostModel model, bool isCorrection)
+        {
+            var userId = HttpContext.Session.GetInt32("session_UserId");
+
+            if (userId is null || HttpContext.Session.GetString("session_RoleName") != "Admin")
+                return RedirectToAction("Index", "Home");
+
+            if (model.OrderId is not int orderId)
+                return RedirectToAction("CustomerOrders");
+
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = "Kargo firması ve takip numarası girilmelidir.";
+                return RedirectToAction("OrderEditForAdmin", new { id = orderId });
+            }
+
+            var shipment = new OrderShipmentDto
+            {
+                OrderId = orderId,
+                CargoCompany = model.CargoCompany!.Trim(),
+                TrackingNo = model.TrackingNo!.Trim()
+            };
+
+            var saved = isCorrection
+                ? _orderService.UpdateShipment(shipment)
+                : _orderService.ShipOrder(shipment, userId.Value);
+
+            if (!saved)
+            {
+                TempData["Error"] = "Kargo bilgisi kaydedilemedi: siparişin şu anki durumu buna uygun değil.";
+                return RedirectToAction("OrderEditForAdmin", new { id = orderId });
+            }
+
+            if (await _orderNotifier.OrderShippedAsync(orderId, isCorrection))
+                TempData["Success"] = "Kargo bilgisi kaydedildi ve müşteriye e-posta gönderildi.";
+            else
+                TempData["Error"] = "Kargo bilgisi kaydedildi ama müşteriye e-posta gönderilemedi. Kargo Bilgisi bölümünden tekrar gönderebilirsiniz.";
+
+            return RedirectToAction("OrderEditForAdmin", new { id = orderId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelMyOrder(int orderId)
         {
            
             var userId = HttpContext.Session.GetInt32("session_UserId");
@@ -400,6 +452,7 @@ namespace SeramikStore.Web.Controllers
             var rRes = _orderService.UpdateOrderStatus(orderId, (int)OrderStatusCode.Cancelled, (int)userId);
             if (rRes.IsSuccess)
             {
+                await _orderNotifier.OrderCancelledByCustomerAsync(orderId);
                 TempData["Success"] = "Sipariş İptal Edildi";
             }
             else

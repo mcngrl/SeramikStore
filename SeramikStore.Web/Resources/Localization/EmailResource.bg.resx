@@ -174,4 +174,46 @@
   <data name="GuestCodeInfo" xml:space="preserve">
     <value>Този код може да се използва само веднъж и е валиден 10 минути. Не го споделяйте с никого.</value>
   </data>
+  <data name="Siparişinizi aldık" xml:space="preserve">
+    <value>Получихме Вашата поръчка</value>
+  </data>
+  <data name="Merhaba {0}, siparişiniz için teşekkür ederiz." xml:space="preserve">
+    <value>Здравейте, {0}, благодарим Ви за поръчката.</value>
+  </data>
+  <data name="Siparişiniz alındı: #{0}" xml:space="preserve">
+    <value>Вашата поръчка е получена: #{0}</value>
+  </data>
+  <data name="Siparişiniz, kredi kartı ödemeniz tamamlandığında işleme alınacaktır." xml:space="preserve">
+    <value>Вашата поръчка ще бъде обработена след приключване на плащането с кредитна карта.</value>
+  </data>
+  <data name="Siparişiniz, ödemeniz hesabımıza geçtiğinde işleme alınacaktır. Lütfen açıklamaya sipariş numaranızı yazın." xml:space="preserve">
+    <value>Вашата поръчка ще бъде обработена, след като плащането постъпи по сметката ни. Моля, посочете номера на поръчката в основанието за плащане.</value>
+  </data>
+  <data name="Ürün toplamı" xml:space="preserve">
+    <value>Сума на продуктите</value>
+  </data>
+  <data name="Kargo" xml:space="preserve">
+    <value>Доставка</value>
+  </data>
+  <data name="İndirim" xml:space="preserve">
+    <value>Отстъпка</value>
+  </data>
+  <data name="Genel toplam" xml:space="preserve">
+    <value>Обща сума</value>
+  </data>
+  <data name="Sipariş No" xml:space="preserve">
+    <value>Поръчка №</value>
+  </data>
+  <data name="Ürün" xml:space="preserve">
+    <value>Продукт</value>
+  </data>
+  <data name="Adet" xml:space="preserve">
+    <value>Количество</value>
+  </data>
+  <data name="Tutar" xml:space="preserve">
+    <value>Сума</value>
+  </data>
+  <data name="Teslimat adresi" xml:space="preserve">
+    <value>Адрес за доставка</value>
+  </data>
 </root>

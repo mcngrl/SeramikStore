@@ -109,6 +109,7 @@ builder.Services.AddScoped<IHomeBannerService, HomeBannerService>();
 builder.Services.AddSingleton<CouponAttemptLimiter>();
 builder.Services.AddScoped<ICouponService, CouponService>();
 builder.Services.AddScoped<SeramikStore.Web.Infrastructure.CheckoutCoupon>();
+builder.Services.AddScoped<SeramikStore.Web.Infrastructure.OrderNotifier>();
 builder.Services.AddScoped<SeramikStore.Web.Infrastructure.IBannerImageProcessor, SeramikStore.Web.Infrastructure.BannerImageProcessor>();
 
 

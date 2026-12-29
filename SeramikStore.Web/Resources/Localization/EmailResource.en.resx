@@ -174,4 +174,46 @@
   <data name="GuestCodeInfo" xml:space="preserve">
     <value>This code can be used only once and is valid for 10 minutes. Do not share it with anyone.</value>
   </data>
+  <data name="Siparişinizi aldık" xml:space="preserve">
+    <value>We have received your order</value>
+  </data>
+  <data name="Merhaba {0}, siparişiniz için teşekkür ederiz." xml:space="preserve">
+    <value>Hello {0}, thank you for your order.</value>
+  </data>
+  <data name="Siparişiniz alındı: #{0}" xml:space="preserve">
+    <value>Your order has been received: #{0}</value>
+  </data>
+  <data name="Siparişiniz, kredi kartı ödemeniz tamamlandığında işleme alınacaktır." xml:space="preserve">
+    <value>Your order will be processed once your credit card payment is completed.</value>
+  </data>
+  <data name="Siparişiniz, ödemeniz hesabımıza geçtiğinde işleme alınacaktır. Lütfen açıklamaya sipariş numaranızı yazın." xml:space="preserve">
+    <value>Your order will be processed once your payment reaches our account. Please include your order number in the payment description.</value>
+  </data>
+  <data name="Ürün toplamı" xml:space="preserve">
+    <value>Product total</value>
+  </data>
+  <data name="Kargo" xml:space="preserve">
+    <value>Shipping</value>
+  </data>
+  <data name="İndirim" xml:space="preserve">
+    <value>Discount</value>
+  </data>
+  <data name="Genel toplam" xml:space="preserve">
+    <value>Grand total</value>
+  </data>
+  <data name="Sipariş No" xml:space="preserve">
+    <value>Order No</value>
+  </data>
+  <data name="Ürün" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Adet" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Tutar" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Teslimat adresi" xml:space="preserve">
+    <value>Delivery address</value>
+  </data>
 </root>

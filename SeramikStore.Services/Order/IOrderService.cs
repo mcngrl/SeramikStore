@@ -19,6 +19,10 @@ namespace SeramikStore.Services
 
         List<StatusOptionDto> GetNextStatusesForUpdate(int orderId);
         OrderStatusUpdateResultDto UpdateOrderStatus(int orderId, int newStatusCode, int userId);
+        /// <summary>Siparişi kargoya verir. Siparişin şu anki durumu uygun değilse false.</summary>
+        bool ShipOrder(OrderShipmentDto shipment, int userId);
+        /// <summary>Kargodaki siparişin firma / takip no bilgisini düzeltir. Sipariş kargoda değilse false.</summary>
+        bool UpdateShipment(OrderShipmentDto shipment);
         /// <summary>Son durumu geri alır. İptal geri alınırken siparişin kuponu başka siparişte kullanılmışsa false.</summary>
         bool CancelLastStatus(CancelLastStatusRequestDto request);
         List<OrderStatusProcessDto> GetStatusProcess(int orderId);

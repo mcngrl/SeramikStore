@@ -480,4 +480,25 @@
   <data name="Üye Ol" xml:space="preserve">
     <value>Üye Ol</value>
   </data>
+  <data name="Kargo Bilgisi" xml:space="preserve">
+    <value>Kargo Bilgisi</value>
+  </data>
+  <data name="Kargo Firması" xml:space="preserve">
+    <value>Kargo Firması</value>
+  </data>
+  <data name="Takip No" xml:space="preserve">
+    <value>Takip No</value>
+  </data>
+  <data name="Kargoya Verilme Tarihi" xml:space="preserve">
+    <value>Kargoya Verilme Tarihi</value>
+  </data>
+  <data name="Gönderiyi Takip Et" xml:space="preserve">
+    <value>Gönderiyi Takip Et</value>
+  </data>
+  <data name="Kargoya Ver ve E-posta Gönder" xml:space="preserve">
+    <value>Kargoya Ver ve E-posta Gönder</value>
+  </data>
+  <data name="Kaydet ve E-postayı Tekrar Gönder" xml:space="preserve">
+    <value>Kaydet ve E-postayı Tekrar Gönder</value>
+  </data>
 </root>
