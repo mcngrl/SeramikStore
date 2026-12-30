@@ -6,6 +6,8 @@ namespace SeramikStore.Contracts.Coupon
         public int Id { get; set; }
         public string Name { get; set; } = "";
         public int DiscountPercent { get; set; }
+        /// <summary>Kupon kargoyu da ücretsiz yapar. DiscountPercent 0 ise yalnızca kargoyu.</summary>
+        public bool FreeShipping { get; set; }
 
         /// <summary>Son geçerli gün (bu gün dahil).</summary>
         public DateTime ValidUntil { get; set; }
@@ -75,6 +77,7 @@ namespace SeramikStore.Contracts.Coupon
         public string Code { get; set; } = "";
         public CartCouponStatus Status { get; set; }
         public int DiscountPercent { get; set; }
+        public bool FreeShipping { get; set; }
         public DateTime? ValidUntil { get; set; }
 
         public bool IsApplied => Status == CartCouponStatus.Applied;
@@ -88,6 +91,7 @@ namespace SeramikStore.Contracts.Coupon
     {
         public string Name { get; set; } = "";
         public int DiscountPercent { get; set; }
+        public bool FreeShipping { get; set; }
         public DateTime ValidUntil { get; set; }
         public int Quantity { get; set; }
     }

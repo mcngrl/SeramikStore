@@ -507,4 +507,13 @@
   <data name="Ödeme süresi doldu; iptal edilirse stok geri eklenir." xml:space="preserve">
     <value>Payment time is over; cancelling the order returns the stock.</value>
   </data>
+  <data name="Ücretsiz" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Ücretsiz kargo" xml:space="preserve">
+    <value>Free shipping</value>
+  </data>
+  <data name="Kupondaki indirim sepetinizdeki ürünlerde geçerli değil; kargonuz ücretsiz." xml:space="preserve">
+    <value>The coupon discount does not apply to the items in your cart; your shipping is free.</value>
+  </data>
 </root>

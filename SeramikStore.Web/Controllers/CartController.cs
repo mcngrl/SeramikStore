@@ -332,6 +332,7 @@ namespace SeramikStore.Web.Controllers
 
                 TotalAmount = cartResult.Summary.TotalAmount,
                 CargoAmount = cartResult.Summary.CargoAmount,
+                ShippingDiscount = cartResult.Summary.ShippingDiscount,
                 DiscountAmount = cartResult.Summary.DiscountAmount,
                 GrandTotal = cartResult.Summary.GrandTotal,
                 CurrencyCode = cartResult.Summary.CurrencyCode

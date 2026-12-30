@@ -6,6 +6,11 @@
 @{
     Layout = null;
     var percent = Model.Batch.DiscountPercent;
+    var freeShipping = Model.Batch.FreeShipping;
+    // %0 kupon yalnızca kargoyu sıfırlar: "seçili ürünlerde" koşulu ona uymaz
+    var terms = percent > 0
+        ? L["Üyelere özel. Seçili ürünlerde, tek alışverişte geçerlidir."]
+        : L["Üyelere özel. Tek alışverişte geçerlidir."];
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -37,11 +42,23 @@
                 <article class="coupon-card">
                     <div class="coupon-text">
                         <div class="coupon-brand">@Company.Value.Name</div>
-                        <div class="coupon-congrats">@L["Tebrikler, indirim kuponu kazandınız!"]</div>
-                        <div class="coupon-percent">%@percent @L["İNDİRİM"]</div>
+                        @if (percent > 0)
+                        {
+                            <div class="coupon-congrats">@L["Tebrikler, indirim kuponu kazandınız!"]</div>
+                            <div class="coupon-percent">%@percent @L["İNDİRİM"]</div>
+                            @if (freeShipping)
+                            {
+                                <div class="coupon-shipping">+ @L["ÜCRETSİZ KARGO"]</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="coupon-congrats">@L["Tebrikler, ücretsiz kargo kuponu kazandınız!"]</div>
+                            <div class="coupon-percent coupon-percent-long">@L["ÜCRETSİZ KARGO"]</div>
+                        }
                         <div class="coupon-code">@code</div>
                         <div class="coupon-date">@L["Son gün"]: <strong>@Model.Batch.ValidUntil.ToString("dd.MM.yyyy")</strong></div>
-                        <div class="coupon-terms">@L["Üyelere özel. Seçili ürünlerde, tek alışverişte geçerlidir."]</div>
+                        <div class="coupon-terms">@terms</div>
                     </div>
                     <div class="coupon-qr">
                         <div class="qr" data-url="@(Model.BaseUrl + code)"></div>

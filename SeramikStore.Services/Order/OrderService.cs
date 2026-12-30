@@ -91,6 +91,7 @@ namespace SeramikStore.Services
                             DiscountAmount = reader.GetDecimal(reader.GetOrdinal("DiscountAmount")),
                             DiscountPercent = reader["DiscountPercent"] as int?,
                             CouponCode = reader["CouponCode"] as string,
+                            ShippingDiscount = reader.GetDecimalOrDefault("ShippingDiscount"),
                             KargoSirketi = reader["KargoSirketi"]?.ToString(),
                             KargoyaVerilmeTarihi = reader["KargoyaVerilmeTarihi"] as DateTime?,
                             KargoTakipNo = reader["KargoTakipNo"]?.ToString(),

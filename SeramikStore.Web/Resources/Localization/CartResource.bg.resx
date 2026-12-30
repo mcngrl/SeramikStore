@@ -507,4 +507,13 @@
   <data name="Ödeme süresi doldu; iptal edilirse stok geri eklenir." xml:space="preserve">
     <value>Срокът за плащане изтече; при отказ наличността се връща.</value>
   </data>
+  <data name="Ücretsiz" xml:space="preserve">
+    <value>Безплатно</value>
+  </data>
+  <data name="Ücretsiz kargo" xml:space="preserve">
+    <value>Безплатна доставка</value>
+  </data>
+  <data name="Kupondaki indirim sepetinizdeki ürünlerde geçerli değil; kargonuz ücretsiz." xml:space="preserve">
+    <value>Отстъпката от купона не важи за продуктите в количката; доставката ви е безплатна.</value>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using SeramikStore.Contracts.Coupon;
 using SeramikStore.Services.DTOs;
+using SeramikStore.Services.Infrastructure;
 using System.Data;
 using System.Text.Json;
 
@@ -88,8 +89,10 @@ namespace SeramikStore.Services
                 return $"Parti adı en fazla {MaxNameLength} karakter olabilir.";
             if (dto.Quantity < 1 || dto.Quantity > MaxQuantity)
                 return $"Kupon adedi 1 ile {MaxQuantity} arasında olmalıdır.";
-            if (dto.DiscountPercent < 1 || dto.DiscountPercent > MaxDiscountPercent)
-                return $"İndirim oranı %1 ile %{MaxDiscountPercent} arasında olmalıdır.";
+            if (dto.DiscountPercent < 0 || dto.DiscountPercent > MaxDiscountPercent)
+                return $"İndirim oranı %0 ile %{MaxDiscountPercent} arasında olmalıdır.";
+            if (dto.DiscountPercent == 0 && !dto.FreeShipping)
+                return "İndirim oranı %0 ise \"Kargo ücretsiz\" seçilmelidir; yoksa kupon hiçbir şey sağlamaz.";
             if (dto.ValidUntil.Date < DateTime.Today)
                 return "Son geçerlilik tarihi bugünden önce olamaz.";
             if (dto.ValidUntil.Date > DateTime.Today.AddYears(2))
@@ -115,6 +118,7 @@ namespace SeramikStore.Services
                 cmd.Parameters.Add("@DiscountPercent", SqlDbType.Int).Value = dto.DiscountPercent;
                 cmd.Parameters.Add("@ValidUntil", SqlDbType.Date).Value = dto.ValidUntil.Date;
                 cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                cmd.Parameters.Add("@FreeShipping", SqlDbType.Bit).Value = dto.FreeShipping;
                 batchId = Convert.ToInt32(cmd.ExecuteScalar());
             }
 
@@ -215,6 +219,7 @@ namespace SeramikStore.Services
             }
 
             coupon.DiscountPercent = (int)reader["DiscountPercent"];
+            coupon.FreeShipping = reader.GetBoolOrDefault("FreeShipping");
             coupon.ValidUntil = (DateTime)reader["ValidUntil"];
             coupon.Status = (string)reader["State"] switch
             {
@@ -236,8 +241,9 @@ namespace SeramikStore.Services
                     item.CouponDiscount = (decimal)reader["DiscountAmount"];
             }
 
+            // Kargo ücretsiz kupon, sepette geçerli ürün olmasa da kargoyu sıfırlar
             var discount = cart.Items.Sum(i => i.CouponDiscount);
-            if (discount <= 0)
+            if (discount <= 0 && !coupon.FreeShipping)
             {
                 coupon.Status = CartCouponStatus.NoEligibleItem;
                 return;
@@ -245,6 +251,14 @@ namespace SeramikStore.Services
 
             cart.Summary.DiscountAmount = discount;
             cart.Summary.GrandTotal -= discount;
+
+            // Aynı kural sp_Order_Create'te de uygulanır; burada yalnızca müşteriye gösterilecek tutar hesaplanır
+            if (coupon.FreeShipping)
+            {
+                cart.Summary.ShippingDiscount = cart.Summary.CargoAmount;
+                cart.Summary.GrandTotal -= cart.Summary.CargoAmount;
+                cart.Summary.CargoAmount = 0;
+            }
         }
 
         private List<CouponBatchDto> ReadBatches(int? id)
@@ -264,6 +278,7 @@ namespace SeramikStore.Services
                     Id = (int)reader["Id"],
                     Name = (string)reader["Name"],
                     DiscountPercent = (int)reader["DiscountPercent"],
+                    FreeShipping = reader.GetBoolOrDefault("FreeShipping"),
                     ValidUntil = (DateTime)reader["ValidUntil"],
                     CreatedAt = (DateTime)reader["CreatedAt"],
                     TotalCount = (int)reader["TotalCount"],

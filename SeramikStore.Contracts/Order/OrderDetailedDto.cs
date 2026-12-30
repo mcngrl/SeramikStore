@@ -21,6 +21,8 @@ namespace SeramikStore.Contracts.Order
         public decimal DiscountAmount { get; set; }
         public int? DiscountPercent { get; set; }
         public string? CouponCode { get; set; }
+        /// <summary>Kargo ücretsiz kuponla silinen kargo tutarı; 0'dan büyükse kargo ücretsizdir (CargoAmount = 0).</summary>
+        public decimal ShippingDiscount { get; set; }
         public decimal GrandTotal { get; set; }
         public string KargoSirketi { get; set; }
         public DateTime? KargoyaVerilmeTarihi { get; set; }

@@ -7,6 +7,9 @@
     var message = TempData["CouponFormatError"] != null ? L["Kupon kodu 6 harf ve rakamdan oluşur. Lütfen kontrol edin."] : coupon?.Status switch
     {
         CartCouponStatus.NoEligibleItem => L["Sepetinizde kuponun geçerli olduğu ürün yok."],
+        // Kargo ücretsiz kupon, indirimi geçmese de kargoyu sıfırladı
+        CartCouponStatus.Applied when coupon.DiscountPercent > 0 && Model.Summary.DiscountAmount == 0
+            => L["Kupondaki indirim sepetinizdeki ürünlerde geçerli değil; kargonuz ücretsiz."],
         CartCouponStatus.MembersOnly => L["Kupon yalnızca üyelere özeldir. Kullanmak için üye olun ya da giriş yapın."],
         CartCouponStatus.Waiting => L["Kupon, iptal ettiğiniz siparişin ödeme sayfası kapanana kadar (en çok 1 saat) kullanılamaz."],
         CartCouponStatus.Blocked => L["Çok fazla hatalı kod denediniz. Lütfen 15 dakika sonra tekrar deneyin."],
@@ -27,9 +30,13 @@
             <span>
                 <i class="bi bi-ticket-perforated me-1"></i>@L["Kupon"]:
                 <strong class="font-monospace">@coupon!.Code</strong>
-                @if (coupon.IsApplied)
+                @if (coupon.IsApplied && Model.Summary.DiscountAmount > 0)
                 {
                     <span class="badge bg-success">@L["%{0} indirim", coupon.DiscountPercent]</span>
+                }
+                @if (coupon.IsApplied && coupon.FreeShipping)
+                {
+                    <span class="badge bg-success"><i class="bi bi-truck me-1"></i>@L["Ücretsiz kargo"]</span>
                 }
             </span>
             <form asp-controller="Cart" asp-action="RemoveCoupon" method="post">

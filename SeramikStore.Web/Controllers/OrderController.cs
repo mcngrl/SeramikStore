@@ -180,7 +180,7 @@ namespace SeramikStore.Web.Controllers
                 {
                     UserId = userId.Value,
                     AddressId = address.Id,
-                    CargoAmount = cart.Summary.CargoAmount,     // tutarlar formdan değil, sunucudaki sepetten
+                    CargoAmount = cart.Summary.CargoBeforeCoupon,   // tutarlar formdan değil, sunucudaki sepetten; kargo ücretsiz kuponu prosedür yeniden uygular
                     PaymentMethod = model.PaymentMethod,
                     CouponCode = cart.Coupon is { IsApplied: true } coupon ? coupon.Code : null
                 });
@@ -276,6 +276,7 @@ namespace SeramikStore.Web.Controllers
                 },
                 TotalAmount = cartResult.Summary.TotalAmount,
                 CargoAmount = cartResult.Summary.CargoAmount,
+                ShippingDiscount = cartResult.Summary.ShippingDiscount,
                 DiscountAmount = cartResult.Summary.DiscountAmount,
                 CouponCode = cartResult.Coupon is { IsApplied: true } coupon ? coupon.Code : null,
                 GrandTotal = cartResult.Summary.GrandTotal,
@@ -333,6 +334,7 @@ namespace SeramikStore.Web.Controllers
                     }).ToList(),
                     TotalAmount = cartResult.Summary.TotalAmount,
                     CargoAmount = cartResult.Summary.CargoAmount,
+                    ShippingDiscount = cartResult.Summary.ShippingDiscount,
                     DiscountAmount = cartResult.Summary.DiscountAmount,
                     GrandTotal = cartResult.Summary.GrandTotal,
                     CurrencyCode = cartResult.Summary.CurrencyCode,

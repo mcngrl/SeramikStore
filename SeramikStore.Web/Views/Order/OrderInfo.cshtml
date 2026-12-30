@@ -231,8 +231,8 @@
                                     </tr>
 
                                     <tr class="border-white">
-                                        <td colspan="2" class="text-end fw-semibold py-0">@L["Kargo Tutarı"]</td>
-                                        <td colspan="2" class="text-end fw-semibold py-0">@Model.CargoAmount.ToString("N2", culture) @currency</td>
+                                        <td colspan="2" class="text-end fw-semibold py-0">@L["Kargo Tutarı"]@(Model.ShippingDiscount > 0 ? $" ({Model.CouponCode})" : "")</td>
+                                        <td colspan="2" class="text-end fw-semibold py-0"><partial name="_CargoAmountValue" model='(Model.CargoAmount, Model.ShippingDiscount, currency ?? "")' /></td>
                                     </tr>
 
                                     @if (Model.DiscountAmount > 0)

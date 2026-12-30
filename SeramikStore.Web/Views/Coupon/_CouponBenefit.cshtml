@@ -1,0 +1,15 @@
+@using SeramikStore.Web.Localization
+@using SeramikStore.Web.ViewModels
+@inject IStringLocalizer<AccountResource> L
+@* Kupon partisinin sağladığı: "%10", "%10 + Ücretsiz kargo" ya da yalnızca "Ücretsiz kargo" *@
+@model CouponBatchViewModel
+@if (Model.DiscountPercent > 0)
+{
+    <span class="text-nowrap">%@Model.DiscountPercent</span>
+}
+@if (Model.FreeShipping)
+{
+    <span class="badge bg-success-subtle text-success-emphasis text-nowrap">
+        <i class="bi bi-truck me-1"></i>@L["Ücretsiz kargo"]
+    </span>
+}

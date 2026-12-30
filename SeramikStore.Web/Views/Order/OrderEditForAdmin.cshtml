@@ -187,9 +187,9 @@
                                 <tr>
                                     <th></th>
                                     <th></th>
-                                    <th class="text-end fw-bold">@L["Kargo Tutarı"]</th>
+                                    <th class="text-end fw-bold">@L["Kargo Tutarı"]@(Model.ShippingDiscount > 0 ? $" ({Model.CouponCode})" : "")</th>
                                     <th class="text-end">
-                                        @Model.CargoAmount.ToString("N2", culture) @currency
+                                        <partial name="_CargoAmountValue" model='(Model.CargoAmount, Model.ShippingDiscount, currency ?? "")' />
                                     </th>
                                 </tr>
 

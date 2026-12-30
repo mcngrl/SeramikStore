@@ -44,7 +44,7 @@ namespace SeramikStore.Web.Controllers
 
             var id = _couponService.CreateBatch(dto, CurrentUserId);
             await _appLogService.InfoAsync("Coupon", "Create",
-                $"Kupon partisi üretildi: #{id} {dto.Name}, {dto.Quantity} adet, %{dto.DiscountPercent}, son gün {dto.ValidUntil:dd.MM.yyyy}");
+                $"Kupon partisi üretildi: #{id} {dto.Name}, {dto.Quantity} adet, %{dto.DiscountPercent}{(dto.FreeShipping ? " + ücretsiz kargo" : "")}, son gün {dto.ValidUntil:dd.MM.yyyy}");
 
             TempData["Success"] = "Kuponlar üretildi. Şimdi kartları yazdırabilirsiniz.";
             return RedirectToAction(nameof(Detail), new { id });

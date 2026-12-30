@@ -36,7 +36,7 @@
             }
 
             <form asp-action="Create" method="post" id="couponForm" class="row g-3 align-items-end">
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-3">
                     <label asp-for="Form.Name" class="form-label small">@L["Parti adı (yalnızca siz görürsünüz)"]</label>
                     <input asp-for="Form.Name" class="form-control" maxlength="100" required placeholder="@L["Örn. 28 Aralık stant"]" />
                 </div>
@@ -46,14 +46,25 @@
                 </div>
                 <div class="col-4 col-md-2">
                     <label asp-for="Form.DiscountPercent" class="form-label small">@L["İndirim %"]</label>
-                    <input asp-for="Form.DiscountPercent" type="number" min="1" max="90" required class="form-control" />
+                    <input asp-for="Form.DiscountPercent" type="number" min="0" max="90" required class="form-control" />
                 </div>
-                <div class="col-12 col-md-2">
+                <div class="col-4 col-md-2">
+                    <div class="form-check mb-2">
+                        <input asp-for="Form.FreeShipping" class="form-check-input" type="checkbox" />
+                        <label asp-for="Form.FreeShipping" class="form-check-label small">
+                            <i class="bi bi-truck me-1"></i>@L["Kargo ücretsiz"]
+                        </label>
+                    </div>
+                </div>
+                <div class="col-8 col-md-2">
                     <label asp-for="Form.ValidUntil" class="form-label small">@L["Son gün (dahil)"]</label>
                     <input asp-for="Form.ValidUntil" type="date" asp-format="{0:yyyy-MM-dd}" required class="form-control" />
                 </div>
-                <div class="col-12 col-md-2">
+                <div class="col-4 col-md-1">
                     <button type="submit" class="btn btn-success w-100"><i class="bi bi-plus-lg"></i> @L["Üret"]</button>
+                </div>
+                <div class="col-12 form-text mt-1">
+                    @L["İndirim %0 ve kargo ücretsiz seçilirse kupon yalnızca kargo ücretini sıfırlar."]
                 </div>
             </form>
         </div>
@@ -88,7 +99,9 @@
                                         <div class="fw-semibold">@b.Name</div>
                                         <div class="text-muted">@b.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
                                     </td>
-                                    <td>%@b.DiscountPercent</td>
+                                    <td>
+                                        <partial name="_CouponBenefit" model="b" />
+                                    </td>
                                     <td class="text-nowrap">
                                         @b.ValidUntil.ToString("dd.MM.yyyy")
                                         @if (b.IsExpired)

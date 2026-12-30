@@ -8,6 +8,7 @@ namespace SeramikStore.Web.ViewModels
         public string? Name { get; set; }
         public int Quantity { get; set; } = 100;
         public int DiscountPercent { get; set; } = 10;
+        public bool FreeShipping { get; set; }
         public DateTime ValidUntil { get; set; }
 
         public CouponBatchCreateDto ToDto() => new()
@@ -15,6 +16,7 @@ namespace SeramikStore.Web.ViewModels
             Name = Name?.Trim() ?? "",
             Quantity = Quantity,
             DiscountPercent = DiscountPercent,
+            FreeShipping = FreeShipping,
             ValidUntil = ValidUntil
         };
     }
@@ -24,6 +26,7 @@ namespace SeramikStore.Web.ViewModels
         public int Id { get; set; }
         public string Name { get; set; } = "";
         public int DiscountPercent { get; set; }
+        public bool FreeShipping { get; set; }
         public DateTime ValidUntil { get; set; }
         public DateTime CreatedAt { get; set; }
         public int TotalCount { get; set; }
@@ -38,6 +41,7 @@ namespace SeramikStore.Web.ViewModels
             Id = dto.Id,
             Name = dto.Name,
             DiscountPercent = dto.DiscountPercent,
+            FreeShipping = dto.FreeShipping,
             ValidUntil = dto.ValidUntil,
             CreatedAt = dto.CreatedAt,
             TotalCount = dto.TotalCount,

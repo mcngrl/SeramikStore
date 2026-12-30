@@ -52,6 +52,19 @@ body {
     white-space: nowrap;
 }
 
+/* "ÜCRETSİZ KARGO" 17pt'de metin alanına (yaklaşık 47 mm) sığmaz */
+.coupon-percent-long {
+    font-size: 13pt;
+}
+
+/* İndirimin altındaki "+ ÜCRETSİZ KARGO" */
+.coupon-shipping {
+    font-size: 10pt;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+}
+
 .coupon-code {
     align-self: flex-start;
     padding: 1mm 2.5mm;

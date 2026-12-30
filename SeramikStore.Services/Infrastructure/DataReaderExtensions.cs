@@ -21,6 +21,9 @@ namespace SeramikStore.Services.Infrastructure
         public static int GetIntOrDefault(this IDataRecord reader, string name, int defaultValue = 0)
             => reader.HasColumn(name) && reader[name] != DBNull.Value ? Convert.ToInt32(reader[name]) : defaultValue;
 
+        public static decimal GetDecimalOrDefault(this IDataRecord reader, string name, decimal defaultValue = 0)
+            => reader.HasColumn(name) && reader[name] != DBNull.Value ? Convert.ToDecimal(reader[name]) : defaultValue;
+
         public static int? GetNullableInt(this IDataRecord reader, string name)
             => reader.HasColumn(name) && reader[name] != DBNull.Value ? Convert.ToInt32(reader[name]) : null;
     }

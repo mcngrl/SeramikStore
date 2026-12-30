@@ -24,7 +24,7 @@
             </div>
 
             <p class="small text-muted">
-                @L["İndirim"]: <strong>%@b.DiscountPercent</strong> ·
+                @L["İndirim"]: <strong><partial name="_CouponBenefit" model="b" /></strong> ·
                 @L["Son gün"]: <strong>@b.ValidUntil.ToString("dd.MM.yyyy")</strong> ·
                 @L["Üretilen"]: <strong>@b.TotalCount</strong> ·
                 @L["Kullanılan"]: <strong>@b.UsedCount</strong> ·

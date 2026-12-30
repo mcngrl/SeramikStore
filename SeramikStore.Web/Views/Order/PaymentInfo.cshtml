@@ -82,8 +82,8 @@
                                 <tr>
                                     <th></th>
                                     <th class="text-end"></th>
-                                    <th class="text-end fw-bold">@L["Kargo Tutarı"]</th>
-                                    <th class="text-end">@kargo.ToString("N2", culture)  @CurrencyCode.ToUpper()</th>
+                                    <th class="text-end fw-bold">@L["Kargo Tutarı"]@(Model.ShippingDiscount > 0 ? $" ({Model.CouponCode})" : "")</th>
+                                    <th class="text-end"><partial name="_CargoAmountValue" model='(kargo, Model.ShippingDiscount, CurrencyCode)' /></th>
                                 </tr>
                                 @if (Model.DiscountAmount > 0)
                                 {
@@ -128,7 +128,7 @@
 
                     <div class="d-flex justify-content-between mb-2">
                         <span>@L["Kargo Tutarı"]</span>
-                        <span>@kargo.ToString("N2", culture)  @CurrencyCode</span>
+                        <span><partial name="_CargoAmountValue" model='(kargo, Model.ShippingDiscount, CurrencyCode)' /></span>
                     </div>
 
                     <hr />

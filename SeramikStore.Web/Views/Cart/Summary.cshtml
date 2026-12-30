@@ -160,7 +160,7 @@
 
                     <div class="d-flex justify-content-between mb-2 small">
                         <span class="text-muted">@L["Kargo Tutarı"]</span>
-                        <span>@kargo.ToString("N2", culture) @CurrencyCode</span>
+                        <span><partial name="_CargoAmountValue" model='(kargo, Model.Summary.ShippingDiscount, CurrencyCode)' /></span>
                     </div>
 
                     @if (Model.Summary.DiscountAmount > 0)

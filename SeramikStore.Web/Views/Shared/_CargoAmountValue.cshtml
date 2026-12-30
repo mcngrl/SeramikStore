@@ -1,0 +1,17 @@
+@using SeramikStore.Web.Localization
+@using System.Globalization
+@inject IStringLocalizer<CartResource> L
+@* Kargo tutarı; kargo ücretsiz kuponla silinmişse üstü çizili eski tutar ve "Ücretsiz" *@
+@model (decimal Amount, decimal Waived, string Currency)
+@{
+    var culture = CultureInfo.CurrentCulture;
+}
+@if (Model.Waived > 0)
+{
+    <del class="text-muted me-1">@Model.Waived.ToString("N2", culture) @Model.Currency</del>
+    <span class="text-success fw-semibold"><i class="bi bi-truck me-1"></i>@L["Ücretsiz"]</span>
+}
+else
+{
+    <text>@Model.Amount.ToString("N2", culture) @Model.Currency</text>
+}

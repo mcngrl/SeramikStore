@@ -507,4 +507,13 @@
   <data name="Ödeme süresi doldu; iptal edilirse stok geri eklenir." xml:space="preserve">
     <value>Ödeme süresi doldu; iptal edilirse stok geri eklenir.</value>
   </data>
+  <data name="Ücretsiz" xml:space="preserve">
+    <value>Ücretsiz</value>
+  </data>
+  <data name="Ücretsiz kargo" xml:space="preserve">
+    <value>Ücretsiz kargo</value>
+  </data>
+  <data name="Kupondaki indirim sepetinizdeki ürünlerde geçerli değil; kargonuz ücretsiz." xml:space="preserve">
+    <value>Kupondaki indirim sepetinizdeki ürünlerde geçerli değil; kargonuz ücretsiz.</value>
+  </data>
 </root>
