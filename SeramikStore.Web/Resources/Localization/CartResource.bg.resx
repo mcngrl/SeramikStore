@@ -501,4 +501,10 @@
   <data name="Kaydet ve E-postayı Tekrar Gönder" xml:space="preserve">
     <value>Запази и изпрати имейла отново</value>
   </data>
+  <data name="Ödeme süresi doldu" xml:space="preserve">
+    <value>Плащането е просрочено</value>
+  </data>
+  <data name="Ödeme süresi doldu; iptal edilirse stok geri eklenir." xml:space="preserve">
+    <value>Срокът за плащане изтече; при отказ наличността се връща.</value>
+  </data>
 </root>

@@ -15,6 +15,8 @@
         public string? PaymentMethod { get; set; }
         public int OrderStatusCode { get; set; }
         public string OrderStatus { get; set; }
+        /// <summary>Ödeme bekleniyor ve süresi doldu (IPaymentDeadlineService doldurur); admin iptal etmeli.</summary>
+        public bool IsPaymentOverdue { get; set; }
 
         // Kullanıcı Bilgisi
         public int UserId { get; set; }

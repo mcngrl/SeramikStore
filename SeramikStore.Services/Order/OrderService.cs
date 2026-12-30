@@ -50,6 +50,10 @@ namespace SeramikStore.Services
             {
                 throw new CouponUnavailableException(ex);
             }
+            catch (SqlException ex) when (ex.Number == StockUnavailableException.SqlErrorNumber)
+            {
+                throw new StockUnavailableException(ex);
+            }
 
             throw new Exception("Sipariş oluşturulamadı.");
         }
@@ -372,7 +376,7 @@ namespace SeramikStore.Services
             return cmd;
         }
 
-        public bool CancelLastStatus(CancelLastStatusRequestDto request)
+        public CancelLastStatusResult CancelLastStatus(CancelLastStatusRequestDto request)
         {
             using (var conn = new SqlConnection(_connectionString))
             using (var cmd = new SqlCommand("sp_Order_CancelLastStatus", conn))
@@ -383,7 +387,7 @@ namespace SeramikStore.Services
                 cmd.Parameters.AddWithValue("@UserId", request.UserId);
 
                 conn.Open();
-                return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+                return (CancelLastStatusResult)Convert.ToInt32(cmd.ExecuteScalar());
             }
         }
 

@@ -26,6 +26,7 @@ namespace SeramikStore.Web.Controllers
         private readonly IOrderReturnManager _orderReturnManager;
         private readonly OrderNotifier _orderNotifier;
         private readonly CheckoutCoupon _checkoutCoupon;
+        private readonly IPaymentDeadlineService _paymentDeadline;
         public OrderController(IOrderService orderService,
             IUserAddressService userAddressService,
             ICartService cartService, 
@@ -33,8 +34,10 @@ namespace SeramikStore.Web.Controllers
             IReturnService returnService,
             IOrderReturnManager orderReturnManager,
             OrderNotifier orderNotifier,
-            CheckoutCoupon checkoutCoupon)
+            CheckoutCoupon checkoutCoupon,
+            IPaymentDeadlineService paymentDeadline)
         {
+            _paymentDeadline = paymentDeadline;
             _checkoutCoupon = checkoutCoupon;
             _orderService = orderService;
             _userAddressService = userAddressService;
@@ -69,6 +72,7 @@ namespace SeramikStore.Web.Controllers
                 return RedirectToAction("Index", "Home");
 
             var orders = _orderService.GetAllOrders();
+            _paymentDeadline.MarkOverduePayments(orders);
             return View(orders);
         }
 
@@ -184,6 +188,17 @@ namespace SeramikStore.Web.Controllers
             catch (CouponUnavailableException)
             {
                 return TotalChanged();
+            }
+            catch (StockUnavailableException)
+            {
+                // Kontrolden sonra, sipariş kaydedilirken başka bir sipariş son ürünü almış olabilir
+                var problem = _cartService.FindStockProblem(_cartService.CartListByUserId(userId.Value));
+                if (problem != null)
+                    TempData.SetStockError(problem);
+                else
+                    TempData["Error"] = "Sepetinizdeki bir ürünün stoğu tükendi. Lütfen sepetinizi kontrol edin.";
+
+                return RedirectToAction("Summary", "Cart");
             }
 
             if (cart.Coupon is { IsApplied: true })
@@ -481,9 +496,11 @@ namespace SeramikStore.Web.Controllers
                 UserId = userId.Value
             });
 
-            if (!reverted)
+            if (reverted != CancelLastStatusResult.Reverted)
             {
-                TempData["Error"] = "İptal geri alınamaz: bu siparişin kuponu başka bir siparişte kullanıldı.";
+                TempData["Error"] = reverted == CancelLastStatusResult.OutOfStock
+                    ? "İptal geri alınamaz: siparişteki ürünlerin stoğu artık yetmiyor. Önce ürün stoğunu güncelleyin."
+                    : "İptal geri alınamaz: bu siparişin kuponu başka bir siparişte kullanıldı.";
                 return RedirectToAction("OrderEditForAdmin", new { id = orderId });
             }
 

@@ -130,7 +130,23 @@ namespace SeramikStore.Web.Controllers
             if (!first)   // aynı callback ikinci kez geldi (sayfa yenileme vb.)
                 return RedirectToAction("OrderInfo", "Order", new { id = pay.OrderId });
 
-            if (valid)
+            // Ödeme süresi dolduğu için iptal edilmiş (stoğu geri eklenmiş) siparişe ödeme gelmiş olabilir:
+            // sipariş canlandırılmaz, para iadesi için admin uyarılır.
+            var isCancelled = valid
+                && _orderService.GetDetailedOrderById(pay.OrderId)?.OrderStatusCode == (int)OrderStatusCode.Cancelled;
+
+            if (isCancelled)
+            {
+                await _appLogService.ErrorAsync("Iyzico", "Callback",
+                    $"İptal edilmiş siparişe ödeme alındı. OrderId: {pay.OrderId} | PaymentId: {r.PaymentId} | PaidPrice: {r.PaidPrice}");
+
+                await _notificationService.SendToAdmin(
+                    "⚠️ İptal Edilmiş Siparişe Ödeme",
+                    $"#{pay.OrderId} nolu sipariş iptal edilmişken kartla ödeme alındı (PaymentId: {r.PaymentId}). Para iadesi gerekiyor.");
+
+                TempData["Error"] = "Siparişiniz ödeme süresi dolduğu için iptal edilmişti. Ödemeniz iade edilecek; bilgi için bizimle iletişime geçebilirsiniz.";
+            }
+            else if (valid)
             {
                 if (!alreadyPaid)
                 {

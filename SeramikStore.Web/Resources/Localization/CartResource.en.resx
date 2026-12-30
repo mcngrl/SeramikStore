@@ -501,4 +501,10 @@
   <data name="Kaydet ve E-postayı Tekrar Gönder" xml:space="preserve">
     <value>Save and Resend Email</value>
   </data>
+  <data name="Ödeme süresi doldu" xml:space="preserve">
+    <value>Payment overdue</value>
+  </data>
+  <data name="Ödeme süresi doldu; iptal edilirse stok geri eklenir." xml:space="preserve">
+    <value>Payment time is over; cancelling the order returns the stock.</value>
+  </data>
 </root>

@@ -116,6 +116,10 @@ builder.Services.AddScoped<SeramikStore.Web.Infrastructure.IBannerImageProcessor
 builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("EmailSettings"));
 
+builder.Services.Configure<PaymentDeadlineSettings>(
+    builder.Configuration.GetSection("PaymentDeadline"));
+builder.Services.AddScoped<IPaymentDeadlineService, PaymentDeadlineService>();
+
 builder.Services.Configure<CompanyOptions>(
     builder.Configuration.GetSection("Company")
 );
