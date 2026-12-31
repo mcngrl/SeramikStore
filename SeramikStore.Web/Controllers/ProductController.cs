@@ -161,7 +161,6 @@ public class ProductController : Controller
 
         var product = new Product
         {
-            ProductCode = model.ProductCode,
             ProductName = model.ProductName,
             ProductDesc = model.ProductDesc,
             UnitPrice = unitPrice,
@@ -310,7 +309,6 @@ public class ProductController : Controller
         var product = new Product
         {
             Id = model.Id,
-            ProductCode = model.ProductCode,
             ProductName = model.ProductName,
             ProductDesc = model.ProductDesc,
             UnitPrice = unitPrice,

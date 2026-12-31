@@ -9,10 +9,10 @@ namespace SeramikStore.Web.ViewModels
     {
         public int Id { get; set; }    
 
-        [Required(ErrorMessage = "Ürün kodu zorunludur")]
+        // Sistem verir (DC + Id), değiştirilemez; yalnızca gösterilir
+        [ValidateNever]
         [Display(Name = "Ürün Kodu")]
-        [MaxLength(50)]
-        public string ProductCode { get; set; }     // Product code (nvarchar(50))
+        public string? ProductCode { get; set; }
 
         [Required(ErrorMessage = "Ürün tanımı zorunludur")]
         [Display(Name = "Ürün Tanımı")]

@@ -146,7 +146,6 @@ public class ProductService : IProductService
         using SqlCommand cmd = new("sp_Product_Insert", con);
 
         cmd.CommandType = CommandType.StoredProcedure;
-        cmd.Parameters.AddWithValue("@ProductCode", product.ProductCode);
         cmd.Parameters.AddWithValue("@ProductName", product.ProductName);
         cmd.Parameters.AddWithValue("@ProductDesc", product.ProductDesc);
         cmd.Parameters.AddWithValue("@UnitPrice", product.UnitPrice);
@@ -167,7 +166,6 @@ public class ProductService : IProductService
 
         cmd.CommandType = CommandType.StoredProcedure;
         cmd.Parameters.AddWithValue("@Id", product.Id);
-        cmd.Parameters.AddWithValue("@ProductCode", product.ProductCode);
         cmd.Parameters.AddWithValue("@ProductName", product.ProductName);
         cmd.Parameters.AddWithValue("@ProductDesc", product.ProductDesc);
         cmd.Parameters.AddWithValue("@UnitPrice", product.UnitPrice);

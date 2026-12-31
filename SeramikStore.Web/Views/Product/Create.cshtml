@@ -21,9 +21,9 @@
             <!-- CODE + NAME -->
             <div class="row mb-3">
                 <div class="col-md-4">
-                    <label asp-for="ProductCode"></label>
-                    <input asp-for="ProductCode" class="form-control" maxlength="50" />
-                    <span asp-validation-for="ProductCode" class="text-danger small"></span>
+                    <label class="form-label" for="productCodeAuto">@L["Ürün Kodu"]</label>
+                    <input id="productCodeAuto" class="form-control" value="@L["Kayıtta otomatik verilecek"]" disabled />
+                    <div class="form-text">@L["Kod DC + ürün numarası olarak verilir ve değiştirilemez."]</div>
                 </div>
                 <div class="col-md-8">
                     <label asp-for="ProductName"></label>

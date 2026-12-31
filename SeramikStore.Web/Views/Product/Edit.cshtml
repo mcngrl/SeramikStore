@@ -22,8 +22,8 @@
             <div class="row mb-3">
                 <div class="col-md-4">
                     <label asp-for="ProductCode"></label>
-                    <input asp-for="ProductCode" class="form-control" maxlength="50" />
-                    <span asp-validation-for="ProductCode" class="text-danger small"></span>
+                    <input asp-for="ProductCode" class="form-control" readonly />
+                    <div class="form-text">@L["Ürün kodu sistem tarafından verilir, değiştirilemez."]</div>
                 </div>
                 <div class="col-md-8">
                     <label asp-for="ProductName"></label>
