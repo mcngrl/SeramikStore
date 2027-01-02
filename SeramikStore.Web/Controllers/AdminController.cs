@@ -20,15 +20,18 @@ namespace SeramikStore.Web.Controllers
         private readonly INotificationService _notificationService;
         private readonly IEmailService _emailService;
         private readonly IUserService _userService;
+        private readonly IMarketingConsentService _marketingConsent;
         private readonly IShippingSettingService _shippingSettingService;
         private readonly IFulfillmentSettingService _fulfillmentSettingService;
 
         public AdminController(IAppLogService appLogService, INotificationService notificationService, 
             IEmailService emailService, IUserService userService,
             IShippingSettingService shippingSettingService,
-            IFulfillmentSettingService fulfillmentSettingService
+            IFulfillmentSettingService fulfillmentSettingService,
+            IMarketingConsentService marketingConsent
             )
         {
+            _marketingConsent = marketingConsent;
             _appLogService = appLogService;
             _notificationService = notificationService;
             _emailService = emailService;
@@ -60,6 +63,15 @@ namespace SeramikStore.Web.Controllers
                 .Where(u => u.RoleName == "Customer")
                 .ToList();
 
+            var emailConsents = _marketingConsent.GetGranted(MarketingChannel.Email);
+            var smsConsents = _marketingConsent.GetGranted(MarketingChannel.Sms);
+            foreach (var customer in customers)
+            {
+                if (emailConsents.TryGetValue(customer.Id, out var emailGrantedAt))
+                    customer.MarketingConsentAtUtc = emailGrantedAt;
+                if (smsConsents.TryGetValue(customer.Id, out var smsGrantedAt))
+                    customer.SmsConsentAtUtc = smsGrantedAt;
+            }
 
             return View(customers);
         }

@@ -25,4 +25,8 @@ public class ProfileInfoViewModel
     public int? BirthDay { get; set; }
     public int? BirthMonth { get; set; }
     public int? BirthYear { get; set; }
+
+    // Sadece gösterim; ayrı formla (MarketingConsent) kaydedilir
+    public bool AcceptMarketing { get; set; }
+    public bool AcceptSmsMarketing { get; set; }
 }

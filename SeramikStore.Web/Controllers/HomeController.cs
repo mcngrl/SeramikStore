@@ -174,6 +174,8 @@ namespace SeramikStore.Web.Controllers
             }
         }
 
+        public IActionResult TicariIleti() => View();
+
         public IActionResult UyelikSozlesmesi()
         {
             try

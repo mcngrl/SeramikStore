@@ -1,0 +1,26 @@
+@using Microsoft.Extensions.Localization
+@using SeramikStore.Web.Localization
+@inject IStringLocalizer<AccountResource> L
+@model (bool Email, bool Sms)
+@* İsteğe bağlı onaylar: önceden işaretli gelmemeli, üyelik için şart koşulmamalı. Kanallar ayrı ayrı seçilir *@
+<div role="group" aria-labelledby="marketingConsentText">
+    <div id="marketingConsentText" class="small mb-2">
+        @L["Kampanyalardan haberdar olmak için"]
+        <a asp-controller="Home" asp-action="TicariIleti" target="_blank" rel="noopener noreferrer" class="fw-semibold">@L["Ticari Elektronik İleti Onayı"]</a>
+        @L["metnini okudum, onaylıyorum. Tarafınızdan gönderilecek ticari elektronik iletileri"]
+    </div>
+    <div class="form-check mb-2">
+        <input type="checkbox" class="form-check-input fs-5 strong-checkbox" id="AcceptMarketing" name="AcceptMarketing" value="true"
+               @(Model.Email ? "checked" : "") />
+        <label class="form-check-label fw-semibold small" for="AcceptMarketing">@L["Email"]</label>
+    </div>
+    <div class="form-check mb-2">
+        <input type="checkbox" class="form-check-input fs-5 strong-checkbox" id="AcceptSmsMarketing" name="AcceptSmsMarketing" value="true"
+               @(Model.Sms ? "checked" : "") />
+        <label class="form-check-label fw-semibold small" for="AcceptSmsMarketing">SMS</label>
+    </div>
+    <div class="small">
+        @L["ile almak istiyorum."]
+        <span class="text-muted">@L["İsteğe bağlıdır. Dilediğiniz zaman hesabınızdan vazgeçebilirsiniz."]</span>
+    </div>
+</div>

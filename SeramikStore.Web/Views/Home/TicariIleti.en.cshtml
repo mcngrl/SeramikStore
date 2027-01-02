@@ -1,0 +1,50 @@
+@inject Microsoft.Extensions.Options.IOptions<SeramikStore.Web.Options.CompanyOptions> Company
+@* Metin değişirse MarketingConsentService.TextVersion da değiştirilmeli *@
+@{
+    ViewData["Title"] = "Commercial Electronic Message Consent";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            <h1 class="mb-4 text-center">Commercial Electronic Message Consent</h1>
+
+            <p>
+                By ticking the email and/or SMS consent box, you agree that <strong>@Company.Value.Name</strong> may
+                send commercial electronic messages through the channel you choose, to the email address and/or mobile
+                phone number in your member account.
+            </p>
+
+            <h5 class="mt-4">1. Content of the Messages</h5>
+            <p>Information and promotions about new products, discounts, coupons and campaigns.</p>
+
+            <h5 class="mt-4">2. Communication Channels</h5>
+            <p>
+                Consent is given separately for <strong>email</strong> and <strong>SMS</strong> and applies only to the
+                channel you tick. It does not cover phone calls. If your email address or phone number changes, you need
+                to give consent again for that channel.
+            </p>
+
+            <h5 class="mt-4">3. Data Used</h5>
+            <p>
+                Your first name, last name and, depending on the channel you choose, your email address and/or phone number are used to send the messages. This data may be shared with
+                our email and SMS service providers for delivery and, as required by law, with the Turkish Message Management
+                System (İYS). The date of your consent and your IP address are recorded as proof. For details, see the
+                <a asp-controller="Home" asp-action="KVKK">Personal Data Protection Notice</a>.
+            </p>
+
+            <h5 class="mt-4">4. Consent Is Optional</h5>
+            <p>
+                You do not have to give consent, and declining does not affect your membership or purchases. Messages
+                about orders, shipping and account security are sent regardless of this consent.
+            </p>
+
+            <h5 class="mt-4">5. Withdrawing Consent</h5>
+            <p>
+                You may withdraw your consent for either channel at any time, free of charge and without giving a reason, on the user
+                information page of your account or by writing to <strong>@Company.Value.Email</strong>.
+            </p>
+        </div>
+    </div>
+</div>

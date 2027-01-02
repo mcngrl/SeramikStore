@@ -1,0 +1,51 @@
+@inject Microsoft.Extensions.Options.IOptions<SeramikStore.Web.Options.CompanyOptions> Company
+@* Metin değişirse MarketingConsentService.TextVersion da değiştirilmeli *@
+@{
+    ViewData["Title"] = "Ticari Elektronik İleti Onayı";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            <h1 class="mb-4 text-center">Ticari Elektronik İleti Onayı</h1>
+
+            <p>
+                E-posta ve/veya SMS onay kutusunu işaretleyerek, <strong>@Company.Value.Name</strong> tarafından
+                seçtiğiniz kanaldan, üyelik hesabınızdaki e-posta adresine ve/veya cep telefonu numarasına ticari
+                elektronik ileti gönderilmesini kabul etmiş olursunuz.
+            </p>
+
+            <h5 class="mt-4">1. İletilerin İçeriği</h5>
+            <p>Yeni ürünler, indirimler, kuponlar ve kampanyalar hakkında bilgilendirme ve tanıtım.</p>
+
+            <h5 class="mt-4">2. İletişim Kanalları</h5>
+            <p>
+                <strong>E-posta</strong> ve <strong>SMS</strong> için ayrı ayrı onay verilir; onayınız yalnızca
+                işaretlediğiniz kanal için geçerlidir. Telefon aramasını kapsamaz. E-posta adresiniz veya telefon
+                numaranız değişirse, ilgili kanal için yeniden onay vermeniz gerekir.
+            </p>
+
+            <h5 class="mt-4">3. Kullanılan Veriler</h5>
+            <p>
+                İletilerin gönderilmesi için adınız, soyadınız ile seçtiğiniz kanala göre e-posta adresiniz ve/veya telefon numaranız kullanılır. Bu veriler, gönderimin
+                yapılabilmesi amacıyla e-posta ve SMS hizmet sağlayıcılarımızla ve mevzuat gereği İleti Yönetim Sistemi (İYS) ile
+                paylaşılabilir. Onayınızın ispatı için onay tarihi ve IP adresi kaydedilir. Ayrıntılar için
+                <a asp-controller="Home" asp-action="KVKK">KVKK Aydınlatma Metni</a>ni inceleyebilirsiniz.
+            </p>
+
+            <h5 class="mt-4">4. Onayın İsteğe Bağlı Olması</h5>
+            <p>
+                Onay vermek zorunlu değildir; vermemeniz üyeliğinizi ve alışverişinizi etkilemez. Sipariş, kargo ve
+                hesap güvenliği ile ilgili bilgilendirmeler bu onaydan bağımsız olarak gönderilir.
+            </p>
+
+            <h5 class="mt-4">5. Onaydan Vazgeçme</h5>
+            <p>
+                Her kanal için verdiğiniz onayı dilediğiniz zaman, gerekçe göstermeden ve ücretsiz olarak geri alabilirsiniz. Bunun için
+                hesabınızdaki “Kullanıcı Bilgilerim” sayfasını kullanabilir veya
+                <strong>@Company.Value.Email</strong> adresine yazabilirsiniz.
+            </p>
+        </div>
+    </div>
+</div>

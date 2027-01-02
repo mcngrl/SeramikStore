@@ -42,6 +42,16 @@ namespace SeramikStore.Services.DTOs
 
             // Misafir (üye olmadan, e-posta kodla doğrulanarak sipariş veren) kayıt: giriş yapamaz
             public bool IsGuest { get; set; }
+
+            // Kampanya e-postası onayının zamanı (UTC); onay yoksa null. Yalnızca müşteri listesinde doldurulur
+            public DateTime? MarketingConsentAtUtc { get; set; }
+
+            // Kampanya SMS onayının zamanı (UTC); onay yoksa null. Yalnızca müşteri listesinde doldurulur
+            public DateTime? SmsConsentAtUtc { get; set; }
+
+            public bool CanReceiveMarketing => MarketingConsentAtUtc.HasValue && IsActive && IsEmailConfirmed && !IsGuest;
+
+            public bool CanReceiveMarketingSms => SmsConsentAtUtc.HasValue && IsActive && IsEmailConfirmed && !IsGuest;
     }
 
 

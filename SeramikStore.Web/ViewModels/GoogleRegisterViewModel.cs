@@ -37,6 +37,11 @@ namespace SeramikStore.Web.ViewModels.Account
             ErrorMessage = "KVKK aydınlatma metnini kabul etmelisiniz")]
         public bool AcceptKvkk { get; set; }
 
+        // İsteğe bağlı: kampanya e-postası onayı
+        public bool AcceptMarketing { get; set; }
+
+        public bool AcceptSmsMarketing { get; set; }
+
         public string? ReturnUrl { get; set; }
     }
 

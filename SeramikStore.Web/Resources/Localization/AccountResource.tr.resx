@@ -819,4 +819,31 @@
   <data name="Videoyu oynat" xml:space="preserve">
     <value>Videoyu oynat</value>
   </data>
+  <data name="Kampanyalardan haberdar olmak için" xml:space="preserve">
+    <value>Kampanyalardan haberdar olmak için</value>
+  </data>
+  <data name="Ticari Elektronik İleti Onayı" xml:space="preserve">
+    <value>Ticari Elektronik İleti Onayı</value>
+  </data>
+  <data name="metnini okudum, onaylıyorum. Tarafınızdan gönderilecek ticari elektronik iletileri" xml:space="preserve">
+    <value>metnini okudum, onaylıyorum. Tarafınızdan gönderilecek ticari elektronik iletileri</value>
+  </data>
+  <data name="ile almak istiyorum." xml:space="preserve">
+    <value>ile almak istiyorum.</value>
+  </data>
+  <data name="İsteğe bağlıdır. Dilediğiniz zaman hesabınızdan vazgeçebilirsiniz." xml:space="preserve">
+    <value>İsteğe bağlıdır. Dilediğiniz zaman hesabınızdan vazgeçebilirsiniz.</value>
+  </data>
+  <data name="Kampanya İzinleri" xml:space="preserve">
+    <value>Kampanya İzinleri</value>
+  </data>
+  <data name="Tercihi Kaydet" xml:space="preserve">
+    <value>Tercihi Kaydet</value>
+  </data>
+  <data name="Kampanya tercihleriniz kaydedildi." xml:space="preserve">
+    <value>Kampanya tercihleriniz kaydedildi.</value>
+  </data>
+  <data name="SMS izni için önce telefon numaranızı kaydedin." xml:space="preserve">
+    <value>SMS izni için önce telefon numaranızı kaydedin.</value>
+  </data>
 </root>

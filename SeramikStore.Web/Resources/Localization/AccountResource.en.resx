@@ -984,4 +984,31 @@
   <data name="Videoyu oynat" xml:space="preserve">
     <value>Play video</value>
   </data>
+  <data name="Kampanyalardan haberdar olmak için" xml:space="preserve">
+    <value>To hear about campaigns, I have read and approve the</value>
+  </data>
+  <data name="Ticari Elektronik İleti Onayı" xml:space="preserve">
+    <value>Commercial Electronic Message Consent</value>
+  </data>
+  <data name="metnini okudum, onaylıyorum. Tarafınızdan gönderilecek ticari elektronik iletileri" xml:space="preserve">
+    <value>text. I want to receive commercial electronic messages from you by:</value>
+  </data>
+  <data name="ile almak istiyorum." xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="İsteğe bağlıdır. Dilediğiniz zaman hesabınızdan vazgeçebilirsiniz." xml:space="preserve">
+    <value>Optional. You can withdraw at any time from your account.</value>
+  </data>
+  <data name="Kampanya İzinleri" xml:space="preserve">
+    <value>Campaign Permissions</value>
+  </data>
+  <data name="Tercihi Kaydet" xml:space="preserve">
+    <value>Save Preference</value>
+  </data>
+  <data name="Kampanya tercihleriniz kaydedildi." xml:space="preserve">
+    <value>Your campaign preferences have been saved.</value>
+  </data>
+  <data name="SMS izni için önce telefon numaranızı kaydedin." xml:space="preserve">
+    <value>To allow SMS, please save your phone number first.</value>
+  </data>
 </root>

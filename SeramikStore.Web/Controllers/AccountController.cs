@@ -33,12 +33,15 @@ public class AccountController : Controller
 
     private readonly EmailSettings _settings;
     private readonly EmailConfirmAttemptLimiter _confirmAttempts;
+    private readonly IMarketingConsentService _marketingConsent;
 
     public AccountController(IUserService userService, IEmailService emailService,
         IStringLocalizer<AccountResource> L, ICartService cartService,
         IStringLocalizer<EmailResource> emailL, IOptions<CompanyOptions> companyOptions,
-        IOptions<EmailSettings> settings, EmailConfirmAttemptLimiter confirmAttempts)
+        IOptions<EmailSettings> settings, EmailConfirmAttemptLimiter confirmAttempts,
+        IMarketingConsentService marketingConsent)
     {
+        _marketingConsent = marketingConsent;
         _confirmAttempts = confirmAttempts;
         _userService = userService;
         _emailService = emailService;
@@ -110,6 +113,11 @@ public class AccountController : Controller
 
         var new_user = _userService.GetByEmail(model.Email);
         SetSessionVariables(new_user);
+
+        if (model.AcceptMarketing)
+            await _marketingConsent.TryGrantAsync(new_user.Id, MarketingChannel.Email, "Register", user.AgreementAcceptedIp);
+        if (model.AcceptSmsMarketing)
+            await _marketingConsent.TryGrantAsync(new_user.Id, MarketingChannel.Sms, "Register", user.AgreementAcceptedIp);
 
         TempData["Success"] = _L["Kayıt başarılı. Email adresinizi doğrulayın."].Value;
         return RedirectToAction("VerifyEmail", "Account");
@@ -354,8 +362,37 @@ public class AccountController : Controller
             BirthDate = user.BirthDate,
             BirthDay = user.BirthDate?.Day,
             BirthMonth = user.BirthDate?.Month,
-            BirthYear = user.BirthDate?.Year
+            BirthYear = user.BirthDate?.Year,
+            AcceptMarketing = _marketingConsent.IsGranted(user.Id, MarketingChannel.Email),
+            AcceptSmsMarketing = _marketingConsent.IsGranted(user.Id, MarketingChannel.Sms)
         });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult MarketingConsent(bool acceptMarketing, bool acceptSmsMarketing)
+    {
+        if (RedirectIfNoAccount() is { } redirect)
+            return redirect;
+
+        if (acceptSmsMarketing && string.IsNullOrWhiteSpace(_userService.GetById(CurrentUserId).PhoneNumber))
+        {
+            TempData["Error"] = _L["SMS izni için önce telefon numaranızı kaydedin."].Value;
+            return RedirectToAction(nameof(Profile));
+        }
+
+        SaveConsentIfChanged(MarketingChannel.Email, acceptMarketing);
+        SaveConsentIfChanged(MarketingChannel.Sms, acceptSmsMarketing);
+
+        TempData["Success"] = _L["Kampanya tercihleriniz kaydedildi."].Value;
+        return RedirectToAction(nameof(Profile));
+    }
+
+    // Değişmediyse yeni kayıt açma: ilk onayın tarihi korunur
+    private void SaveConsentIfChanged(MarketingChannel channel, bool isGranted)
+    {
+        if (_marketingConsent.IsGranted(CurrentUserId, channel) != isGranted)
+            _marketingConsent.Save(CurrentUserId, channel, isGranted, "Profile", HttpContext.Connection.RemoteIpAddress?.ToString());
     }
 
     [HttpPost]
@@ -366,7 +403,11 @@ public class AccountController : Controller
             return redirect;
 
         if (!ModelState.IsValid)
+        {
+            vm.AcceptMarketing = _marketingConsent.IsGranted(CurrentUserId, MarketingChannel.Email);
+            vm.AcceptSmsMarketing = _marketingConsent.IsGranted(CurrentUserId, MarketingChannel.Sms);
             return View(vm);
+        }
 
         var userToUpdate = new UserDto
         {
@@ -582,7 +623,7 @@ public class AccountController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult GoogleRegister(GoogleRegisterViewModel model)
+    public async Task<IActionResult> GoogleRegister(GoogleRegisterViewModel model)
     {
         // E-posta ve GoogleId formdan değil, Session'dan gelir
         var pending = GetPendingGoogleUser();
@@ -630,6 +671,11 @@ public class AccountController : Controller
             TempData["Error"] = _L["Hesabınız aktif değil."].Value;
             return RedirectToAction(nameof(Login));
         }
+
+        if (model.AcceptMarketing)
+            await _marketingConsent.TryGrantAsync(user.Id, MarketingChannel.Email, "GoogleRegister", HttpContext.Connection.RemoteIpAddress?.ToString());
+        if (model.AcceptSmsMarketing)
+            await _marketingConsent.TryGrantAsync(user.Id, MarketingChannel.Sms, "GoogleRegister", HttpContext.Connection.RemoteIpAddress?.ToString());
 
         SignInUser(user);
         TempData["Success"] = _L["Üyeliğiniz oluşturuldu. Hoş geldiniz!"].Value;

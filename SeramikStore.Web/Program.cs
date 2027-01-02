@@ -90,6 +90,7 @@ builder.Services.AddScoped<IProductVideoService, ProductVideoService>();
 builder.Services.AddScoped<SeramikStore.Web.Infrastructure.IVideoFileStore, SeramikStore.Web.Infrastructure.VideoFileStore>();
 builder.Services.AddScoped<SeramikStore.Web.Infrastructure.IProductVideoProcessor, SeramikStore.Web.Infrastructure.ProductVideoProcessor>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IMarketingConsentService, MarketingConsentService>();
 builder.Services.AddSingleton<EmailConfirmAttemptLimiter>();
 builder.Services.AddScoped<IUserAddressService, UserAddressService>();
 builder.Services.AddScoped<IEmailOtpService, EmailOtpService>();
