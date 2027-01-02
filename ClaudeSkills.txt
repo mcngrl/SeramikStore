@@ -1,0 +1,14 @@
+﻿Komutu ezberlemeniz gerekmez. "Şu klasördeki resimleri siteye hazırla" veya "instagram için hazırla" yazıp yolu eklemeniz de yeterli.
+
+Yeni bir üründe sıralama
+Fotoğrafları beyaz zeminde çekip ürüne özel bir klasöre koyun.
+
+/urun-resmi ile fotoğrafları temizletin.
+/olculu-resim ile ölçülü resmi yaptırın.
+Resimleri yönetim panelinden siteye yükleyin ve ürün linkini alın.
+/instagram-gonderi ile paylaşımı hazırlatın, sonra Instagram'da siz paylaşın.
+
+Bilmeniz gerekenler
+Arka plan temizliği fotoğraf başına yaklaşık yarım dakika sürer. Elde tutulan ürünler daha uzun sürer.
+Siteye yüklemeyi ve Instagram'da paylaşmayı siz yaparsınız.
+Skill'ler yalnızca bu bilgisayarda, C:\Users\sony\.claude\skills klasöründe. Başka bilgisayarda kullanmak için üç klasörü birlikte kopyalayın.

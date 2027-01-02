@@ -35,6 +35,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestEmailResend", "TestEmailResend\TestEmailResend.csproj", "{2AF2749E-A816-4BF0-81FB-C4E7FA68C045}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docssolutionfolder", "docssolutionfolder", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+	ProjectSection(SolutionItems) = preProject
+		ClaudeSkills.txt = ClaudeSkills.txt
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "muhasebe", "muhasebe", "{1E33631B-62E1-486A-966C-1DFE43A9EB24}"
 	ProjectSection(SolutionItems) = preProject
