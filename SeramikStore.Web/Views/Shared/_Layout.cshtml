@@ -26,6 +26,7 @@
 
 </head>
 <body>
+    <partial name="_InAppBrowserBanner" />
     <partial name="headerNavigation" />
     <div class="container">
         <main role="main" class="pb-3">
@@ -37,6 +38,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/in-app-browser.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
     @if (TempData["Success"] != null)

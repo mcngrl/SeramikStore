@@ -846,4 +846,22 @@
   <data name="SMS izni için önce telefon numaranızı kaydedin." xml:space="preserve">
     <value>SMS izni için önce telefon numaranızı kaydedin.</value>
   </data>
+  <data name="Tarayıcıda aç" xml:space="preserve">
+    <value>Tarayıcıda aç</value>
+  </data>
+  <data name="Daha rahat alışveriş için sayfayı tarayıcınızda açın." xml:space="preserve">
+    <value>Daha rahat alışveriş için sayfayı tarayıcınızda açın.</value>
+  </data>
+  <data name="Chrome'da aç" xml:space="preserve">
+    <value>Chrome'da aç</value>
+  </data>
+  <data name="Safari'de aç" xml:space="preserve">
+    <value>Safari'de aç</value>
+  </data>
+  <data name="Kapat" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Açılmadıysa ekranın köşesindeki üç noktaya (⋮) dokunup tarayıcıda açmayı seçin." xml:space="preserve">
+    <value>Açılmadıysa ekranın köşesindeki üç noktaya (⋮) dokunup tarayıcıda açmayı seçin.</value>
+  </data>
 </root>

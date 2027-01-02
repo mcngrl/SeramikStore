@@ -1011,4 +1011,22 @@
   <data name="SMS izni için önce telefon numaranızı kaydedin." xml:space="preserve">
     <value>To allow SMS, please save your phone number first.</value>
   </data>
+  <data name="Tarayıcıda aç" xml:space="preserve">
+    <value>Open in browser</value>
+  </data>
+  <data name="Daha rahat alışveriş için sayfayı tarayıcınızda açın." xml:space="preserve">
+    <value>For easier shopping, open this page in your browser.</value>
+  </data>
+  <data name="Chrome'da aç" xml:space="preserve">
+    <value>Open in Chrome</value>
+  </data>
+  <data name="Safari'de aç" xml:space="preserve">
+    <value>Open in Safari</value>
+  </data>
+  <data name="Kapat" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Açılmadıysa ekranın köşesindeki üç noktaya (⋮) dokunup tarayıcıda açmayı seçin." xml:space="preserve">
+    <value>If it didn't open, tap the three dots (⋮) in the corner of the screen and choose to open in your browser.</value>
+  </data>
 </root>

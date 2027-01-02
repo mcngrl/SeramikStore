@@ -1,0 +1,19 @@
+﻿@using SeramikStore.Web.Localization
+@inject IStringLocalizer<AccountResource> L
+
+@* Yalnızca Instagram'ın kendi tarayıcısında görünür (wwwroot/js/in-app-browser.js) *@
+<div id="inAppBrowserBanner" class="bg-white border-bottom py-2 px-3 small d-none" role="region"
+     aria-label="@L["Tarayıcıda aç"]">
+    <div class="d-flex align-items-center justify-content-between gap-2">
+        <span>@L["Daha rahat alışveriş için sayfayı tarayıcınızda açın."]</span>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <a id="inAppBrowserOpen" href="#" class="btn btn-primary btn-sm text-nowrap">
+                <i class="bi bi-box-arrow-up-right me-1"></i><span data-platform="android" class="d-none">@L["Chrome'da aç"]</span><span data-platform="ios" class="d-none">@L["Safari'de aç"]</span>
+            </a>
+            <button type="button" id="inAppBrowserClose" class="btn-close" aria-label="@L["Kapat"]"></button>
+        </div>
+    </div>
+    <div id="inAppBrowserHint" class="mt-2 d-none">
+        @L["Açılmadıysa ekranın köşesindeki üç noktaya (⋮) dokunup tarayıcıda açmayı seçin."]
+    </div>
+</div>
